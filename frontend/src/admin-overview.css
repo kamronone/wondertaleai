@@ -15,3 +15,8 @@
 .admin-accounts-list strong,.admin-accounts-list small{overflow-wrap:anywhere;min-width:0;font-size:.8rem}
 .admin-account-confirm{display:grid;gap:8px;padding-top:6px}
 .admin-accounts-panel .admin-overview-actions{align-items:center;justify-content:center}
+
+.admin-review-panel{display:grid;gap:10px;min-width:0}
+.admin-review-panel .admin-overview-actions{align-items:center}
+.admin-review-panel button[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:-2px}
+.admin-review-status{font-size:.8rem;font-weight:650;overflow-wrap:anywhere}
