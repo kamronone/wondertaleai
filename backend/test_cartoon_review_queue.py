@@ -51,3 +51,15 @@ def test_cartoon_review_owner_replay_cancel_and_delete(monkeypatch,tmp_path):
     assert client.get(endpoint,headers=auth).json()==[]
     monkeypatch.setenv("ENABLE_DEV_CARTOON_REVIEW","false")
     assert client.get(endpoint,headers=auth).status_code==404
+
+def test_budget_estimates_are_not_charges(monkeypatch):
+    from cartoon_budget import cartoon_budget
+    monkeypatch.delenv("CARTOON_ESTIMATE_MICRO_USD_PER_SECOND",raising=False)
+    monkeypatch.delenv("CARTOON_ESTIMATE_MAX_JOB_MICRO_USD",raising=False)
+    assert cartoon_budget(48)["estimate_state"]=="unconfigured"
+    monkeypatch.setenv("CARTOON_ESTIMATE_MICRO_USD_PER_SECOND","10000")
+    monkeypatch.setenv("CARTOON_ESTIMATE_MAX_JOB_MICRO_USD","500000")
+    assert cartoon_budget(48)=={"estimated_micro_usd":480000,"estimate_limit_micro_usd":500000,"estimate_state":"within_limit"}
+    assert cartoon_budget(64)["estimate_state"]=="exceeds_limit"
+    monkeypatch.setenv("CARTOON_ESTIMATE_MICRO_USD_PER_SECOND","invalid")
+    assert cartoon_budget(48)["estimated_micro_usd"] is None

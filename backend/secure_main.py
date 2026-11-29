@@ -712,10 +712,11 @@ def _cartoon_review_gate():
         raise HTTPException(404, "Cartoon review unavailable")
 
 def _cartoon_review_payload(row):
+    from cartoon_budget import cartoon_budget
     return {"id":row[0],"book_id":row[1],"style":row[2],"clip_seconds":row[3],
             "scene_count":row[4],"duration_seconds":row[3]*row[4],"status":row[5],
             "created_at":row[6],"generation_started":False,"budget_reserved":False,
-            "video_available":False,"estimated_micro_usd":None}
+            "video_available":False,**cartoon_budget(row[3]*row[4])}
 
 _CARTOON_REVIEW_FIELDS = "id,book_id,style,clip_seconds,scene_count,status,created_at"
 
@@ -782,80 +783,7 @@ def cancel_cartoon_review(job_id: str, owner: str = Depends(current_parent)):
     return Response(status_code=204)
 
 
-
-def private_cartoon_plan(book_id: str, style: str = "storybook", clip_seconds: int = 6,
-                         owner: str = Depends(current_parent)):
-    """Local owner-only fictional storyboard preflight; not a video job."""
-    if APP_ENV != "development" or os.getenv("ENABLE_DEV_CARTOON_PLAN", "").lower() != "true":
-        raise HTTPException(404, "Cartoon plan unavailable")
-    try:
-        book_id = str(uuid.UUID(book_id))
-    except (ValueError, TypeError, AttributeError):
-        raise HTTPException(404, "Cartoon plan unavailable") from None
-    with connection() as c:
-        row = sql(c, "SELECT story FROM books WHERE id=? AND owner_id=?", (book_id, owner)).fetchone()
-    if not row:
-        raise HTTPException(404, "Cartoon plan unavailable")
-    from private_cartoon_plan import plan_cartoon
-    try:
-        pages = json.loads(row[0])["pages"]
-        if not isinstance(pages, list) or any(not isinstance(p, dict) or
-                type(p.get("number")) is not int or p["number"] != i
-                for i, p in enumerate(pages, 1)):
-            raise ValueError("Invalid story pages")
-        return plan_cartoon(book_id, [p["text"] for p in pages], style, clip_seconds)
-    except (ValueError, TypeError, KeyError, IndexError):
-        raise HTTPException(422, "Book or design is not eligible for cartoon planning") from None
-
-
-@app.get("/api/photos/books/{book_id}/readiness")
-def private_personal_book_readiness(book_id: str,
-        style: str = "storybook", hero_mode: str = "storybook",
-        owner: str = Depends(current_parent)):
-    """Owner-only local progress snapshot. No upload, generation or reservation."""
-    if not photo_reference_upload_enabled() or os.getenv("ENABLE_PERSONAL_BOOK_STATUS", "").lower() != "true":
-        raise HTTPException(404, "Personal illustration status unavailable")
-    if style not in ("watercolor", "storybook", "pencil") or hero_mode not in ("explorer", "astronaut", "storybook"):
-        raise HTTPException(422, "Unsupported character design")
-    from private_character_reader import personal_book_readiness
-    from private_character_sheet_store import CharacterSheetUnavailable
-    try:
-        return personal_book_readiness(owner, book_id, style, hero_mode)
-    except CharacterSheetUnavailable:
-        raise HTTPException(404, "Personal illustration status unavailable") from None
-
-
-@app.get("/api/photos/character-pages/{request_id}")
-def read_private_character_page(request_id:str,owner:str=Depends(current_parent)):
-    """Local gated PNG access; never starts a job or exposes a public URL."""
-    if not photo_reference_upload_enabled() or os.getenv("ENABLE_CHARACTER_PAGE_READER","false").lower()!="true":
-        raise HTTPException(404,"Illustration not found")
-    try:
-        request_id=str(uuid.UUID(request_id))
-    except (ValueError,TypeError,AttributeError):
-        raise HTTPException(404,"Illustration not found")
-    from private_character_reader import read_personal_page
-    png=read_personal_page(owner,request_id)
-    if png is None:
-        raise HTTPException(404,"Illustration not found")
-    return Response(content=png,media_type="image/png",headers={
-        "Cache-Control":"private, no-store",
-        "X-Content-Type-Options":"nosniff",
-        "Content-Security-Policy":"default-src 'none'; sandbox",
-    })
-
-
-@app.delete("/api/me",status_code=204)
-def delete_account(owner:str=Depends(current_parent)):
-    with connection() as c:
-        # Login throttling uses a keyed email digest rather than a foreign key,
-        # so ON DELETE CASCADE cannot remove its record automatically.
-        row=sql(c,"SELECT email FROM parents WHERE id=?",(owner,)).fetchone()
-        if not row:
-            raise HTTPException(404,"Account not found")
-        sql(c,"DELETE FROM login_attempts WHERE email_key=?",(_email_key(row[0]),))
-        sql(c,"DELETE FROM parents WHERE id=?",(owner,))
-        c.commit()@app.get("/api/books/{book_id}")
+@app.get("/api/books/{book_id}")
 def read_book(book_id:str,owner:str=Depends(current_parent)):
     with connection() as c:
         row=sql(c,"SELECT title,child_name,age,story,created_at FROM books WHERE id=? AND owner_id=?",(book_id,owner)).fetchone()
@@ -2039,4 +1967,79 @@ def read_private_illustration_media(job_id:str,owner:str=Depends(current_parent)
     })
 
 
+@app.get("/api/books/{book_id}/cartoon-plan")
+def private_cartoon_plan(book_id: str, style: str = "storybook", clip_seconds: int = 6,
+                         owner: str = Depends(current_parent)):
+    """Local owner-only fictional storyboard preflight; not a video job."""
+    if APP_ENV != "development" or os.getenv("ENABLE_DEV_CARTOON_PLAN", "").lower() != "true":
+        raise HTTPException(404, "Cartoon plan unavailable")
+    try:
+        book_id = str(uuid.UUID(book_id))
+    except (ValueError, TypeError, AttributeError):
+        raise HTTPException(404, "Cartoon plan unavailable") from None
+    with connection() as c:
+        row = sql(c, "SELECT story FROM books WHERE id=? AND owner_id=?", (book_id, owner)).fetchone()
+    if not row:
+        raise HTTPException(404, "Cartoon plan unavailable")
+    from private_cartoon_plan import plan_cartoon
+    try:
+        pages = json.loads(row[0])["pages"]
+        if not isinstance(pages, list) or any(not isinstance(p, dict) or
+                type(p.get("number")) is not int or p["number"] != i
+                for i, p in enumerate(pages, 1)):
+            raise ValueError("Invalid story pages")
+        from cartoon_budget import cartoon_budget
+        plan=plan_cartoon(book_id, [p["text"] for p in pages], style, clip_seconds)
+        return {**plan,**cartoon_budget(plan["duration_seconds"])}
+    except (ValueError, TypeError, KeyError, IndexError):
+        raise HTTPException(422, "Book or design is not eligible for cartoon planning") from None
 
+
+@app.get("/api/photos/books/{book_id}/readiness")
+def private_personal_book_readiness(book_id: str,
+        style: str = "storybook", hero_mode: str = "storybook",
+        owner: str = Depends(current_parent)):
+    """Owner-only local progress snapshot. No upload, generation or reservation."""
+    if not photo_reference_upload_enabled() or os.getenv("ENABLE_PERSONAL_BOOK_STATUS", "").lower() != "true":
+        raise HTTPException(404, "Personal illustration status unavailable")
+    if style not in ("watercolor", "storybook", "pencil") or hero_mode not in ("explorer", "astronaut", "storybook"):
+        raise HTTPException(422, "Unsupported character design")
+    from private_character_reader import personal_book_readiness
+    from private_character_sheet_store import CharacterSheetUnavailable
+    try:
+        return personal_book_readiness(owner, book_id, style, hero_mode)
+    except CharacterSheetUnavailable:
+        raise HTTPException(404, "Personal illustration status unavailable") from None
+
+
+@app.get("/api/photos/character-pages/{request_id}")
+def read_private_character_page(request_id:str,owner:str=Depends(current_parent)):
+    """Local gated PNG access; never starts a job or exposes a public URL."""
+    if not photo_reference_upload_enabled() or os.getenv("ENABLE_CHARACTER_PAGE_READER","false").lower()!="true":
+        raise HTTPException(404,"Illustration not found")
+    try:
+        request_id=str(uuid.UUID(request_id))
+    except (ValueError,TypeError,AttributeError):
+        raise HTTPException(404,"Illustration not found")
+    from private_character_reader import read_personal_page
+    png=read_personal_page(owner,request_id)
+    if png is None:
+        raise HTTPException(404,"Illustration not found")
+    return Response(content=png,media_type="image/png",headers={
+        "Cache-Control":"private, no-store",
+        "X-Content-Type-Options":"nosniff",
+        "Content-Security-Policy":"default-src 'none'; sandbox",
+    })
+
+
+@app.delete("/api/me",status_code=204)
+def delete_account(owner:str=Depends(current_parent)):
+    with connection() as c:
+        # Login throttling uses a keyed email digest rather than a foreign key,
+        # so ON DELETE CASCADE cannot remove its record automatically.
+        row=sql(c,"SELECT email FROM parents WHERE id=?",(owner,)).fetchone()
+        if not row:
+            raise HTTPException(404,"Account not found")
+        sql(c,"DELETE FROM login_attempts WHERE email_key=?",(_email_key(row[0]),))
+        sql(c,"DELETE FROM parents WHERE id=?",(owner,))
+        c.commit()
