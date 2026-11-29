@@ -112,13 +112,20 @@ def purge_expired_synthetic_assets():
         c.commit()
         return count
 
-def store_synthetic_clip(owner,job_id,page,data,*,content_moderator:Callable[[bytes],bool]):
+def store_synthetic_clip(owner,job_id,page,data,*,content_moderator:Callable[[bytes],bool],
+                         frame_moderator:Callable[[bytes],bool]):
     _gate()
     owner,job_id=_ids(owner,job_id,page)
     with db.connection() as c:
         _lock(c,owner)
         expected=_context(c,owner,job_id,page)
     validate_mp4(data,expected[3])
+    from cartoon_frame_screening import screen_synthetic_frames, FrameScreeningDenied
+    try:
+        screen_synthetic_frames(data,expected[3],frame_moderator=frame_moderator)
+    except FrameScreeningDenied:
+        raise SyntheticAssetDenied("Frame screening denied") from None
+    # Sampling cannot detect every event. Independently review the full clip.
     if not callable(content_moderator) or content_moderator(data) is not True:
         raise SyntheticAssetDenied("Content moderation denied")
     digest=hashlib.sha256(data).hexdigest()
