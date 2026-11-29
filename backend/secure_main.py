@@ -298,6 +298,15 @@ if APP_ENV in ("development","preview") and os.getenv("ENABLE_PARENT_PIN","false
         from family_time_limit import build_family_time_router
         app.include_router(build_family_time_router(current_parent,require_parent_pin,connection,sql,IS_PG,decode))
 
+# The content guard is independently opt-in. Never enable enforcement without
+# its schema and PIN dependencies.
+current_family_content=current_parent
+if APP_ENV in ("development","preview") and os.getenv("ENABLE_FAMILY_CONTENT_GUARD","false").lower()=="true":
+    if os.getenv("ENABLE_PARENT_PIN","false").lower()!="true" or os.getenv("ENABLE_FAMILY_TIME_LIMIT","false").lower()!="true":
+        raise RuntimeError("Family content guard requires PIN and time allowance")
+    from family_time_limit import build_family_content_guard
+    current_family_content=build_family_content_guard(current_parent,connection,sql,IS_PG,decode)
+
 # Explicitly opt in to read-only sandbox analytics on the isolated PostgreSQL preview.
 # Account IDs are assigned on the server; never trust a frontend role or email claim.
 _admin_request_limiter = AdminRequestLimiter()
@@ -785,7 +794,7 @@ def _cartoon_review_payload(row):
 _CARTOON_REVIEW_FIELDS = "id,book_id,style,clip_seconds,scene_count,status,created_at,(SELECT reserved_micro_usd FROM cartoon_review_reservations r WHERE r.job_id=cartoon_review_jobs.id)"
 
 @app.post("/api/books/cartoon-review",status_code=202)
-def prepare_cartoon_review(body: CartoonReviewRequest, owner: str = Depends(current_parent)):
+def prepare_cartoon_review(body: CartoonReviewRequest, owner: str = Depends(current_family_content)):
     """Prepare a bounded metadata record; no media, worker, or provider call."""
     _cartoon_review_gate()
     try:
@@ -860,7 +869,7 @@ def list_private_synthetic_films(owner: str = Depends(current_parent)):
 
 
 @app.get("/api/books/cartoon-films/{job_id}")
-def read_private_synthetic_film(job_id: str, owner: str = Depends(current_parent)):
+def read_private_synthetic_film(job_id: str, owner: str = Depends(current_family_content)):
     from cartoon_synthetic_library import read_film
     from cartoon_synthetic_storage import SyntheticAssetDenied
     try:
@@ -874,7 +883,7 @@ def read_private_synthetic_film(job_id: str, owner: str = Depends(current_parent
 
 
 @app.get("/api/books/{book_id}")
-def read_book(book_id:str,owner:str=Depends(current_parent)):
+def read_book(book_id:str,owner:str=Depends(current_family_content)):
     with connection() as c:
         row=sql(c,"SELECT title,child_name,age,story,created_at FROM books WHERE id=? AND owner_id=?",(book_id,owner)).fetchone()
     if row is None:raise HTTPException(404,"Book not found")
@@ -896,7 +905,7 @@ with connection() as c:
     c.commit()
 
 @app.post("/api/books/generate",status_code=201)
-def generate_personalized_book(body:GenerateStoryInput,owner:str=Depends(current_parent),idempotency_key:str|None=Header(default=None,alias="Idempotency-Key")):
+def generate_personalized_book(body:GenerateStoryInput,owner:str=Depends(current_family_content),idempotency_key:str|None=Header(default=None,alias="Idempotency-Key")):
     return _generate_personalized_book(body,owner,idempotency_key)
 
 
@@ -1126,7 +1135,7 @@ def _sequel_source_digest(row):
 
 
 @app.post("/api/books/{book_id}/continue",status_code=201)
-def continue_private_story(book_id:str,body:StorySequelInput,owner:str=Depends(current_parent),
+def continue_private_story(book_id:str,body:StorySequelInput,owner:str=Depends(current_family_content),
                            idempotency_key:str|None=Header(default=None,alias="Idempotency-Key")):
     """Create a separate sequel. No image or account identifier is sent to AI."""
     if os.getenv("ENABLE_AI_CONTINUATIONS","false").lower()!="true":
@@ -1216,7 +1225,7 @@ def _ai_job_status(row):
 
 
 @app.post("/api/books/jobs",status_code=202)
-def enqueue_ai_story(body:GenerateStoryInput,owner:str=Depends(current_parent),
+def enqueue_ai_story(body:GenerateStoryInput,owner:str=Depends(current_family_content),
                      idempotency_key:str|None=Header(default=None,alias="Idempotency-Key")):
     """Durable, opt-in queue. An independent worker must be deployed separately."""
     if os.getenv("ENABLE_AI_JOBS","false").lower()!="true":
@@ -1442,7 +1451,7 @@ class PhotoIllustrationRequest(BaseModel):
 
 
 @app.post("/api/photos/illustration-requests",status_code=202)
-def create_photo_illustration_request(body:PhotoIllustrationRequest,owner:str=Depends(current_parent)):
+def create_photo_illustration_request(body:PhotoIllustrationRequest,owner:str=Depends(current_family_content)):
     """Prepare an internal-only review record; NEVER enqueue a model call.
 
     This does not initiate paid processing. Existing photo consent, external
@@ -1519,7 +1528,7 @@ def list_photo_illustration_requests(owner:str=Depends(current_parent)):
 
 
 @app.get("/api/photos/illustration-requests/{request_id}/mock-image")
-def read_photo_mock_image(request_id:str,owner:str=Depends(current_parent)):
+def read_photo_mock_image(request_id:str,owner:str=Depends(current_family_content)):
     """Private local-development mock PNG only; never an AI-produced asset."""
     if not photo_reference_upload_enabled():
         raise HTTPException(503,"Mock images are disabled")
@@ -1648,7 +1657,7 @@ def photo_reference_status(owner:str=Depends(current_parent)):
 
 
 @app.get("/api/photos/reference/preview")
-def private_photo_visual_preview(owner:str=Depends(current_parent)):
+def private_photo_visual_preview(owner:str=Depends(current_family_content)):
     """Development-only offline illustration effect for the signed-in parent.
 
     No AI provider, original portrait, or processed preview is returned unless
@@ -1683,7 +1692,7 @@ def private_photo_visual_preview(owner:str=Depends(current_parent)):
 
 @app.get("/api/photos/reference/pages/{page_number}")
 def private_photo_storyboard_page(page_number:int,page_count:int=8,
-                                  owner:str=Depends(current_parent)):
+                                  owner:str=Depends(current_family_content)):
     """Local-only page mock-up with identical photo crop; NOT an AI image.
 
     One parent, one current consent, one unexpired reference. No child photo
@@ -1722,7 +1731,7 @@ def private_photo_storyboard_page(page_number:int,page_count:int=8,
 
 @app.get("/api/photos/books/{book_id}/pages/{page_number}/preview")
 def private_book_photo_page_preview(book_id:str,page_number:int,
-                                    owner:str=Depends(current_parent)):
+                                    owner:str=Depends(current_family_content)):
     """Development-only story-aware mock-up for a private book and portrait.
 
     Scene selection is local: never transmit child's name, chapter text or
@@ -1910,7 +1919,7 @@ class IllustrationRequest(BaseModel):
 
 
 @app.post("/api/illustrations/jobs",status_code=202)
-def request_private_illustration(body:IllustrationRequest,owner:str=Depends(current_parent)):
+def request_private_illustration(body:IllustrationRequest,owner:str=Depends(current_family_content)):
     """Queue an illustration for an existing private story page, without AI calls.
 
     The feature is intentionally off until private storage, image moderation,
@@ -1968,7 +1977,7 @@ def list_private_illustrations(owner:str=Depends(current_parent)):
 
 
 @app.get("/api/illustrations/books/{book_id}/pages/{page_number}")
-def private_illustration_for_page(book_id:str,page_number:int,owner:str=Depends(current_parent)):
+def private_illustration_for_page(book_id:str,page_number:int,owner:str=Depends(current_family_content)):
     """Return a completed media identifier for an owned private page.
 
     Never provide an unauthenticated public asset URL. Absence of an image and
@@ -2039,7 +2048,7 @@ def save_private_illustration_asset(job_id:str,payload:bytes)->str:
 
 
 @app.get("/api/illustrations/media/{job_id}")
-def read_private_illustration_media(job_id:str,owner:str=Depends(current_parent)):
+def read_private_illustration_media(job_id:str,owner:str=Depends(current_family_content)):
     """Read an illustration through the owner-scoped API, never a public URL."""
     if not re.fullmatch(r"[0-9a-f-]{36}",job_id):
         raise HTTPException(404,"Illustration not found")
@@ -2059,7 +2068,7 @@ def read_private_illustration_media(job_id:str,owner:str=Depends(current_parent)
 
 @app.get("/api/books/{book_id}/cartoon-plan")
 def private_cartoon_plan(book_id: str, style: str = "storybook", clip_seconds: int = 6,
-                         owner: str = Depends(current_parent)):
+                         owner: str = Depends(current_family_content)):
     """Local owner-only fictional storyboard preflight; not a video job."""
     if APP_ENV != "development" or os.getenv("ENABLE_DEV_CARTOON_PLAN", "").lower() != "true":
         raise HTTPException(404, "Cartoon plan unavailable")
@@ -2103,7 +2112,7 @@ def private_personal_book_readiness(book_id: str,
 
 
 @app.get("/api/photos/character-pages/{request_id}")
-def read_private_character_page(request_id:str,owner:str=Depends(current_parent)):
+def read_private_character_page(request_id:str,owner:str=Depends(current_family_content)):
     """Local gated PNG access; never starts a job or exposes a public URL."""
     if not photo_reference_upload_enabled() or os.getenv("ENABLE_CHARACTER_PAGE_READER","false").lower()!="true":
         raise HTTPException(404,"Illustration not found")

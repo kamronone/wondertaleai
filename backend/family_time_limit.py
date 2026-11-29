@@ -95,3 +95,44 @@ def build_family_time_router(parent,require_pin,connection,sql,is_pg,decode):
             c.commit()
             return result(limit,usage,now,sid)
     return router
+
+def build_family_content_guard(parent,connection,sql,is_pg,decode):
+    """Check an existing server-issued allowance, without issuing or charging one.
+
+    Applies only to explicitly selected content routes. A live parent PIN
+    unlock for this session permits parent operations outside the child timer.
+    Authorization is checked at request admission, not throughout streaming.
+    """
+    def require_content(owner:str=Depends(parent),authorization:str|None=Header(default=None)):
+        try:
+            data=json.loads(decode(authorization[7:].split(".")[0]))
+            sid=data["sid"]
+            if data["sub"]!=owner or not re.fullmatch(r"[0-9a-f-]{36}",sid):
+                raise ValueError
+        except (ValueError,TypeError,KeyError,IndexError,AttributeError):
+            raise HTTPException(401,"Invalid session") from None
+        with connection() as c:
+            # Serialize against policy changes and lease issuance for the same
+            # account. Release before executing the content handler.
+            if not is_pg:
+                c.execute("BEGIN IMMEDIATE")
+            suffix=" FOR UPDATE" if is_pg else ""
+            if not sql(c,"SELECT id FROM parents WHERE id=?"+suffix,(owner,)).fetchone():
+                raise HTTPException(401,"Invalid account")
+            now=int(time.time())
+            if not sql(c,"SELECT id FROM sessions WHERE owner_id=? AND id=? AND revoked=0 AND expires_at>?"+suffix,(owner,sid,now)).fetchone():
+                raise HTTPException(401,"Invalid session")
+            policy=sql(c,"SELECT daily_minutes FROM family_time_policy WHERE owner_id=?",(owner,)).fetchone()
+            if not policy or policy[0]==0:
+                return owner
+            if policy[0] not in (15,30,45,60,90,120):
+                raise HTTPException(503,"Invalid family time policy")
+            pin=sql(c,"SELECT pin_hash,unlocked_sid,unlocked_until FROM parent_pin_state WHERE owner_id=?",(owner,)).fetchone()
+            if pin and pin[0] and pin[1]==sid and pin[2]>now:
+                return owner
+            lease=sql(c,"SELECT day,used_seconds,lease_sid,lease_until FROM family_time_usage WHERE owner_id=?",(owner,)).fetchone()
+            if (lease and lease[0]==now//86400 and 0<lease[1]<=policy[0]*60
+                    and lease[2]==sid and now<lease[3]<=now+LEASE_SECONDS):
+                return owner
+            raise HTTPException(403,detail={"code":"family_time_required","message":"Active family time allowance required"})
+    return require_content
