@@ -274,6 +274,11 @@ if APP_ENV == "preview" and IS_PG and os.getenv("ENABLE_ADMIN_REVIEW", "").lower
     app.include_router(build_admin_review_router(current_billing_admin, connection))
 
 
+if APP_ENV == "preview" and IS_PG and os.getenv("ENABLE_ADMIN_AI_USAGE", "").lower() == "true":
+    from admin_usage_api import build_admin_usage_router
+    app.include_router(build_admin_usage_router(current_billing_admin, connection))
+
+
 @app.get("/api/health")
 def health():
     return {"ok":True}
