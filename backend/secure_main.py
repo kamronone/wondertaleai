@@ -14,7 +14,8 @@ import secrets
 import sqlite3
 import time
 import uuid
-from contextlib import contextmanager
+from contextlib import contextmanager, closing
+from schema_integrity import begin_schema, ensure_reading_owner_integrity
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -73,7 +74,7 @@ def connection():
         if not DATABASE_URL.startswith("sqlite:///"):
             raise RuntimeError("DATABASE_URL must be postgres or sqlite")
         location = DATABASE_URL[10:]
-        with sqlite3.connect(location) as c:
+        with closing(sqlite3.connect(location, timeout=15)) as c, c:
             c.execute("PRAGMA foreign_keys=ON")
             yield c
 
@@ -83,12 +84,14 @@ def sql(c, query, args=()):
 
 def init_schema():
     with connection() as c:
+        begin_schema(c,sql,IS_PG)
         sql(c, "CREATE TABLE IF NOT EXISTS parents (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, created_at TEXT NOT NULL)")
         sql(c, "CREATE TABLE IF NOT EXISTS books (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, title TEXT NOT NULL, child_name TEXT NOT NULL, age INTEGER NOT NULL, story TEXT NOT NULL, created_at TEXT NOT NULL)")
         sql(c, "CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, issued_at TEXT NOT NULL, expires_at INTEGER NOT NULL, revoked INTEGER NOT NULL DEFAULT 0)")
         sql(c, "CREATE INDEX IF NOT EXISTS sessions_owner_idx ON sessions(owner_id)")
         sql(c, "CREATE TABLE IF NOT EXISTS login_attempts (email_key TEXT PRIMARY KEY, window_started INTEGER NOT NULL, failures INTEGER NOT NULL DEFAULT 0)")
         sql(c, "CREATE TABLE IF NOT EXISTS generation_global_quota (day TEXT PRIMARY KEY, used INTEGER NOT NULL DEFAULT 0)")
+        sql(c, "CREATE TABLE IF NOT EXISTS generation_quota (owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, day TEXT NOT NULL, used INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(owner_id,day))")
         sql(c, "CREATE TABLE IF NOT EXISTS generation_provider_attempts (day TEXT PRIMARY KEY, used INTEGER NOT NULL DEFAULT 0 CHECK(used>=0))")
         sql(c, "CREATE TABLE IF NOT EXISTS ai_idempotency (owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, request_key TEXT NOT NULL, payload_digest TEXT NOT NULL, book_id TEXT REFERENCES books(id) ON DELETE SET NULL, created_at TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending', PRIMARY KEY(owner_id,request_key))")
         sql(c, "CREATE TABLE IF NOT EXISTS ai_jobs (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, request_key TEXT NOT NULL, payload_digest TEXT NOT NULL, payload TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'queued', created_at TEXT NOT NULL, started_at TEXT, completed_at TEXT, book_id TEXT REFERENCES books(id) ON DELETE SET NULL, UNIQUE(owner_id,request_key))")
@@ -216,6 +219,8 @@ def init_schema():
                 sql(c,statement)
         sql(c, "CREATE TABLE IF NOT EXISTS book_favorites (owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, book_id TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE, created_at TEXT NOT NULL, PRIMARY KEY(owner_id,book_id))")
         sql(c, "CREATE TABLE IF NOT EXISTS reading_progress (owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, book_id TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE, page INTEGER NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY(owner_id,book_id))")
+        if APP_ENV in ("development","preview") and os.getenv("ENABLE_READING_OWNER_INTEGRITY","false").lower()=="true":
+            ensure_reading_owner_integrity(c,sql,IS_PG)
         c.commit()
 
 init_schema()
@@ -899,10 +904,6 @@ def delete_book(book_id:str,owner:str=Depends(current_parent)):
 # Text-only AI generation is opt-in. This API is NOT deployed to the public PWA.
 # A persistent per-user daily quota prevents unbounded model calls in local testing.
 from ai_generation import GenerateStoryInput, StoryContinuation, generate_story
-
-with connection() as c:
-    sql(c, "CREATE TABLE IF NOT EXISTS generation_quota (owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, day TEXT NOT NULL, used INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(owner_id,day))")
-    c.commit()
 
 @app.post("/api/books/generate",status_code=201)
 def generate_personalized_book(body:GenerateStoryInput,owner:str=Depends(current_family_content),idempotency_key:str|None=Header(default=None,alias="Idempotency-Key")):
