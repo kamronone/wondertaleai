@@ -16,6 +16,7 @@ import time
 import uuid
 from contextlib import contextmanager, closing
 from schema_integrity import begin_schema, ensure_reading_owner_integrity
+from auth_transactions import lock_parent, lock_current_credentials, invalidate_credentials
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -258,12 +259,18 @@ def password_matches(password: str, hashed: str):
     except (ValueError,TypeError,binascii.Error):
         return False
 
-def make_token(parent_id: str):
+def make_token(parent_id: str, c=None):
+    if c is None:
+        with connection() as db:
+            if not lock_parent(db,sql,IS_PG,parent_id):
+                raise HTTPException(401,"Invalid account")
+            token=make_token(parent_id,db)
+            db.commit()
+            return token
+    # Caller has authenticated/locked the account in this transaction.
     expiry=int(time.time())+3600*12
     session_id=str(uuid.uuid4())
-    with connection() as c:
-        sql(c,"INSERT INTO sessions(id,owner_id,issued_at,expires_at,revoked) VALUES(?,?,?,?,0)",(session_id,parent_id,datetime.now(timezone.utc).isoformat(),expiry))
-        c.commit()
+    sql(c,"INSERT INTO sessions(id,owner_id,issued_at,expires_at,revoked) VALUES(?,?,?,?,0)",(session_id,parent_id,datetime.now(timezone.utc).isoformat(),expiry))
     payload=encode(json.dumps({"sub":parent_id,"sid":session_id,"exp":expiry},separators=(",",":")).encode())
     signature=encode(hmac.new(SECRET.encode(),payload.encode(),hashlib.sha256).digest())
     return payload+"."+signature
@@ -440,10 +447,11 @@ def register(body:Credentials):
                 raise HTTPException(503,"Email delivery failed") from exc
         else:
             sql(c,"INSERT INTO parent_email_status(owner_id,verified_at) VALUES(?,?)",(uid,datetime.now(timezone.utc).isoformat()))
+            issued_token=make_token(uid,c)
         c.commit()
     if required:
         return {"status":"verification_sent"}
-    return Token(access_token=make_token(uid))
+    return Token(access_token=issued_token)
 
 @app.post("/api/auth/login",response_model=Token)
 def login(body:Credentials):
@@ -455,13 +463,18 @@ def login(body:Credentials):
     if not row or not password_matches(body.password,row[1]):
         _record_login_failure(email)
         raise HTTPException(401,"Invalid email or password")
-    if verification_required():
-        with connection() as c:
+    with connection() as c:
+        # The password may have changed since the expensive hash verification.
+        if not lock_current_credentials(c,sql,IS_PG,row[0],row[1]):
+            raise HTTPException(401,"Invalid email or password")
+        if verification_required():
             verified=sql(c,"SELECT verified_at FROM parent_email_status WHERE owner_id=?",(row[0],)).fetchone()
-        if not verified or not verified[0]:
-            raise HTTPException(403,"Email confirmation required")
-    _clear_login_failures(email)
-    return Token(access_token=make_token(row[0]))
+            if not verified or not verified[0]:
+                raise HTTPException(403,"Email confirmation required")
+        sql(c,"DELETE FROM login_attempts WHERE email_key=?",(_email_key(email),))
+        issued_token=make_token(row[0],c)
+        c.commit()
+    return Token(access_token=issued_token)
 
 class EmailOnly(BaseModel):
     email: EmailStr
@@ -503,6 +516,8 @@ def _request_email_action(email:str,purpose:str):
         parent=sql(c,"SELECT id FROM parents WHERE email=?",(email,)).fetchone()
         if not parent:return
         owner=parent[0]
+        if not lock_parent(c,sql,IS_PG,owner):
+            return
         # One live message per purpose every 2 minutes, at most ten in a day.
         recent=sql(c,"SELECT issued_at FROM email_action_tokens WHERE owner_id=? AND purpose=? ORDER BY issued_at DESC LIMIT 10",(owner,purpose)).fetchall()
         if any(now-int(r[0])<120 for r in recent) or sum(now-int(r[0])<86400 for r in recent)>=10:
@@ -532,13 +547,14 @@ def forgot_password(body:EmailOnly):
 @app.post("/api/auth/reset-password")
 def reset_password(body:PasswordRecovery):
     digest,owner=_consume_email_token(body.token,"recover")
+    new_hash=password_hash(body.new_password)
     with connection() as c:
+        if not lock_parent(c,sql,IS_PG,owner):
+            raise HTTPException(400,"Invalid or expired link")
         updated=sql(c,"UPDATE email_action_tokens SET used_at=? WHERE token_digest=? AND owner_id=? AND used_at IS NULL AND expires_at>?",(int(time.time()),digest,owner,int(time.time())))
         if updated.rowcount!=1:
             raise HTTPException(400,"Invalid or expired link")
-        sql(c,"UPDATE parents SET password_hash=? WHERE id=?",(password_hash(body.new_password),owner))
-        sql(c,"UPDATE sessions SET revoked=1 WHERE owner_id=?",(owner,))
-        sql(c,"DELETE FROM email_action_tokens WHERE owner_id=? AND purpose='recover' AND token_digest<>?",(owner,digest))
+        invalidate_credentials(c,sql,owner,new_hash)
         c.commit()
     return {"status":"password_changed"}
 
@@ -559,6 +575,8 @@ def logout(owner:str=Depends(current_parent),authorization:str|None=Header(defau
 @app.post("/api/auth/logout-all",status_code=204)
 def logout_all(owner:str=Depends(current_parent)):
     with connection() as c:
+        if not lock_parent(c,sql,IS_PG,owner):
+            raise HTTPException(401,"Invalid account")
         sql(c,"UPDATE sessions SET revoked=1 WHERE owner_id=?",(owner,))
         c.commit()
 
@@ -573,17 +591,26 @@ class ChangePassword(BaseModel):
     new_password: str=Field(min_length=12,max_length=128)
 
 @app.post("/api/auth/change-password",response_model=Token)
-def change_password(body:ChangePassword,owner:str=Depends(current_parent)):
+def change_password(body:ChangePassword,owner:str=Depends(current_parent),authorization:str|None=Header(default=None)):
     if body.current_password==body.new_password:
         raise HTTPException(400,"New password must differ from old password")
+    sid=_authenticated_session(authorization)
     with connection() as c:
         row=sql(c,"SELECT password_hash FROM parents WHERE id=?",(owner,)).fetchone()
-        if row is None or not password_matches(body.current_password,row[0]):
+    if row is None or not password_matches(body.current_password,row[0]):
+        raise HTTPException(401,"Invalid current password")
+    new_hash=password_hash(body.new_password)
+    with connection() as c:
+        if not lock_current_credentials(c,sql,IS_PG,owner,row[0]):
             raise HTTPException(401,"Invalid current password")
-        sql(c,"UPDATE parents SET password_hash=? WHERE id=?",(password_hash(body.new_password),owner))
-        sql(c,"UPDATE sessions SET revoked=1 WHERE owner_id=?",(owner,))
+        suffix=" FOR UPDATE" if IS_PG else ""
+        active=sql(c,"SELECT id FROM sessions WHERE id=? AND owner_id=? AND revoked=0 AND expires_at>?"+suffix,(sid,owner,int(time.time()))).fetchone()
+        if not active:
+            raise HTTPException(401,"Invalid session")
+        invalidate_credentials(c,sql,owner,new_hash)
+        issued_token=make_token(owner,c)
         c.commit()
-    return Token(access_token=make_token(owner))
+    return Token(access_token=issued_token)
 
 @app.get("/api/me")
 def me(owner: str=Depends(current_parent)):
