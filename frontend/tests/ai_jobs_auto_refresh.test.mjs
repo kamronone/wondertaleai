@@ -36,3 +36,12 @@ test("polling is stopped on completion, failure and background operation",()=>{
  assert.match(panel,/ai-jobs-auto-refresh/);
  assert.match(styles,/\.ai-jobs-auto-refresh/);
 });
+
+test("cancellation lifetime is independent from polling epoch",()=>{
+ assert.match(panel,/cancelRequest=useRef/);
+ assert.match(panel,/if\(busyId\)return/);
+ assert.match(panel,/if\(cancelRequest.current===request\)\{\s*cancelRequest.current=null;\s*setBusyId\(null\)/);
+ assert.match(panel,/cancelRequest.current\?\.abort\(\)/);
+ assert.equal((transport.match(/redirect:"error",credentials:"omit"/g)||[]).length,3);
+ assert.match(transport,/body\?\.detail==="Library limit reached"\?"library-full":"request-conflict"/);
+});

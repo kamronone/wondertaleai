@@ -1181,6 +1181,7 @@ function App(){
                 login:{ru:"Сессия истекла. Войдите в аккаунт родителя снова.",uz:"Sessiya tugadi. Ota-ona akkauntiga qayta kiring.",en:"Session expired. Sign in to the parent account again."},
                 "not-allowed":{ru:"AI-генерация ещё не разрешена для этого аккаунта.",uz:"Bu akkaunt uchun AI ertak yaratishga hali ruxsat yöq.",en:"AI generation is not enabled for this account."},
                 limit:{ru:"Лимит или число активных AI-заданий достигнуты. Проверьте очередь в профиле.",uz:"AI limit yoki faol vazifalar soni töldi. Profildagi navbatni tekshiring.",en:"AI quota or active job limit reached. Check your queue in the profile."},
+                "request-conflict":{ru:"Запрос конфликтует с сохранённой операцией. Проверьте очередь, прежде чем создавать новую сказку.",uz:"Sörov saqlangan amal bilan mos emas. Yangi ertakdan oldin navbatni tekşiring.",en:"The request conflicts with an existing operation. Check the queue before creating a new story."},
                 "library-full":{ru:"Библиотека заполнена. Удалите ненужную книгу перед новым запросом.",uz:"Kutubxona töldi. Yangi sörovdan oldin keraksiz kitobni öchiring.",en:"Your library is full. Delete an unwanted book before another request."},
                 unavailable:{ru:"AI-сервис временно недоступен. Если запрос уже отправлен, повтор сохранит тот же ключ.",uz:"AI xizmati vaqtincha ishlamayapti. Qayta urinish bir xil sörov kalitidan foydalanadi.",en:"AI service temporarily unavailable. Retrying keeps the same request key."},
                 "invalid-response":{ru:"Сервер ответил некорректно. Проверьте очередь в профиле перед повтором.",uz:"Server javobi notöğri. Takrorlashdan oldin profildagi navbatni tekshiring.",en:"Unexpected server response. Check your job queue before retrying."}
@@ -1205,6 +1206,7 @@ function App(){
           cache:"no-store",
           headers:{"Authorization":"Bearer "+privateToken,"Content-Type":"application/json","Idempotency-Key":key},
           body:payload,
+          redirect:"error",credentials:"omit",
           signal:AbortSignal.timeout(120000),
         });
         if(!response.ok){

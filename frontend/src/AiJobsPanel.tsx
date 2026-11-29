@@ -18,12 +18,14 @@ export function AiJobsPanel({api,session,lang,onOpenLibrary,refreshVersion=0}:{
   const [busyId,setBusyId]=useState<string|null>(null);
   const [revision,setRevision]=useState(0);
   const epoch=useRef(0);
+  const cancelRequest=useRef<AbortController|null>(null);
+  useEffect(()=>{setBusyId(null);return ()=>{cancelRequest.current?.abort();cancelRequest.current=null;};},[api,session]);
   const loadedIdentity=useRef("");
   const pending=jobs.some(job=>job.status==="queued"||job.status==="processing");
   const reload=useCallback(async(signal:AbortSignal,expected:number)=>{
     try{
       const entries=await listAiJobs(api,session,signal);
-      if(epoch.current===expected){setJobs(entries);setError("");}
+      if(epoch.current===expected&&!signal.aborted&&!cancelRequest.current){setJobs(entries);setError("");}
     }catch{
       if(!signal.aborted&&epoch.current===expected)setError(t.error);
     }finally{
@@ -50,13 +52,14 @@ export function AiJobsPanel({api,session,lang,onOpenLibrary,refreshVersion=0}:{
   // visible. This never submits or retries story generation.
   useEffect(()=>{
     if(!pending||loading||error)return;
+    if(busyId)return;
     const timer=window.setInterval(()=>{
-      if(document.visibilityState==="visible"&&navigator.onLine){
+      if(!cancelRequest.current&&document.visibilityState==="visible"&&navigator.onLine){
         setRevision(value=>value+1);
       }
     },15000);
     const onVisible=()=>{
-      if(document.visibilityState==="visible"&&navigator.onLine){
+      if(!cancelRequest.current&&document.visibilityState==="visible"&&navigator.onLine){
         setRevision(value=>value+1);
       }
     };
@@ -67,23 +70,28 @@ export function AiJobsPanel({api,session,lang,onOpenLibrary,refreshVersion=0}:{
       document.removeEventListener("visibilitychange",onVisible);
       window.removeEventListener("online",onVisible);
     };
-  },[pending,loading,error]);
+  },[pending,loading,error,busyId]);
   const cancel=async(job:AiJob)=>{
-    if(busyId||job.status!=="queued")return;
-    const current=epoch.current;
+    if(busyId||cancelRequest.current||job.status!=="queued")return;
+    const request=new AbortController();
+    cancelRequest.current=request;
     setBusyId(job.id);setError("");
     try{
-      await cancelAiJob(api,session,job.id,AbortSignal.timeout(15000));
-      if(epoch.current===current)setRevision(v=>v+1);
+      await cancelAiJob(api,session,job.id,AbortSignal.any([request.signal,AbortSignal.timeout(15000)]));
+      if(cancelRequest.current===request)setJobs(previous=>previous.filter(item=>item.id!==job.id));
     }catch{
-      if(epoch.current===current)setError(t.cancelError);
+      if(cancelRequest.current===request)setError(t.cancelError);
     }finally{
-      if(epoch.current===current)setBusyId(null);
+      if(cancelRequest.current===request){
+        cancelRequest.current=null;
+        setBusyId(null);
+        setRevision(v=>v+1);
+      }
     }
   };
   return <section className="ai-jobs-panel" aria-label={t.title}>
     <div className="ai-jobs-head"><div><h3>{t.title}</h3><p>{t.hint}</p></div>
-      <button type="button" className="small-button" onClick={()=>setRevision(v=>v+1)} disabled={loading}>{t.refresh}</button>
+      <button type="button" className="small-button" onClick={()=>setRevision(v=>v+1)} disabled={loading||!!busyId}>{t.refresh}</button>
     </div>
     {pending&&!error&&<p className="ai-jobs-auto-refresh" role="status">{({ru:"Статус обновляется автоматически, пока открыт профиль.",uz:"Profil ochiq turganda holat avtomatik yangilanadi.",en:"Status updates automatically while this profile is open."} as const)[lang]}</p>}
     {loading&&<p role="status">{({ru:"Загрузка…",uz:"Yuklanmoqda…",en:"Loading…"} as const)[lang]}</p>}
