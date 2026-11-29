@@ -18,3 +18,11 @@ test("finance summary keeps export and active plans in compact panels",()=>{
  assert.match(css,/\.admin-shell \.admin-report-heading \.admin-export\{[^}]*min-height:44px/);
  assert.match(css,/\.admin-shell \.admin-plan-list\{[^}]*min-width:0/);
 });
+
+test("narrow admin layouts preserve readable controls and wrap long content",()=>{
+ assert.match(css,/\.admin-shell \.admin-header h1\{overflow-wrap:anywhere\}/);
+ assert.match(css,/\.admin-shell \.admin-pagination\{flex-wrap:wrap\}/);
+ assert.match(css,/\.admin-shell \.admin-event-list article>\*\{min-width:0;overflow-wrap:anywhere\}/);
+ assert.match(css,/\.admin-shell \.admin-record-list select\{font-size:16px;min-height:44px\}/);
+ assert.match(css,/@media\(max-width:350px\)\{\s*\.admin-shell \.admin-filter-actions\{grid-template-columns:minmax\(0,1fr\)\}/);
+});
