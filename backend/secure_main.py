@@ -119,6 +119,17 @@ def init_schema():
                 provider_ref TEXT,
                 PRIMARY KEY(job_id,page_number)
             )""")
+            sql(c, f"""CREATE TABLE IF NOT EXISTS cartoon_synthetic_assets (
+                job_id TEXT NOT NULL,
+                page_number INTEGER NOT NULL,
+                video_bytes {('BYTEA' if IS_PG else 'BLOB')} NOT NULL,
+                sha256 TEXT NOT NULL,
+                byte_count INTEGER NOT NULL CHECK(byte_count BETWEEN 1 AND 8388608),
+                expires_at BIGINT NOT NULL,
+                PRIMARY KEY(job_id,page_number),
+                FOREIGN KEY(job_id,page_number) REFERENCES cartoon_scene_attempts(job_id,page_number) ON DELETE CASCADE
+            )""")
+            sql(c, "CREATE INDEX IF NOT EXISTS cartoon_synthetic_assets_expiry_idx ON cartoon_synthetic_assets(expires_at)")
         sql(c, "CREATE TABLE IF NOT EXISTS illustration_parent_consent (owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, policy_version TEXT NOT NULL, granted_at TEXT, revoked_at TEXT)")
         sql(c, "CREATE TABLE IF NOT EXISTS photo_parent_consent (owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, policy_version TEXT NOT NULL, granted_at TEXT, revoked_at TEXT)")
         sql(c, "CREATE TABLE IF NOT EXISTS photo_external_transfer_consent (owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, policy_version TEXT NOT NULL, granted_at TEXT, revoked_at TEXT)")
@@ -792,6 +803,7 @@ def cancel_cartoon_review(job_id: str, owner: str = Depends(current_parent)):
         row=sql(c,"UPDATE cartoon_review_jobs SET status='cancelled' WHERE id=? AND owner_id=? RETURNING id",(job_id,owner)).fetchone()
         if not row:
             raise HTTPException(404,"Cartoon review unavailable")
+        sql(c,"DELETE FROM cartoon_synthetic_assets WHERE job_id=?",(job_id,))
         c.commit()
     return Response(status_code=204)
 
