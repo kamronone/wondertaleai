@@ -34,24 +34,29 @@ def _snapshot(owner,job_id):
     _gate()
     with db.connection() as c:
         _lock(c,owner)
-        first=storage._context(c,owner,job_id,1)
-        seconds,count=first[3],first[4]
-        now=int(time.time())
-        rows=db.sql(c,"SELECT page_number,video_bytes,sha256,byte_count,expires_at FROM cartoon_synthetic_assets WHERE job_id=? AND expires_at>? ORDER BY page_number",(job_id,now)).fetchall()
-        if [r[0] for r in rows]!=list(range(1,count+1)):
-            raise storage.SyntheticAssetDenied("Complete scene set required")
-        clips=[]
-        identity=[]
-        for page,raw,digest,length,expires in rows:
-            ctx=storage._context(c,owner,job_id,page)
-            data=bytes(raw)
-            if ctx[:5]!=first[:5] or not 0<len(data)==length<=storage.MAX_BYTES or not hmac.compare_digest(hashlib.sha256(data).hexdigest(),digest):
-                raise storage.SyntheticAssetDenied("Scene integrity mismatch")
-            clips.append(data)
-            identity.append((page,ctx[5],digest,int(expires)))
-        if sum(map(len,clips))>storage.MAX_OWNER_BYTES:
-            raise storage.SyntheticAssetDenied("Input size exceeded")
-        return (first[:5],tuple(identity)),tuple(clips),seconds
+        return _snapshot_locked(c,owner,job_id)
+
+def _snapshot_locked(c,owner,job_id):
+    _gate()
+    first=storage._context(c,owner,job_id,1)
+    seconds,count=first[3],first[4]
+    now=int(time.time())
+    rows=db.sql(c,"SELECT page_number,video_bytes,sha256,byte_count,expires_at FROM cartoon_synthetic_assets WHERE job_id=? AND expires_at>? ORDER BY page_number",(job_id,now)).fetchall()
+    if [r[0] for r in rows]!=list(range(1,count+1)):
+        raise storage.SyntheticAssetDenied("Complete scene set required")
+    clips=[]
+    identity=[]
+    for page,raw,digest,length,expires in rows:
+        ctx=storage._context(c,owner,job_id,page)
+        data=bytes(raw)
+        if ctx[:5]!=first[:5] or not 0<len(data)==length<=storage.MAX_BYTES or not hmac.compare_digest(hashlib.sha256(data).hexdigest(),digest):
+            raise storage.SyntheticAssetDenied("Scene integrity mismatch")
+        clips.append(data)
+        identity.append((page,ctx[5],digest,int(expires)))
+    if sum(map(len,clips))>storage.MAX_OWNER_BYTES:
+        raise storage.SyntheticAssetDenied("Input size exceeded")
+    return (first[:5],tuple(identity)),tuple(clips),seconds
+
 
 def _assemble(clips,seconds):
     ffmpeg=shutil.which("ffmpeg")

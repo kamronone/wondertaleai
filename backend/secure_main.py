@@ -130,6 +130,14 @@ def init_schema():
                 FOREIGN KEY(job_id,page_number) REFERENCES cartoon_scene_attempts(job_id,page_number) ON DELETE CASCADE
             )""")
             sql(c, "CREATE INDEX IF NOT EXISTS cartoon_synthetic_assets_expiry_idx ON cartoon_synthetic_assets(expires_at)")
+            sql(c, f"""CREATE TABLE IF NOT EXISTS cartoon_synthetic_films (
+                job_id TEXT PRIMARY KEY REFERENCES cartoon_review_jobs(id) ON DELETE CASCADE,
+                video_bytes {('BYTEA' if IS_PG else 'BLOB')} NOT NULL,
+                sha256 TEXT NOT NULL,
+                source_digest TEXT NOT NULL,
+                byte_count INTEGER NOT NULL CHECK(byte_count BETWEEN 12 AND 16777216),
+                expires_at BIGINT NOT NULL
+            )""")
         sql(c, "CREATE TABLE IF NOT EXISTS illustration_parent_consent (owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, policy_version TEXT NOT NULL, granted_at TEXT, revoked_at TEXT)")
         sql(c, "CREATE TABLE IF NOT EXISTS photo_parent_consent (owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, policy_version TEXT NOT NULL, granted_at TEXT, revoked_at TEXT)")
         sql(c, "CREATE TABLE IF NOT EXISTS photo_external_transfer_consent (owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, policy_version TEXT NOT NULL, granted_at TEXT, revoked_at TEXT)")
@@ -803,9 +811,34 @@ def cancel_cartoon_review(job_id: str, owner: str = Depends(current_parent)):
         row=sql(c,"UPDATE cartoon_review_jobs SET status='cancelled' WHERE id=? AND owner_id=? RETURNING id",(job_id,owner)).fetchone()
         if not row:
             raise HTTPException(404,"Cartoon review unavailable")
+        sql(c,"DELETE FROM cartoon_synthetic_films WHERE job_id=?",(job_id,))
         sql(c,"DELETE FROM cartoon_synthetic_assets WHERE job_id=?",(job_id,))
         c.commit()
     return Response(status_code=204)
+
+
+@app.get("/api/books/cartoon-films")
+def list_private_synthetic_films(owner: str = Depends(current_parent)):
+    from cartoon_synthetic_library import list_films
+    from cartoon_synthetic_storage import SyntheticAssetDenied
+    try:
+        return list_films(owner)
+    except SyntheticAssetDenied:
+        raise HTTPException(404,"Local film library unavailable") from None
+
+
+@app.get("/api/books/cartoon-films/{job_id}")
+def read_private_synthetic_film(job_id: str, owner: str = Depends(current_parent)):
+    from cartoon_synthetic_library import read_film
+    from cartoon_synthetic_storage import SyntheticAssetDenied
+    try:
+        data=read_film(owner,job_id)
+    except SyntheticAssetDenied:
+        raise HTTPException(404,"Local film unavailable") from None
+    return Response(content=data,media_type="video/mp4",headers={
+        "Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff",
+        "Content-Security-Policy":"default-src 'none'; sandbox",
+    })
 
 
 @app.get("/api/books/{book_id}")
