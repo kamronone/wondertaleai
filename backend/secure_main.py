@@ -1227,19 +1227,7 @@ def generation_request_status(request_key:str,owner:str=Depends(current_parent))
     return {"status":"processing","book_id":None}
 
 
-def _ai_job_status(row):
-    job_id,status_value,created_at,started_at,book_id=row
-    if status_value=="completed" and book_id is None:
-        status_value="unavailable"
-    elif status_value=="processing" and started_at:
-        try:
-            started=datetime.fromisoformat(started_at)
-            age=(datetime.now(timezone.utc)-started).total_seconds()
-        except (TypeError,ValueError):
-            age=181
-        if age>180:
-            status_value="needs_review"
-    return {"id":job_id,"status":status_value,"book_id":book_id if status_value=="completed" else None}
+from ai_job_recovery import JOB_SELECT, job_status as _ai_job_status, reconcile_committed_jobs
 
 
 @app.post("/api/books/jobs",status_code=202)
@@ -1263,11 +1251,12 @@ def enqueue_ai_story(body:GenerateStoryInput,owner:str=Depends(current_family_co
             parent=sql(c,"SELECT email FROM parents WHERE id=?",(owner,)).fetchone()
         if not parent or parent[0].lower() not in allowed:
             raise HTTPException(403,"AI access is not enabled for this account")
-        existing=sql(c,"SELECT id,status,created_at,started_at,book_id,payload_digest FROM ai_jobs WHERE owner_id=? AND request_key=?",(owner,idempotency_key)).fetchone()
+        reconcile_committed_jobs(c,sql,owner,datetime.now(timezone.utc).isoformat())
+        existing=sql(c,JOB_SELECT+" WHERE j.owner_id=? AND j.request_key=?",(owner,idempotency_key)).fetchone()
         if existing:
             if existing[5]!=digest:
                 raise HTTPException(409,"Idempotency key was used for another request")
-            return _ai_job_status(existing[:5])
+            return _ai_job_status(existing)
         active=sql(c,"SELECT COUNT(*) FROM ai_jobs WHERE owner_id=? AND status IN ('queued','processing')",(owner,)).fetchone()[0]
         if active>=2:
             raise HTTPException(429,"Too many unfinished AI jobs")
@@ -1285,7 +1274,7 @@ def enqueue_ai_story(body:GenerateStoryInput,owner:str=Depends(current_family_co
 def list_parent_ai_jobs(owner:str=Depends(current_parent)):
     """Recovery after a browser reload: no prompts, keys, or private story text."""
     with connection() as c:
-        rows=sql(c,"SELECT id,status,created_at,started_at,book_id FROM ai_jobs WHERE owner_id=? ORDER BY created_at DESC,id DESC LIMIT 20",(owner,)).fetchall()
+        rows=sql(c,JOB_SELECT+" WHERE j.owner_id=? ORDER BY j.created_at DESC,j.id DESC LIMIT 20",(owner,)).fetchall()
     return [_ai_job_status(row) for row in rows]
 
 
@@ -1294,7 +1283,7 @@ def ai_job_for_parent(job_id:str,owner:str=Depends(current_parent)):
     if not re.fullmatch(r"[0-9a-f-]{36}",job_id):
         raise HTTPException(404,"AI job not found")
     with connection() as c:
-        row=sql(c,"SELECT id,status,created_at,started_at,book_id FROM ai_jobs WHERE id=? AND owner_id=?",(job_id,owner)).fetchone()
+        row=sql(c,JOB_SELECT+" WHERE j.id=? AND j.owner_id=?",(job_id,owner)).fetchone()
     if not row:
         raise HTTPException(404,"AI job not found")
     return _ai_job_status(row)

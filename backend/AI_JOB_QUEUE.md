@@ -101,3 +101,18 @@ retroactively erased. A separate operator-reviewed retention process is needed.
 Verification: three local pytest cases on the extracted claim helper passed:
 two SQLite transaction checks and one mocked PostgreSQL SQL-contract check.
 Not a complete API startup, provider, concurrent PostgreSQL, or deployment test.
+
+## Recovery after book commit and worker interruption
+Status reads and idempotent replay now join the generation ledger by exact
+owner, request key and payload digest, and validate book ownership. If a
+worker dies after the story commit but before the queue update, the UI can
+recover the committed book. Deleted completed books remain unavailable.
+Before enqueue, confirmed completed records are reconciled under the parent
+lock and free active slots, without restarting generation. Unconfirmed
+processing records remain blocked for operator reconciliation. Invalid or
+future timestamps fail closed; a missing start time falls back to creation.
+
+Four local pytest tests of the helper and test source passed against SQLite.
+No provider calls, live database changes, full API or real PostgreSQL tests.
+Remaining: ambiguous quota commit/refund handling, unresolved worker slots,
+provider billing reconciliation, and crash-injection integration testing.
