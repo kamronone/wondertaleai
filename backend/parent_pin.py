@@ -10,8 +10,7 @@ import time
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
-WINDOW=900
-MAX_FAILURES=5
+from pin_attempt_budget import pin_budget, next_failure
 UNLOCK_SECONDS=300
 SCHEMA=(
     """CREATE TABLE IF NOT EXISTS parent_pin_state (
@@ -62,17 +61,17 @@ def build_parent_pin_router(parent_dependency,connection,sql,is_pg,decode,passwo
 
     def budget(row,now):
         failures,start=(row[1],row[2]) if row else (0,now)
-        if now<start or now-start>=WINDOW:
-            failures,start=0,now
-        if failures>=MAX_FAILURES:
-            raise HTTPException(429,"Too many attempts",headers={"Retry-After":str(max(1,WINDOW-(now-start)))})
+        failures,start,retry=pin_budget(failures,start,now)
+        if retry:
+            raise HTTPException(429,"Too many attempts",headers={"Retry-After":str(retry)})
         return failures,start
 
     def failed(c,owner,failures,start):
+        count,started=next_failure(failures,start,int(time.time()))
         sql(c,"""INSERT INTO parent_pin_state(owner_id,failures,window_started)
             VALUES(?,?,?) ON CONFLICT(owner_id) DO UPDATE SET
             failures=excluded.failures,window_started=excluded.window_started,
-            unlocked_sid=NULL,unlocked_until=0""",(owner,failures+1,start))
+            unlocked_sid=NULL,unlocked_until=0""",(owner,count,started))
         c.commit()
         raise HTTPException(403,"Invalid parent credentials")
 
@@ -83,7 +82,7 @@ def build_parent_pin_router(parent_dependency,connection,sql,is_pg,decode,passwo
             row=state(c,owner)
         now=int(time.time())
         configured=bool(row and row[0])
-        remaining=max(0,WINDOW-(now-row[2])) if row and row[1]>=MAX_FAILURES and 0<=now-row[2]<WINDOW else 0
+        remaining=pin_budget(row[1],row[2],now)[2] if row else 0
         until=int(row[4]) if configured and row[3]==sid and row[4]>now and not remaining else 0
         return {"configured":configured,"unlocked_until":until,"retry_after":remaining}
 
@@ -132,6 +131,7 @@ def build_parent_pin_router(parent_dependency,connection,sql,is_pg,decode,passwo
     def require_pin(owner:str=Depends(parent_dependency),authorization:str|None=Header(default=None)):
         sid=session_id(owner,authorization)
         with connection() as c:
+            lock_account(c,owner,sid)
             row=state(c,owner)
         if not row or not row[0] or row[3]!=sid or row[4]<=int(time.time()):
             raise HTTPException(403,"Parent PIN unlock required")

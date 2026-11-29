@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 import type {Lang} from "./i18n";
 import "./parent-dashboard.css";
+import {remainingLeaseMs,nextLeaseRetryMs} from "./family_time_clock";
 type Allowance={daily_minutes:number;used_seconds:number;remaining_seconds:number|null;lease_seconds:number;day_resets_in:number};
 const LIMITS=[0,15,30,45,60,90,120];
 function parse(value:unknown):Allowance{
@@ -34,12 +35,12 @@ export function useFamilyTimeGate(api:string,session:string|null,enabled:boolean
     if(stopped||c.signal.aborted||document.hidden)return;
     setVerified({session:session!,api});
     if(s.daily_minutes===0){setAllowed(true);timer=window.setTimeout(()=>void tick(),30000);return;}
-    const ms=Math.max(0,s.lease_seconds*1000-(performance.now()-start)-250);
+    const ms=remainingLeaseMs(s.lease_seconds,performance.now()-start);
     if(ms>0){
      setAllowed(true);
      expiry=window.setTimeout(()=>{setAllowed(false);void tick();},ms);
     }else{
-     setReason("limit");timer=window.setTimeout(()=>void tick(),Math.min(30000,s.day_resets_in*1000));
+     setReason(s.remaining_seconds!==null&&s.remaining_seconds>0?"checking":"limit");timer=window.setTimeout(()=>void tick(),nextLeaseRetryMs(s.remaining_seconds,s.day_resets_in));
     }
    }catch{if(!stopped&&!c.signal.aborted){setAllowed(false);setReason("unavailable");timer=window.setTimeout(()=>void tick(),30000);}}
   }

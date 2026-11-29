@@ -30,3 +30,10 @@ Deploy backend and frontend flags together; existing offline/guest content and
 in-flight work remain outside this guard. The prior unguarded bulk-library
 note above is superseded. Verify login with zero available time and first
 load after allowance, reconnect, pending metadata, and expiry on real devices.
+
+## Parent cabinet audit: timer and PIN boundaries
+- The fifth failed PIN attempt starts a full 900-second cooldown. Backwards clock movement cannot shorten an already active cooldown.
+- The PIN dependency rechecks active session under the account lock.
+- A lease renewal that reaches the server just before expiry retries in one second if allowance remains, instead of showing a 30-second false exhaustion. No lease is extended client-side.
+- Local isolated tests of the pure timing and cooldown helpers passed (2 Node and 2 pytest tests). This is not an API integration test, full frontend build, PostgreSQL or device test.
+- Remaining gaps: child screen can temporarily unmount at lease boundaries; same-token multiple tabs share one lease; guest/public cached content is outside server control; parent management operations and device preferences are not universally PIN-guarded; parent-entered child progress is not automatic. Do not enable the pilot in production.
