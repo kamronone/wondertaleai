@@ -405,23 +405,13 @@ MAX_LOGIN_FAILURES=5
 def _email_key(email:str)->str:
     return hmac.new(SECRET.encode(),email.strip().lower().encode(),hashlib.sha256).hexdigest()
 
-def _login_locked(email:str)->bool:
-    now=int(time.time())
-    with connection() as c:
-        row=sql(c,"SELECT window_started,failures FROM login_attempts WHERE email_key=?",(_email_key(email),)).fetchone()
-    return bool(row and now-int(row[0])<LOGIN_WINDOW_SECONDS and int(row[1])>=MAX_LOGIN_FAILURES)
+from login_attempt_budget import reserve_login_attempt, clear_confirmed_login
 
-def _record_login_failure(email:str)->None:
-    now=int(time.time())
-    key=_email_key(email)
+def _reserve_login(email:str):
     with connection() as c:
-        sql(c,"INSERT INTO login_attempts(email_key,window_started,failures) VALUES(?,?,1) ON CONFLICT(email_key) DO UPDATE SET failures=CASE WHEN login_attempts.window_started<? THEN 1 ELSE login_attempts.failures+1 END, window_started=CASE WHEN login_attempts.window_started<? THEN excluded.window_started ELSE login_attempts.window_started END",(key,now,now-LOGIN_WINDOW_SECONDS,now-LOGIN_WINDOW_SECONDS))
+        ticket=reserve_login_attempt(c,sql,_email_key(email),int(time.time()),LOGIN_WINDOW_SECONDS,MAX_LOGIN_FAILURES)
         c.commit()
-
-def _clear_login_failures(email:str)->None:
-    with connection() as c:
-        sql(c,"DELETE FROM login_attempts WHERE email_key=?",(_email_key(email),))
-        c.commit()
+    return ticket
 
 @app.post("/api/auth/register",status_code=201)
 def register(body:Credentials):
@@ -456,12 +446,12 @@ def register(body:Credentials):
 @app.post("/api/auth/login",response_model=Token)
 def login(body:Credentials):
     email=str(body.email).lower()
-    if _login_locked(email):
+    ticket=_reserve_login(email)
+    if ticket is None:
         raise HTTPException(429,"Too many login attempts. Try again later.")
     with connection() as c:
         row=sql(c,"SELECT id,password_hash FROM parents WHERE email=?",(email,)).fetchone()
     if not row or not password_matches(body.password,row[1]):
-        _record_login_failure(email)
         raise HTTPException(401,"Invalid email or password")
     with connection() as c:
         # The password may have changed since the expensive hash verification.
@@ -471,7 +461,7 @@ def login(body:Credentials):
             verified=sql(c,"SELECT verified_at FROM parent_email_status WHERE owner_id=?",(row[0],)).fetchone()
             if not verified or not verified[0]:
                 raise HTTPException(403,"Email confirmation required")
-        sql(c,"DELETE FROM login_attempts WHERE email_key=?",(_email_key(email),))
+        clear_confirmed_login(c,sql,_email_key(email),ticket)
         issued_token=make_token(row[0],c)
         c.commit()
     return Token(access_token=issued_token)
