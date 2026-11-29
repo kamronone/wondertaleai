@@ -1,3 +1,4 @@
+import AdminOperationsPanel from "./AdminOperationsPanel";
 import AdminUsagePanel from "./AdminUsagePanel";
 import AdminReviewPanel from "./AdminReviewPanel";
 import AdminAccountsPanel from "./AdminAccountsPanel";
@@ -47,6 +48,7 @@ export default function AdminOverviewPanel({api,session,lang}:{api:string;sessio
     <p>{t.scope}</p>
     <dl className="admin-overview-grid">{([[t.accounts,data.accounts.total],[t.verified,data.accounts.verified],[t.books,data.books.total]] as const).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{format(value)}</dd></div>)}</dl>
     {(["text","illustrations"] as const).map(kind=><section key={kind}><h3>{kind==="text"?t.text:t.images}</h3><dl className="admin-overview-grid">{(["total","queued","processing","completed","needs_review","other"] as const).map(field=><div key={field}><dt>{t[field]}</dt><dd>{format(data.jobs[kind][field])}</dd></div>)}</dl></section>)}
+    {import.meta.env.VITE_ENABLE_ADMIN_OPERATIONS==="true"&&<AdminOperationsPanel api={api} session={session} lang={lang}/>}
     {import.meta.env.VITE_ENABLE_ADMIN_AI_USAGE==="true"&&<AdminUsagePanel api={api} session={session} lang={lang}/>}
     {import.meta.env.VITE_ENABLE_ADMIN_REVIEW==="true"&&<AdminReviewPanel api={api} session={session} lang={lang}/>}
     {import.meta.env.VITE_ENABLE_ADMIN_ACCOUNTS==="true"&&<AdminAccountsPanel api={api} session={session} lang={lang}/>}
