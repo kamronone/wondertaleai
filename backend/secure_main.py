@@ -57,7 +57,7 @@ app.add_middleware(CORSMiddleware,allow_origins=origins,allow_credentials=False,
 async def protect_private_responses(request, call_next):
     """Prevent private books, sessions and account responses from being cached."""
     response=await call_next(request)
-    if request.url.path.startswith(("/api/books", "/api/auth", "/api/me", "/api/children", "/api/billing", "/api/ai", "/api/illustrations", "/api/photos", "/api/admin")):
+    if request.url.path.startswith(("/api/books", "/api/auth", "/api/me", "/api/parent-pin", "/api/children", "/api/billing", "/api/ai", "/api/illustrations", "/api/photos", "/api/admin")):
         response.headers["Cache-Control"]="private, no-store"
         response.headers["Pragma"]="no-cache"
         response.headers["X-Content-Type-Options"]="nosniff"
@@ -202,6 +202,10 @@ def init_schema():
         sql(c, "CREATE INDEX IF NOT EXISTS email_action_owner_idx ON email_action_tokens(owner_id,purpose,issued_at)")
         sql(c, "CREATE TABLE IF NOT EXISTS children (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, nickname TEXT NOT NULL, age INTEGER NOT NULL, created_at TEXT NOT NULL)")
         sql(c, "CREATE INDEX IF NOT EXISTS children_owner_idx ON children(owner_id)")
+        if APP_ENV in ("development","preview") and os.getenv("ENABLE_PARENT_PIN","false").lower()=="true":
+            from parent_pin import SCHEMA as PIN_SCHEMA
+            for statement in PIN_SCHEMA:
+                sql(c,statement)
         if APP_ENV in ("development","preview") and os.getenv("ENABLE_CHILD_READING_PROGRESS","false").lower()=="true":
             from child_reading_progress import SCHEMA
             for statement in SCHEMA:
@@ -281,6 +285,11 @@ def current_parent(authorization: str | None=Header(default=None)):
         return row[0]
     except (ValueError,TypeError,KeyError,OverflowError,UnicodeDecodeError,binascii.Error,json.JSONDecodeError):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED,"Invalid or expired token")
+
+if APP_ENV in ("development","preview") and os.getenv("ENABLE_PARENT_PIN","false").lower()=="true":
+    from parent_pin import build_parent_pin_router
+    parent_pin_router,require_parent_pin=build_parent_pin_router(current_parent,connection,sql,IS_PG,decode,password_hash,password_matches,SECRET)
+    app.include_router(parent_pin_router)
 
 # Explicitly opt in to read-only sandbox analytics on the isolated PostgreSQL preview.
 # Account IDs are assigned on the server; never trust a frontend role or email claim.
