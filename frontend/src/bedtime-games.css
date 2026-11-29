@@ -110,3 +110,14 @@
 .reader-page .reader-index-grid button[aria-current="page"]{background:#7653ad;color:white;border-color:#7653ad}
 .reader-page .reader-page-index button:focus-visible{outline:3px solid #9b75ce;outline-offset:2px}
 @media print{.reader-page .reader-page-index{display:none!important}}
+
+/* Short, optional, no-timer reading games. */
+.reader-page .story-mini-games{padding:12px;display:grid;gap:8px;min-width:0}
+.reader-page .story-mini-games p{margin:0;overflow-wrap:anywhere}
+.reader-page .mini-game-modes,.reader-page .mini-game-order{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.reader-page .mini-game-order{grid-template-columns:minmax(0,1fr)}
+.reader-page .story-mini-games button{min-height:44px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.reader-page .story-mini-games button[aria-pressed="true"]{background:#efe6fc;border-color:#9d7ec9}
+.reader-page .mini-game-progress{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;font-size:12px}
+.reader-page .mini-game-progress progress{width:100%;height:8px;accent-color:#7250aa}
+@media print{.reader-page .story-mini-games{display:none!important}}

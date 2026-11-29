@@ -9,6 +9,7 @@ import "./style.css";
 import "./storybook-theme.css";
 import "./reader-polish.css";
 import "./bedtime-games.css";
+import StoryMiniGames from "./StoryMiniGames";
 import "./profile-concept-three.css";
 import "./ai-jobs.css";
 import "./illustration-consent.css";
@@ -391,9 +392,8 @@ function App(){
   const [readerFocusMode,setReaderFocusMode]=useState(false);
   const [readerImageExpanded,setReaderImageExpanded]=useState(false);
   useEffect(()=>setReaderImageExpanded(false),[active?.id,page]);
-  const [wordGameAnswer,setWordGameAnswer]=useState<string|null>(null);
   const [readerEndActivity,setReaderEndActivity]=useState<"ending"|"adventure"|"game"|null>(null);
-  useEffect(()=>{setWordGameAnswer(null);},[active?.id]);
+  useEffect(()=>{setReaderEndActivity(null);},[active?.id]);
   useEffect(()=>{
     if(bedtimeUntil===null)return;
     const remaining=bedtimeUntil-Date.now();
@@ -672,7 +672,7 @@ function App(){
   },[tab]);
   useEffect(()=>{if(!privateToken)setBooks(getDemoBooks());},[privateToken]);
   const openBook=(book:Book)=>{
-    setWordGameAnswer(null);setReaderEndActivity(null);
+    setReaderEndActivity(null);
     setReaderFocusMode(false);setReaderSettingsOpen(false);
     setEditingPage(false);setActive(book);setPage(resumeReaderPage(book.lastPage,book.pages.length));setTab("reader");setError("");
   };
@@ -1724,7 +1724,7 @@ function App(){
   });
 })()}</div></div>
         {isDemoBook(active)&&familyReadingPreferences.extraActivities&&!readerNightMode&&bedtimeUntil===null&&!((active as DemoBook).classicId==="three-pigs"&&page===3)&&!storyGiftForPage((active as DemoBook).classicId,page+1)&&<StorySceneInteraction classicId={(active as DemoBook).classicId} page={page+1} lang={lang} disabled={readerFocusMode}/>}
-        {page===active.pages.length-1&&<section className="reader-finale" aria-label={({ru:"После сказки",uz:"Ertakdan keyin",en:"After the story"} as const)[lang]}>
+        {page===active.pages.length-1&&familyReadingPreferences.extraActivities&&!readerFocusMode&&!readerNightMode&&bedtimeUntil===null&&<section className="reader-finale" aria-label={({ru:"После сказки",uz:"Ertakdan keyin",en:"After the story"} as const)[lang]}>
           <div className="reader-finale-heading">
             <strong>{({ru:"История закончилась. Что дальше?",uz:"Ertak tugadi. Keyin nima?",en:"The story is finished. What's next?"} as const)[lang]}</strong>
             <span>{({ru:"Выберите одно занятие",uz:"Bitta mashgulotni tanlang",en:"Choose one activity"} as const)[lang]}</span>
@@ -1732,27 +1732,13 @@ function App(){
           <div className="reader-finale-options" role="group" aria-label={({ru:"Занятия после сказки",uz:"Ertakdan keyingi mashgulotlar",en:"After-story activities"} as const)[lang]}>
             {isDemoBook(active)&&<button type="button" aria-pressed={readerEndActivity==="ending"} onClick={()=>setReaderEndActivity(current=>current==="ending"?null:"ending")}>{({ru:"Изменить финал",uz:"Yakunini tanlash",en:"Choose an ending"} as const)[lang]}</button>}
             <button type="button" aria-pressed={readerEndActivity==="adventure"} onClick={()=>setReaderEndActivity(current=>current==="adventure"?null:"adventure")}>{({ru:"Новое приключение",uz:"Yangi sarguzasht",en:"Bonus adventure"} as const)[lang]}</button>
-            <button type="button" aria-pressed={readerEndActivity==="game"} onClick={()=>setReaderEndActivity(current=>current==="game"?null:"game")}>{({ru:"Игра со словами",uz:"Soz oyini",en:"Word game"} as const)[lang]}</button>
+            <button type="button" aria-pressed={readerEndActivity==="game"} onClick={()=>setReaderEndActivity(current=>current==="game"?null:"game")}>{({ru:"Мини-игры",uz:"Mini öyinlar",en:"Mini-games"} as const)[lang]}</button>
           </div>
         {isDemoBook(active)&&readerEndActivity==="ending"&&<div className="interactive-endings"><strong>{t.interactiveEnding}</strong>
           <div role="group" aria-label={t.interactiveEnding}>{(["friendship","discovery"] as const).map(id=><button type="button" key={id} className={active.endingChoice===id?"active":""} aria-pressed={active.endingChoice===id} onClick={()=>selectEnding(id)}>{endings[active.language||storyLang][id].title}</button>)}</div>
         </div>}
         {readerEndActivity==="adventure"&&<StoryBranchQuest key={active.id} lang={active.language||lang}/>}
-        {readerEndActivity==="game"&&<section className="reading-word-game" aria-label={({ru:"Игра после сказки",uz:"Ertakdan keyingi o'yin",en:"After-story game"} as const)[lang]}>
-          <strong>{({ru:"Игра: найди слово из сказки",uz:"O'yin: ertakdagi so'zni top",en:"Game: find a word from the story"} as const)[lang]}</strong>
-          {(()=>{
-            const storyWords=Array.from(new Set(active.pages.flatMap(item=>item.text.match(/[\p{L}]{5,}/gu)||[]).map(word=>word.toLocaleLowerCase()))).filter(word=>word.length>=5);
-            const answer=storyWords[0];
-            if(!answer)return <p>{({ru:"Для этой сказки пока нет словесной игры.",uz:"Bu ertak uchun so'z o'yini hali yo'q.",en:"No word game for this story yet."} as const)[lang]}</p>;
-            const candidates=({ru:["радуга","корабль","солнышко","дракон","пианино","планета","волшебство","приключение","карандаш","путешествие"],uz:["kamalak","kemalar","quyosh","ajdarho","musiqa","sayyora","sehrgar","sarguzasht","qalamlar","sayohat"],en:["rainbow","spaceship","sunshine","dragon","piano","planet","magical","adventure","pencils","journey"]} as const)[active.language||lang].filter(word=>!storyWords.includes(word)&&word!==answer);
-            const choices=[answer,...candidates.slice(0,2)].sort((a,b)=>a.localeCompare(b));
-            return <><p>{({ru:"Какое слово встречалось в истории?",uz:"Qaysi so'z hikoyada uchradi?",en:"Which word appeared in the story?"} as const)[lang]}</p>
-              <div className="reading-word-choices">{choices.map(word=><button type="button" key={word} disabled={wordGameAnswer!==null} aria-pressed={wordGameAnswer===word} onClick={()=>setWordGameAnswer(word)}>{word}</button>)}</div>
-              {wordGameAnswer!==null&&<p role="status">{wordGameAnswer===answer?({ru:"Верно! Ты внимательно читал сказку.",uz:"To'g'ri! Ertakni diqqat bilan o'qiding.",en:"Correct! You read carefully."} as const)[lang]:({ru:"Попробуй ещё раз: правильное слово",uz:"Yana urinib ko'r: to'g'ri so'z",en:"Try again: the correct word is"} as const)[lang]+" «"+answer+"»"}</p>}
-              {wordGameAnswer!==null&&<button type="button" className="word-game-retry" onClick={()=>setWordGameAnswer(null)}>{({ru:"Играть снова",uz:"Qayta o'ynash",en:"Play again"} as const)[lang]}</button>}
-            </>;
-          })()}
-        </section>}
+        {readerEndActivity==="game"&&<StoryMiniGames key={active.id+":"+(active.language||lang)} pages={active.pages} lang={lang} storyLang={active.language||lang}/>}
         {isDemoBook(active)&&<button type="button" className="sequel-action" onClick={continueAdventure}><BookOpen size={17}/>{t.sequel}<ArrowRight size={17}/></button>}
         </section>}
         {<article className="print-book" aria-hidden="true">
