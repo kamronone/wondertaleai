@@ -93,6 +93,20 @@ def init_schema():
         sql(c, "CREATE TABLE IF NOT EXISTS ai_idempotency (owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, request_key TEXT NOT NULL, payload_digest TEXT NOT NULL, book_id TEXT REFERENCES books(id) ON DELETE SET NULL, created_at TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending', PRIMARY KEY(owner_id,request_key))")
         sql(c, "CREATE TABLE IF NOT EXISTS ai_jobs (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, request_key TEXT NOT NULL, payload_digest TEXT NOT NULL, payload TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'queued', created_at TEXT NOT NULL, started_at TEXT, completed_at TEXT, book_id TEXT REFERENCES books(id) ON DELETE SET NULL, UNIQUE(owner_id,request_key))")
         sql(c, "CREATE INDEX IF NOT EXISTS ai_jobs_status_created_idx ON ai_jobs(status,created_at)")
+        if APP_ENV == "development":
+            sql(c, """CREATE TABLE IF NOT EXISTS cartoon_review_jobs (
+                id TEXT PRIMARY KEY,
+                owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE,
+                book_id TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+                fingerprint TEXT NOT NULL,
+                style TEXT NOT NULL CHECK(style IN ('storybook','watercolor','pencil')),
+                clip_seconds INTEGER NOT NULL CHECK(clip_seconds IN (4,6,8)),
+                scene_count INTEGER NOT NULL CHECK(scene_count IN (8,12,20)),
+                status TEXT NOT NULL CHECK(status IN ('pending_review','cancelled')),
+                created_at TEXT NOT NULL,
+                UNIQUE(owner_id,book_id,fingerprint)
+            )""")
+            sql(c, "CREATE INDEX IF NOT EXISTS cartoon_review_owner_idx ON cartoon_review_jobs(owner_id,created_at)")
         sql(c, "CREATE TABLE IF NOT EXISTS illustration_parent_consent (owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, policy_version TEXT NOT NULL, granted_at TEXT, revoked_at TEXT)")
         sql(c, "CREATE TABLE IF NOT EXISTS photo_parent_consent (owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, policy_version TEXT NOT NULL, granted_at TEXT, revoked_at TEXT)")
         sql(c, "CREATE TABLE IF NOT EXISTS photo_external_transfer_consent (owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, policy_version TEXT NOT NULL, granted_at TEXT, revoked_at TEXT)")
@@ -686,7 +700,162 @@ def save_reading_progress(book_id:str,body:ProgressIn,owner:str=Depends(current_
         c.commit()
     return {"book_id":book_id,"page":body.page,"updated_at":now}
 
-@app.get("/api/books/{book_id}")
+class CartoonReviewRequest(BaseModel):
+    book_id: str = Field(min_length=36,max_length=36)
+    style: str = Field(default="storybook",pattern=r"^(storybook|watercolor|pencil)$")
+    clip_seconds: int = Field(default=6,ge=4,le=8)
+
+def _cartoon_review_gate():
+    if (APP_ENV != "development"
+            or os.getenv("ENABLE_DEV_CARTOON_PLAN", "").lower() != "true"
+            or os.getenv("ENABLE_DEV_CARTOON_REVIEW", "").lower() != "true"):
+        raise HTTPException(404, "Cartoon review unavailable")
+
+def _cartoon_review_payload(row):
+    return {"id":row[0],"book_id":row[1],"style":row[2],"clip_seconds":row[3],
+            "scene_count":row[4],"duration_seconds":row[3]*row[4],"status":row[5],
+            "created_at":row[6],"generation_started":False,"budget_reserved":False,
+            "video_available":False,"estimated_micro_usd":None}
+
+_CARTOON_REVIEW_FIELDS = "id,book_id,style,clip_seconds,scene_count,status,created_at"
+
+@app.post("/api/books/cartoon-review",status_code=202)
+def prepare_cartoon_review(body: CartoonReviewRequest, owner: str = Depends(current_parent)):
+    """Prepare a bounded metadata record; no media, worker, or provider call."""
+    _cartoon_review_gate()
+    try:
+        book_id=str(uuid.UUID(body.book_id))
+    except (ValueError,TypeError,AttributeError):
+        raise HTTPException(404,"Cartoon review unavailable") from None
+    from private_cartoon_plan import plan_cartoon
+    with connection() as c:
+        if IS_PG:
+            if not sql(c,"SELECT id FROM parents WHERE id=? FOR UPDATE",(owner,)).fetchone():
+                raise HTTPException(404,"Cartoon review unavailable")
+        else:
+            c.execute("BEGIN IMMEDIATE")
+        query="SELECT story FROM books WHERE id=? AND owner_id=?"
+        if IS_PG:
+            query+=" FOR UPDATE"
+        book=sql(c,query,(book_id,owner)).fetchone()
+        if not book:
+            raise HTTPException(404,"Cartoon review unavailable")
+        try:
+            pages=json.loads(book[0])["pages"]
+            if not isinstance(pages,list) or any(not isinstance(p,dict) or type(p.get("number")) is not int or p["number"]!=i for i,p in enumerate(pages,1)):
+                raise ValueError("Invalid pages")
+            plan=plan_cartoon(book_id,[p["text"] for p in pages],body.style,body.clip_seconds)
+        except (ValueError,TypeError,KeyError,IndexError):
+            raise HTTPException(422,"Book or design is not eligible for cartoon review") from None
+        row=sql(c,"SELECT "+_CARTOON_REVIEW_FIELDS+" FROM cartoon_review_jobs WHERE owner_id=? AND book_id=? AND fingerprint=?",(owner,book_id,plan["fingerprint"])).fetchone()
+        if row:
+            return _cartoon_review_payload(row)
+        count=sql(c,"SELECT COUNT(*) FROM cartoon_review_jobs WHERE owner_id=?",(owner,)).fetchone()[0]
+        active=sql(c,"SELECT COUNT(*) FROM cartoon_review_jobs WHERE owner_id=? AND status='pending_review'",(owner,)).fetchone()[0]
+        if count>=20 or active>=2:
+            raise HTTPException(429,"Cartoon review limit reached")
+        rid=str(uuid.uuid4())
+        now=datetime.now(timezone.utc).isoformat()
+        sql(c,"INSERT INTO cartoon_review_jobs(id,owner_id,book_id,fingerprint,style,clip_seconds,scene_count,status,created_at) VALUES(?,?,?,?,?,?,?,'pending_review',?)",(rid,owner,book_id,plan["fingerprint"],body.style,body.clip_seconds,plan["scene_count"],now))
+        c.commit()
+        return _cartoon_review_payload((rid,book_id,body.style,body.clip_seconds,plan["scene_count"],"pending_review",now))
+
+@app.get("/api/books/cartoon-review")
+def list_cartoon_review(owner: str = Depends(current_parent)):
+    _cartoon_review_gate()
+    with connection() as c:
+        rows=sql(c,"SELECT "+_CARTOON_REVIEW_FIELDS+" FROM cartoon_review_jobs WHERE owner_id=? ORDER BY created_at DESC,id DESC LIMIT 20",(owner,)).fetchall()
+    return [_cartoon_review_payload(row) for row in rows]
+
+@app.delete("/api/books/cartoon-review/{job_id}",status_code=204)
+def cancel_cartoon_review(job_id: str, owner: str = Depends(current_parent)):
+    _cartoon_review_gate()
+    try:
+        job_id=str(uuid.UUID(job_id))
+    except (ValueError,TypeError,AttributeError):
+        raise HTTPException(404,"Cartoon review unavailable") from None
+    with connection() as c:
+        row=sql(c,"UPDATE cartoon_review_jobs SET status='cancelled' WHERE id=? AND owner_id=? RETURNING id",(job_id,owner)).fetchone()
+        if not row:
+            raise HTTPException(404,"Cartoon review unavailable")
+        c.commit()
+    return Response(status_code=204)
+
+
+
+def private_cartoon_plan(book_id: str, style: str = "storybook", clip_seconds: int = 6,
+                         owner: str = Depends(current_parent)):
+    """Local owner-only fictional storyboard preflight; not a video job."""
+    if APP_ENV != "development" or os.getenv("ENABLE_DEV_CARTOON_PLAN", "").lower() != "true":
+        raise HTTPException(404, "Cartoon plan unavailable")
+    try:
+        book_id = str(uuid.UUID(book_id))
+    except (ValueError, TypeError, AttributeError):
+        raise HTTPException(404, "Cartoon plan unavailable") from None
+    with connection() as c:
+        row = sql(c, "SELECT story FROM books WHERE id=? AND owner_id=?", (book_id, owner)).fetchone()
+    if not row:
+        raise HTTPException(404, "Cartoon plan unavailable")
+    from private_cartoon_plan import plan_cartoon
+    try:
+        pages = json.loads(row[0])["pages"]
+        if not isinstance(pages, list) or any(not isinstance(p, dict) or
+                type(p.get("number")) is not int or p["number"] != i
+                for i, p in enumerate(pages, 1)):
+            raise ValueError("Invalid story pages")
+        return plan_cartoon(book_id, [p["text"] for p in pages], style, clip_seconds)
+    except (ValueError, TypeError, KeyError, IndexError):
+        raise HTTPException(422, "Book or design is not eligible for cartoon planning") from None
+
+
+@app.get("/api/photos/books/{book_id}/readiness")
+def private_personal_book_readiness(book_id: str,
+        style: str = "storybook", hero_mode: str = "storybook",
+        owner: str = Depends(current_parent)):
+    """Owner-only local progress snapshot. No upload, generation or reservation."""
+    if not photo_reference_upload_enabled() or os.getenv("ENABLE_PERSONAL_BOOK_STATUS", "").lower() != "true":
+        raise HTTPException(404, "Personal illustration status unavailable")
+    if style not in ("watercolor", "storybook", "pencil") or hero_mode not in ("explorer", "astronaut", "storybook"):
+        raise HTTPException(422, "Unsupported character design")
+    from private_character_reader import personal_book_readiness
+    from private_character_sheet_store import CharacterSheetUnavailable
+    try:
+        return personal_book_readiness(owner, book_id, style, hero_mode)
+    except CharacterSheetUnavailable:
+        raise HTTPException(404, "Personal illustration status unavailable") from None
+
+
+@app.get("/api/photos/character-pages/{request_id}")
+def read_private_character_page(request_id:str,owner:str=Depends(current_parent)):
+    """Local gated PNG access; never starts a job or exposes a public URL."""
+    if not photo_reference_upload_enabled() or os.getenv("ENABLE_CHARACTER_PAGE_READER","false").lower()!="true":
+        raise HTTPException(404,"Illustration not found")
+    try:
+        request_id=str(uuid.UUID(request_id))
+    except (ValueError,TypeError,AttributeError):
+        raise HTTPException(404,"Illustration not found")
+    from private_character_reader import read_personal_page
+    png=read_personal_page(owner,request_id)
+    if png is None:
+        raise HTTPException(404,"Illustration not found")
+    return Response(content=png,media_type="image/png",headers={
+        "Cache-Control":"private, no-store",
+        "X-Content-Type-Options":"nosniff",
+        "Content-Security-Policy":"default-src 'none'; sandbox",
+    })
+
+
+@app.delete("/api/me",status_code=204)
+def delete_account(owner:str=Depends(current_parent)):
+    with connection() as c:
+        # Login throttling uses a keyed email digest rather than a foreign key,
+        # so ON DELETE CASCADE cannot remove its record automatically.
+        row=sql(c,"SELECT email FROM parents WHERE id=?",(owner,)).fetchone()
+        if not row:
+            raise HTTPException(404,"Account not found")
+        sql(c,"DELETE FROM login_attempts WHERE email_key=?",(_email_key(row[0]),))
+        sql(c,"DELETE FROM parents WHERE id=?",(owner,))
+        c.commit()@app.get("/api/books/{book_id}")
 def read_book(book_id:str,owner:str=Depends(current_parent)):
     with connection() as c:
         row=sql(c,"SELECT title,child_name,age,story,created_at FROM books WHERE id=? AND owner_id=?",(book_id,owner)).fetchone()
@@ -1870,77 +2039,4 @@ def read_private_illustration_media(job_id:str,owner:str=Depends(current_parent)
     })
 
 
-@app.get("/api/books/{book_id}/cartoon-plan")
-def private_cartoon_plan(book_id: str, style: str = "storybook", clip_seconds: int = 6,
-                         owner: str = Depends(current_parent)):
-    """Local owner-only fictional storyboard preflight; not a video job."""
-    if APP_ENV != "development" or os.getenv("ENABLE_DEV_CARTOON_PLAN", "").lower() != "true":
-        raise HTTPException(404, "Cartoon plan unavailable")
-    try:
-        book_id = str(uuid.UUID(book_id))
-    except (ValueError, TypeError, AttributeError):
-        raise HTTPException(404, "Cartoon plan unavailable") from None
-    with connection() as c:
-        row = sql(c, "SELECT story FROM books WHERE id=? AND owner_id=?", (book_id, owner)).fetchone()
-    if not row:
-        raise HTTPException(404, "Cartoon plan unavailable")
-    from private_cartoon_plan import plan_cartoon
-    try:
-        pages = json.loads(row[0])["pages"]
-        if not isinstance(pages, list) or any(not isinstance(p, dict) or
-                type(p.get("number")) is not int or p["number"] != i
-                for i, p in enumerate(pages, 1)):
-            raise ValueError("Invalid story pages")
-        return plan_cartoon(book_id, [p["text"] for p in pages], style, clip_seconds)
-    except (ValueError, TypeError, KeyError, IndexError):
-        raise HTTPException(422, "Book or design is not eligible for cartoon planning") from None
 
-
-@app.get("/api/photos/books/{book_id}/readiness")
-def private_personal_book_readiness(book_id: str,
-        style: str = "storybook", hero_mode: str = "storybook",
-        owner: str = Depends(current_parent)):
-    """Owner-only local progress snapshot. No upload, generation or reservation."""
-    if not photo_reference_upload_enabled() or os.getenv("ENABLE_PERSONAL_BOOK_STATUS", "").lower() != "true":
-        raise HTTPException(404, "Personal illustration status unavailable")
-    if style not in ("watercolor", "storybook", "pencil") or hero_mode not in ("explorer", "astronaut", "storybook"):
-        raise HTTPException(422, "Unsupported character design")
-    from private_character_reader import personal_book_readiness
-    from private_character_sheet_store import CharacterSheetUnavailable
-    try:
-        return personal_book_readiness(owner, book_id, style, hero_mode)
-    except CharacterSheetUnavailable:
-        raise HTTPException(404, "Personal illustration status unavailable") from None
-
-
-@app.get("/api/photos/character-pages/{request_id}")
-def read_private_character_page(request_id:str,owner:str=Depends(current_parent)):
-    """Local gated PNG access; never starts a job or exposes a public URL."""
-    if not photo_reference_upload_enabled() or os.getenv("ENABLE_CHARACTER_PAGE_READER","false").lower()!="true":
-        raise HTTPException(404,"Illustration not found")
-    try:
-        request_id=str(uuid.UUID(request_id))
-    except (ValueError,TypeError,AttributeError):
-        raise HTTPException(404,"Illustration not found")
-    from private_character_reader import read_personal_page
-    png=read_personal_page(owner,request_id)
-    if png is None:
-        raise HTTPException(404,"Illustration not found")
-    return Response(content=png,media_type="image/png",headers={
-        "Cache-Control":"private, no-store",
-        "X-Content-Type-Options":"nosniff",
-        "Content-Security-Policy":"default-src 'none'; sandbox",
-    })
-
-
-@app.delete("/api/me",status_code=204)
-def delete_account(owner:str=Depends(current_parent)):
-    with connection() as c:
-        # Login throttling uses a keyed email digest rather than a foreign key,
-        # so ON DELETE CASCADE cannot remove its record automatically.
-        row=sql(c,"SELECT email FROM parents WHERE id=?",(owner,)).fetchone()
-        if not row:
-            raise HTTPException(404,"Account not found")
-        sql(c,"DELETE FROM login_attempts WHERE email_key=?",(_email_key(row[0]),))
-        sql(c,"DELETE FROM parents WHERE id=?",(owner,))
-        c.commit()
