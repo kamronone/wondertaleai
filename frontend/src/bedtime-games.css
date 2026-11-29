@@ -121,3 +121,18 @@
 .reader-page .mini-game-progress{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;font-size:12px}
 .reader-page .mini-game-progress progress{width:100%;height:8px;accent-color:#7250aa}
 @media print{.reader-page .story-mini-games{display:none!important}}
+
+.reader-page .mini-game-modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.reader-page .story-memory-game{display:grid;gap:8px;min-width:0}
+.reader-page .story-memory-game>label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.reader-page .story-memory-game select{min-height:44px;max-width:100%;font-size:16px;border:1px solid #dac6ed;border-radius:10px;background:white;color:#60417c;padding:6px 10px}
+.reader-page .story-memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:440px;width:100%;margin-inline:auto}
+.reader-page .story-memory-grid .story-memory-card{position:relative;display:grid;place-items:center;aspect-ratio:4/5;overflow:hidden;padding:0;font-size:24px;background:#ede4fa;color:#7250aa;border:1px solid #cbb5df}
+.reader-page .story-memory-card.revealed{background:#fff}
+.reader-page .story-memory-card:disabled{opacity:1}
+.reader-page .story-memory-card img{display:block;width:100%;height:100%;object-fit:cover}
+.reader-page .story-memory-card .story-memory-fallback{font-size:10px;overflow-wrap:anywhere;padding:3px}
+.reader-page .story-memory-card.matched{border-color:#41875f;box-shadow:inset 0 0 0 1px #41875f}
+.reader-page .story-memory-check{position:absolute;right:3px;top:3px;border-radius:50%;background:#fff;color:#287349;width:19px;height:19px;font-size:13px;display:grid;place-items:center}
+.reader-page .story-memory-actions{display:flex;gap:7px;flex-wrap:wrap}
+@media(max-width:360px){.reader-page .mini-game-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
