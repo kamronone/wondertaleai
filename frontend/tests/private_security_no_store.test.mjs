@@ -21,3 +21,15 @@ test("service worker never intercepts auth or API paths",()=>{
   assert.match(sw,/PRIVATE_PATH\.test\(url\.pathname\)/);
   assert.match(sw,/request\.headers\.has\("Authorization"\)/);
 });
+
+test("admin routes bypass the offline application shell",()=>{
+ const expression=sw.match(/const PRIVATE_PATH = (\/[^\n]+\/);/);
+ assert.ok(expression);
+ const pattern=new RegExp(expression[1].slice(1,-1));
+ for(const path of ["/admin","/admin/","/admin/users","/api/admin/overview","/api","/auth","/account"])assert.ok(pattern.test(path),path);
+ assert.equal(pattern.test("/images/admin-example.png"),false);
+});
+test("billing admin requests refuse redirects",()=>{
+ const dashboard=readFileSync(new URL("../src/BillingDashboard.tsx",import.meta.url),"utf8");
+ assert.match(dashboard,/cache:"no-store",signal:controller.signal,redirect:"error"/);
+});

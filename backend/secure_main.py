@@ -20,6 +20,7 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.responses import Response
+from admin_request_limiter import AdminRequestLimiter
 from billing_domain import public_plans
 from private_illustration_media import normalize_private_illustration
 from private_photo_reference import MAX_UPLOAD_BYTES, normalize_private_reference_photo
@@ -226,6 +227,8 @@ def current_parent(authorization: str | None=Header(default=None)):
 
 # Explicitly opt in to read-only sandbox analytics on the isolated PostgreSQL preview.
 # Account IDs are assigned on the server; never trust a frontend role or email claim.
+_admin_request_limiter = AdminRequestLimiter()
+
 def current_billing_admin(owner: str = Depends(current_parent)):
     allowed = {value.strip() for value in os.getenv("BILLING_ADMIN_PARENT_IDS", "").split(",") if value.strip()}
     if not allowed or owner not in allowed:
@@ -234,6 +237,7 @@ def current_billing_admin(owner: str = Depends(current_parent)):
         verified = sql(c, "SELECT verified_at FROM parent_email_status WHERE owner_id=?", (owner,)).fetchone()
     if not verified or not verified[0]:
         raise HTTPException(403, "Admin access required")
+    _admin_request_limiter.check()
     return True
 
 if APP_ENV == "preview" and IS_PG and os.getenv("ENABLE_BILLING_ADMIN_ANALYTICS", "").lower() == "true":

@@ -1,5 +1,5 @@
 // Public application shell only. Never cache accounts, generated stories or API data.
-const CACHE = "wondertale-public-v20";
+const CACHE = "wondertale-public-v21";
 const STORY_OFFLINE_CACHE = "wondertale-offline-stories-v1";
 const FILM_OFFLINE_CACHE = "wondertale-offline-films-v1";
 const CORE = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
@@ -11,7 +11,7 @@ const OPTIONAL_ART = [
   "/images/wondertale-welcome.png"
 ];
 const PUBLIC_ASSET = /^\/(?:assets\/|icons\/|images\/classics\/|images\/story-brick\.svg$|images\/interactions\/(?:wooden-latch|story-clock|forest-map)\.svg$|images\/features\/|images\/create-(?:boy|girl|fox|dragon|robot|hero-story|read-story-banner)\.png$|images\/(?:library-(?:magic-castle|story-castle-premium)|profile-(?:castle|story-hero))\.png$|images\/wondertale-(?:hero\.webp|welcome\.(?:png|svg))$)/;
-const PRIVATE_PATH = /^\/(?:api\/|auth\/|account\/)/;
+const PRIVATE_PATH = /^\/(?:api|auth|account|admin)(?:\/|$)/;
 
 /** Find only Vite-generated, same-origin JS/CSS from the actual app shell. */
 const shellAssets = html => {

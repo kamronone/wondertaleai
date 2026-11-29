@@ -176,7 +176,7 @@ export default function BillingDashboard({api,token,demo=false}:{api:string;toke
   }
   if(!token||!api){setState("error");return;}
   const query=new URLSearchParams({start:from.toISOString(),end:to.toISOString()});
-  fetch(api.replace(/\/$/,"")+"/api/billing/admin/analytics/summary?"+query,{headers:{Authorization:"Bearer "+token},cache:"no-store",signal:controller.signal})
+  fetch(api.replace(/\/$/,"")+"/api/billing/admin/analytics/summary?"+query,{headers:{Authorization:"Bearer "+token},cache:"no-store",signal:controller.signal,redirect:"error"})
    .then(async r=>{if(!r.ok)throw Error("Unavailable");return r.json() as Promise<Summary>;})
    .then(v=>{if(controller.signal.aborted)return;if(v.mode!=="sandbox"||v.currency!=="UZS"||v.amount_unit!=="tiyin"||!Array.isArray(v.active_plans)||!Array.isArray(v.daily)||!Array.isArray(v.promotions)||!Array.isArray(v.gifts))throw Error("Invalid summary");setData(v);setState("ready");})
    .catch(()=>{if(!controller.signal.aborted)setState("error");});
