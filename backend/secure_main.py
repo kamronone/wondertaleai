@@ -617,7 +617,7 @@ def billing_status(owner:str=Depends(current_parent)):
     }
 
 @app.get("/api/books")
-def books(owner:str=Depends(current_parent)):
+def books(owner:str=Depends(current_family_content)):
     with connection() as c:
         rows=sql(c,"SELECT id,title,child_name,age,story,created_at FROM books WHERE owner_id=? ORDER BY created_at DESC LIMIT 100",(owner,)).fetchall()
     return [{"id":r[0],"title":r[1],"child_name":r[2],"age":r[3],"story":r[4],"created_at":r[5]} for r in rows]
@@ -625,7 +625,7 @@ def books(owner:str=Depends(current_parent)):
 MAX_BOOKS_PER_PARENT=100
 
 @app.post("/api/books",status_code=201)
-def create_book(body:BookIn,owner:str=Depends(current_parent)):
+def create_book(body:BookIn,owner:str=Depends(current_family_content)):
     # The endpoint accepts bounded UTF-8 story text, not multipart file uploads.
     if not body.title.strip() or not body.child_name.strip() or not body.story.strip():
         raise HTTPException(422,"Book title, child name, and story must not be blank")

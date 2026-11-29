@@ -19,3 +19,14 @@ from content retrieval before gating the bulk library endpoint.
 
 Verify all flags and authenticated login, parent recovery, same/different
 session lease, expiry and midnight rollover in isolated preview before release.
+
+## Bulk library follow-up
+GET /api/books and POST /api/books now also use current_family_content.
+When timer flags are enabled, the frontend validates identity through /api/me,
+opens the account screen and loads story bodies only after the time gate allows
+access. A PIN-unlocked parent may explicitly synchronize. Structured
+family_time_required errors do not invalidate the authenticated account.
+Deploy backend and frontend flags together; existing offline/guest content and
+in-flight work remain outside this guard. The prior unguarded bulk-library
+note above is superseded. Verify login with zero available time and first
+load after allowance, reconnect, pending metadata, and expiry on real devices.

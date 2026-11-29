@@ -7,6 +7,17 @@ export class PrivateBookNotFoundError extends Error {
  constructor(){super("Private book is not yet available");this.name="PrivateBookNotFoundError";}
 }
 
+/** A time-policy denial does not mean the bearer session has expired. */
+export class FamilyTimeRequiredError extends Error {
+ constructor(){super("Family time allowance required");this.name="FamilyTimeRequiredError";}
+}
+export async function checkPrivateAuthorization(response:Response):Promise<void>{
+ if(response.status===403){
+  const data:unknown=await response.clone().json().catch(()=>null);
+  if(data&&typeof data==="object"&&"detail" in data&&data.detail&&typeof data.detail==="object"&&"code" in data.detail&&data.detail.code==="family_time_required")throw new FamilyTimeRequiredError();
+ }
+ if(response.status===401||response.status===403)throw Error("Private account authorization expired");
+}
 export type TransferReport={uploaded:number;existing:number;failed:number;metadataFailed:number;serverBooks:RemoteBook[]};
 
 type ServerRow={id:string;title:string;child_name:string;age:number;story:string;created_at:string};
@@ -68,7 +79,7 @@ export async function loadPrivateBooks(api:string,token:string,signal?:AbortSign
   fetchWithToken(api,"/api/books/favorites",token,{signal}),
   fetchWithToken(api,"/api/books/progress",token,{signal})
  ]);
- if([bookRes,favoriteRes,progressRes].some(response=>response.status===401||response.status===403))throw Error("Private account authorization expired");
+ for(const response of [bookRes,favoriteRes,progressRes])await checkPrivateAuthorization(response);
  if(!bookRes.ok||!favoriteRes.ok||!progressRes.ok)throw Error("Unable to fetch private library");
  const [rows,favorites,progress]:[unknown,unknown,unknown]=await Promise.all([
   bookRes.json(),favoriteRes.json(),progressRes.json()
@@ -121,7 +132,7 @@ export async function transferLocalBooks(api:string,token:string,localBooks:Demo
   return fetchWithToken(api,path,token,{...init,signal});
  };
  const existingRows=await request("/api/books");
- if(existingRows.status===401||existingRows.status===403)throw Error("Private account authorization expired");
+ await checkPrivateAuthorization(existingRows);
  if(!existingRows.ok)throw Error("Private library unavailable");
  const responseData:unknown=await existingRows.json();
  if(!Array.isArray(responseData))throw Error("Invalid private library response");
@@ -173,7 +184,7 @@ export async function transferLocalBooks(api:string,token:string,localBooks:Demo
    if(!response.ok){
     // A session can expire during a multi-book transfer. Stop immediately:
     // subsequent requests must not be sent with a rejected bearer token.
-    if(response.status===401||response.status===403)throw new Error("Private account authorization expired");
+    await checkPrivateAuthorization(response);
     // A 5xx response can occur after the database committed the import.
     // Reconcile it just like a lost response instead of risking duplicates.
     if(response.status>=500)uncertainIds.add(book.id);
@@ -183,7 +194,7 @@ export async function transferLocalBooks(api:string,token:string,localBooks:Demo
    transferred.add(book.id);uploaded++;
   }catch(error){
    checkActive();
-   if(error instanceof Error&&error.message==="Private account authorization expired")throw error;
+   if(error instanceof FamilyTimeRequiredError||error instanceof Error&&error.message==="Private account authorization expired")throw error;
    // Network failure is ambiguous: the server may have committed the book.
    uncertainIds.add(book.id);
   }
@@ -191,7 +202,7 @@ export async function transferLocalBooks(api:string,token:string,localBooks:Demo
  if(uncertainIds.size){
   try{
    const check=await request("/api/books");
-   if(check.status===401||check.status===403)throw Error("Private account authorization expired");
+   await checkPrivateAuthorization(check);
    if(!check.ok)throw Error("Unable to reconcile transfer");
    const finalRows:unknown=await check.json();
    if(!Array.isArray(finalRows))throw Error("Invalid transfer reconciliation");
@@ -208,7 +219,7 @@ export async function transferLocalBooks(api:string,token:string,localBooks:Demo
    }
   }catch(error){
    checkActive();
-   if(error instanceof Error&&error.message==="Private account authorization expired")throw error;
+   if(error instanceof FamilyTimeRequiredError||error instanceof Error&&error.message==="Private account authorization expired")throw error;
    // Never claim success when the follow-up server check is unavailable.
    failed+=uncertainIds.size;
   }
@@ -220,7 +231,7 @@ export async function transferLocalBooks(api:string,token:string,localBooks:Demo
  const serverBooks=await loadPrivateBooks(api,token,signal);
  checkActive();
  const latest=await request("/api/books");
- if(latest.status===401||latest.status===403)throw Error("Private account authorization expired");
+ await checkPrivateAuthorization(latest);
  if(!latest.ok)throw Error("Unable to map imported books");
  const raw:unknown=await latest.json();
  if(!Array.isArray(raw))throw Error("Invalid imported book listing");
@@ -245,7 +256,7 @@ export async function transferLocalBooks(api:string,token:string,localBooks:Demo
     remote.favorite=true;
    }catch(error){
     checkActive();
-    if(error instanceof Error&&error.message==="Private account authorization expired")throw error;
+    if(error instanceof FamilyTimeRequiredError||error instanceof Error&&error.message==="Private account authorization expired")throw error;
     metadataFailed++;
    }
   }
@@ -257,7 +268,7 @@ export async function transferLocalBooks(api:string,token:string,localBooks:Demo
     remote.lastPage=position;
    }catch(error){
     checkActive();
-    if(error instanceof Error&&error.message==="Private account authorization expired")throw error;
+    if(error instanceof FamilyTimeRequiredError||error instanceof Error&&error.message==="Private account authorization expired")throw error;
     metadataFailed++;
    }
   }

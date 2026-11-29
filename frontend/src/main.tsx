@@ -85,7 +85,7 @@ import { LegalCenter, type LegalDocument } from "./LegalCenter";
 import { ProfileLegalMenu } from "./ProfileLegalMenu";
 import { ProfileHeader } from "./ProfileHeader";
 import { StoryChildPicker } from "./StoryChildPicker";
-import { loadPrivateBooks, transferLocalBooks, validateSession, setPrivateFavorite, updatePrivateReadingProgress, PrivateBookNotFoundError, type RemoteBook } from "./private_library";
+import { loadPrivateBooks, transferLocalBooks, validateSession, setPrivateFavorite, updatePrivateReadingProgress, PrivateBookNotFoundError, FamilyTimeRequiredError, type RemoteBook } from "./private_library";
 import { endings, storyPresets, type EndingId } from "./story_interactions";
 import { canAppendStoryEnding } from "./ending_length";
 import { translateSelectedStoryPrompt, leaveClassicStoryPrompt, shouldDetachClassicOnEdit } from "./story_language";
@@ -238,6 +238,10 @@ function App(){
   const [syncMessage,setSyncMessage]=useState("");
   const [libraryRefreshError,setLibraryRefreshError]=useState(false);
   const [libraryRefreshAttempt,setLibraryRefreshAttempt]=useState(0);
+  const timeLimitEnabled=import.meta.env.VITE_ENABLE_PARENT_PIN==="true"&&import.meta.env.VITE_ENABLE_FAMILY_TIME_LIMIT==="true"&&!!API;
+  const timeGate=useFamilyTimeGate(API,privateToken,timeLimitEnabled,tab!=="account"&&tab!=="legal"&&!accountAction);
+  const [libraryLoaded,setLibraryLoaded]=useState(false);
+  const libraryLoadedRef=useRef(false);
   const [active,setActive]=useState<Book|null>(null);
   const [page,setPage]=useState(0);
   const storyPageRef=useRef<HTMLDivElement|null>(null);
@@ -568,15 +572,15 @@ function App(){
     if(!API||!await validateSession(API,token)||loginAttempt.current!==attempt)return false;
     try{
       const owner=await getAuthenticatedOwner(API,token);
-      const remote=await loadPrivateBooks(API,token);
+      const remote=timeLimitEnabled?[]:await loadPrivateBooks(API,token);
       if(loginAttempt.current!==attempt)return false;
       aiRetry.current=null;
       transferAbort.current?.abort();
       transferAbort.current=null;
       setSyncBusy(false);
       ++sessionEpoch.current;
-      // Only replace the current owner's queue after the new session and library
-      // have both been validated. A failed login must not erase offline edits.
+      // Only switch account after authenticating the new owner. When the time
+      // gate is enabled, defer content retrieval until a server lease is active.
       pendingProgress.current.clear();pendingFavorites.current.clear();
       recentlyCreated.current.clear();
       offlineOwner.current=owner;
@@ -593,7 +597,8 @@ function App(){
       // Search and favorites from the previous parent must not filter the new library.
       setLibraryShelf("all");setLibraryAge("all");
     setLibraryQuery("");setLibrarySort("newest");setFavoritesOnly(false);
-      setPrivateToken(token);setRemoteBooks(merged);setBooks(merged);setActive(null);setPage(0);setEditingPage(false);setPageDraft("");setError("");setSyncMessage("");setTab("home");
+      libraryLoadedRef.current=!timeLimitEnabled;setLibraryLoaded(!timeLimitEnabled);setLibraryRefreshError(false);
+      setPrivateToken(token);setRemoteBooks(merged);setBooks(merged);setActive(null);setPage(0);setEditingPage(false);setPageDraft("");setError("");setSyncMessage("");setTab(timeLimitEnabled?"account":"home");
       return true;
     }catch{return false;}
   };
@@ -613,7 +618,7 @@ function App(){
     clearChildDraft();
     setLibraryShelf("all");setLibraryAge("all");
     setLibraryQuery("");setLibrarySort("newest");setFavoritesOnly(false);
-    setPrivateToken(null);setRemoteBooks([]);setBooks(getDemoBooks());setActive(null);setPage(0);setEditingPage(false);setPageDraft("");setError("");setSyncMessage("");setTab("home");
+    libraryLoadedRef.current=false;setLibraryLoaded(false);setPrivateToken(null);setRemoteBooks([]);setBooks(getDemoBooks());setActive(null);setPage(0);setEditingPage(false);setPageDraft("");setError("");setSyncMessage("");setTab("home");
     if(token&&API)void fetch(API+"/api/auth/logout",{method:"POST",cache:"no-store",headers:{Authorization:"Bearer "+token}}).catch(()=>{});
   };
   const syncSaved=async()=>{
@@ -627,6 +632,7 @@ function App(){
       if(sessionEpoch.current!==epoch)return;
       setRemoteBooks(report.serverBooks);
       setBooks(report.serverBooks);
+      libraryLoadedRef.current=true;setLibraryLoaded(true);
       // Show all outcomes: already transferred books are not new uploads,
       // and partial failures must never look like a complete successful sync.
       const labels={
@@ -653,12 +659,14 @@ function App(){
         clearChildDraft();
         setLibraryShelf("all");setLibraryAge("all");
     setLibraryQuery("");setLibrarySort("newest");setFavoritesOnly(false);
-        setPrivateToken(null);setRemoteBooks([]);setBooks(getDemoBooks());setActive(null);setPage(0);setTab("home");
+        libraryLoadedRef.current=false;setLibraryLoaded(false);setPrivateToken(null);setRemoteBooks([]);setBooks(getDemoBooks());setActive(null);setPage(0);setTab("home");
         setSyncMessage({
           ru:"Сессия истекла. Войдите снова, чтобы перенести сохранённые книги.",
           uz:"Sessiya tugadi. Saqlangan kitoblarni köçiriş uçun qayta kiring.",
           en:"Your session expired. Sign in again to transfer saved books."
         }[lang]);
+      }else if(error instanceof FamilyTimeRequiredError){
+        setSyncMessage(({ru:"Для синхронизации разблокируйте родительский PIN и повторите.",uz:"Sinxronlaş uçun ota-ona PIN kodini oçing va qayta urining.",en:"Unlock the parent PIN and retry synchronization."} as const)[lang]);
       }else{
         setSyncMessage({ru:"Не удалось перенести книги. Попробуйте позднее.",uz:"Kitoblarni köçiriş amalga oşmadi. Keyinroq qayta urinib köring.",en:"Transfer failed. Please retry later."}[lang]);
       }
@@ -772,7 +780,7 @@ function App(){
     let disposed=false;
     const epoch=sessionEpoch.current;
     const flush=async()=>{
-      if(flushing.current===epoch||!navigator.onLine||disposed)return;
+      if(flushing.current===epoch||!navigator.onLine||disposed||(timeLimitEnabled&&!libraryLoadedRef.current))return;
       flushing.current=epoch;
       try{
         await replayPendingChanges({
@@ -804,7 +812,7 @@ function App(){
   // Reconnect only refreshes the authenticated library. Importing device books
   // still requires an explicit parent action, so no child data uploads silently.
   useEffect(()=>{
-    if(!privateToken||!API||tab!=="library"||syncBusy)return;
+    if(!privateToken||!API||syncBusy||timeGate.blocked||(tab!=="library"&&!(timeLimitEnabled&&!libraryLoadedRef.current&&tab!=="account"&&tab!=="legal")))return;
     let disposed=false;
     let refreshing=false;
     const epoch=sessionEpoch.current;
@@ -844,6 +852,7 @@ function App(){
         };
         setRemoteBooks(preserve);
         setBooks(previous=>preserve(previous.filter((book):book is RemoteBook=>book.mode==="private-account")));
+        libraryLoadedRef.current=true;setLibraryLoaded(true);
       }catch(error){
         if(disposed||sessionEpoch.current!==epoch)return;
         if(error instanceof Error&&error.message==="Private account authorization expired"){
@@ -854,7 +863,7 @@ function App(){
           clearChildDraft();
           setLibraryShelf("all");setLibraryAge("all");
     setLibraryQuery("");setLibrarySort("newest");setFavoritesOnly(false);
-          setPrivateToken(null);setRemoteBooks([]);setBooks(getDemoBooks());setActive(null);setPage(0);setTab("home");
+          libraryLoadedRef.current=false;setLibraryLoaded(false);setPrivateToken(null);setRemoteBooks([]);setBooks(getDemoBooks());setActive(null);setPage(0);setTab("home");
           setSyncMessage({
             ru:"Сессия истекла. Войдите снова.",
             uz:"Sessiya tugadi. Qayta kiring.",
@@ -876,7 +885,7 @@ function App(){
       window.removeEventListener("online",refresh);
       document.removeEventListener("visibilitychange",onVisible);
     };
-  },[privateToken,tab,syncBusy,lang,libraryRefreshAttempt]);
+  },[privateToken,tab,syncBusy,lang,libraryRefreshAttempt,timeGate.blocked,timeLimitEnabled]);
   const toggleFavorite=async()=>{
     if(!active)return;
     if(isDemoBook(active)){
@@ -1323,8 +1332,7 @@ function App(){
     explorer:({ru:"Разные миры",uz:"Turli olamlar",en:"Different worlds"} as const)[lang],
     collection:({ru:"Сохранённые книги",uz:"Saqlangan kitoblar",en:"Saved books"} as const)[lang]
   };
-  const timeLimitEnabled=import.meta.env.VITE_ENABLE_PARENT_PIN==="true"&&import.meta.env.VITE_ENABLE_FAMILY_TIME_LIMIT==="true"&&!!API;
-  const timeGate=useFamilyTimeGate(API,privateToken,timeLimitEnabled,tab!=="account"&&tab!=="legal"&&!accountAction);
+
   useEffect(()=>{if(timeGate.blocked){stopSpeech();ambiencePlayback.current?.stop();ambiencePlayback.current=null;setAmbienceOn(false);}},[timeGate.blocked]);
   const heading=(label:string,sub:string)=><div className="section-heading"><h2>{label}</h2><p>{sub}</p></div>;
   if(accountAction)return <AccountAction kind={accountAction.kind} token={accountAction.token} api={API} lang={lang} onDone={()=>{setAccountAction(null);setTab("home");}}/>;
@@ -1360,6 +1368,7 @@ function App(){
       <span>Branch: {__WONDERTALE_BUILD_BRANCH__}</span>
     </aside>}
     <main>
+      {timeLimitEnabled&&privateToken&&!libraryLoaded&&tab!=="account"&&tab!=="legal"&&<div className="library-sync-warning" role="status">{libraryRefreshError?({ru:"Библиотека пока недоступна. Откройте её повторно после проверки лимита.",uz:"Kutubxona hali mavjud emas. Limitni tekşirgandan keyin qayta oçing.",en:"Library unavailable. Reopen it after checking the allowance."} as const)[lang]:({ru:"Загружаем библиотеку после проверки доступа…",uz:"Ruxsat tekşirilgandan keyin kutubxona yuklanmoqda…",en:"Loading the library after access verification…"} as const)[lang]}</div>}
       {tab==="home"&&<>
         <div className="hero"><div className="hero-sky" aria-hidden="true"><img src="/images/wondertale-hero.webp" alt="" loading="eager" fetchPriority="high" decoding="async"/></div><div className="hero-content"><div className="hero-decor decor-one">✦</div><div className="hero-decor decor-two">✧</div><div className="hero-badge"><Sparkles size={15}/> {t.badge}</div>
           <div className="hero-brand"><Crown size={26}/><span>WonderTale <strong>AI</strong></span></div><h1>{t.hero1} <em>{t.hero2}</em> {t.hero3}</h1>
@@ -1467,7 +1476,7 @@ function App(){
       {tab==="legal"&&<LegalCenter lang={lang} document={legalDocument} onSelect={openLegal} onBack={()=>setTab(legalReturnTab)}/>}
       {tab==="account"&&<section className="profile-concept-three">
         <ParentAccount lang={lang} api={API} session={privateToken} syncedCount={remoteBooks.length} syncBusy={syncBusy} onLogin={loginParent} onLogout={logoutParent} onSync={syncSaved}/>
-        {privateToken&&<ParentDashboard key={privateToken} lang={lang} books={remoteBooks} stale={!isOnline||libraryRefreshError||syncBusy} preferences={familyReadingPreferences} saveError={familyPreferencesError} onToggle={changeFamilyReadingPreference}/>}
+        {privateToken&&<ParentDashboard key={privateToken} lang={lang} books={remoteBooks} stale={!libraryLoaded||!isOnline||libraryRefreshError||syncBusy} preferences={familyReadingPreferences} saveError={familyPreferencesError} onToggle={changeFamilyReadingPreference}/>}
         {import.meta.env.VITE_ENABLE_CHILD_READING_PROGRESS==="true"&&privateToken&&API&&<ChildReadingPanel key={privateToken} api={API} session={privateToken} lang={lang} books={remoteBooks}/>}
         {import.meta.env.VITE_ENABLE_PARENT_PIN==="true"&&privateToken&&API&&<ParentPinPanel key={privateToken} api={API} session={privateToken} lang={lang}/>}
         {timeLimitEnabled&&privateToken&&API&&<FamilyTimePanel key={privateToken} api={API} session={privateToken} lang={lang}/>}
