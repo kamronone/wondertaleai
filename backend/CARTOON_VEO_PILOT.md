@@ -21,3 +21,13 @@ A timeout or unknown receipt needs manual reconciliation. A local ledger is not 
 spend cap. Do not run multiple databases against the same pilot project.
 The status call does not download or release videos. A separate reviewed private import and
 moderation path is required before production or integration with personal books.
+
+## Explicit result retrieval
+
+The separate result module checks the completed operation, exact configured bucket and
+attempt prefix, provider filter count, MP4 metadata, object generation and MD5 integrity.
+It downloads only through the authenticated Cloud Storage JSON API and limits clips to 8 MiB.
+Both frame screening and full clip review are mandatory. Composite objects without MD5 are
+rejected. The operator must explicitly enable the import flag. The returned bytes are not
+published or associated with a user's library. No automatic deletion or retrieval is scheduled.
+Reference: https://docs.cloud.google.com/storage/docs/json_api/v1/objects/get
