@@ -1870,6 +1870,32 @@ def read_private_illustration_media(job_id:str,owner:str=Depends(current_parent)
     })
 
 
+@app.get("/api/books/{book_id}/cartoon-plan")
+def private_cartoon_plan(book_id: str, style: str = "storybook", clip_seconds: int = 6,
+                         owner: str = Depends(current_parent)):
+    """Local owner-only fictional storyboard preflight; not a video job."""
+    if APP_ENV != "development" or os.getenv("ENABLE_DEV_CARTOON_PLAN", "").lower() != "true":
+        raise HTTPException(404, "Cartoon plan unavailable")
+    try:
+        book_id = str(uuid.UUID(book_id))
+    except (ValueError, TypeError, AttributeError):
+        raise HTTPException(404, "Cartoon plan unavailable") from None
+    with connection() as c:
+        row = sql(c, "SELECT story FROM books WHERE id=? AND owner_id=?", (book_id, owner)).fetchone()
+    if not row:
+        raise HTTPException(404, "Cartoon plan unavailable")
+    from private_cartoon_plan import plan_cartoon
+    try:
+        pages = json.loads(row[0])["pages"]
+        if not isinstance(pages, list) or any(not isinstance(p, dict) or
+                type(p.get("number")) is not int or p["number"] != i
+                for i, p in enumerate(pages, 1)):
+            raise ValueError("Invalid story pages")
+        return plan_cartoon(book_id, [p["text"] for p in pages], style, clip_seconds)
+    except (ValueError, TypeError, KeyError, IndexError):
+        raise HTTPException(422, "Book or design is not eligible for cartoon planning") from None
+
+
 @app.get("/api/photos/books/{book_id}/readiness")
 def private_personal_book_readiness(book_id: str,
         style: str = "storybook", hero_mode: str = "storybook",
