@@ -1,4 +1,5 @@
-import {useState} from "react";
+import {useEffect,useState} from "react";
+import type {GameId} from "./story_game_rewards";
 import {HEROES,heroRounds,type HeroId} from "./story_hero_game";
 import type {GameLang} from "./story_mini_games";
 const copy={
@@ -6,12 +7,13 @@ const copy={
  uz:{title:"Klassik ertak qahramonini top",question:"Savol",hint:"Yordam",correct:"Toğri!",wrong:"Yana urinib kör!",next:"Keyingi",done:"Barça qahramonlar topildi!",again:"Yangi öyin"},
  en:{title:"Guess the classic story character",question:"Question",hint:"Hint",correct:"Correct!",wrong:"Try again!",next:"Next",done:"All characters found!",again:"New game"}
 } as const;
-export default function StoryHeroGame({lang}:{lang:GameLang}){
+export default function StoryHeroGame({lang,onComplete}:{lang:GameLang;onComplete:(game:GameId)=>void}){
  const t=copy[lang];
  const [rounds,setRounds]=useState(()=>heroRounds());
  const [index,setIndex]=useState(0),[wrong,setWrong]=useState<HeroId[]>([]),[solved,setSolved]=useState(false),[hint,setHint]=useState(false);
  const [missing,setMissing]=useState<HeroId[]>([]);
  const round=rounds[index];
+ useEffect(()=>{if(index===rounds.length)onComplete("hero");},[index===rounds.length,onComplete]);
  function reset(){setRounds(heroRounds());setIndex(0);setWrong([]);setSolved(false);setHint(false);}
  function choose(id:HeroId){
   if(!round||solved||wrong.includes(id)||!round.choices.includes(id))return;

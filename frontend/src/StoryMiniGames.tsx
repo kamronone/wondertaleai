@@ -1,4 +1,5 @@
-import {useMemo,useState} from "react";
+import {useCallback,useMemo,useState} from "react";
+import {availableGames,recordCompletion,gameRewards,type GameId} from "./story_game_rewards";
 import {wordRounds,orderRounds,type GameLang} from "./story_mini_games";
 import StoryMemoryGame from "./StoryMemoryGame";
 import StoryPuzzleGame from "./StoryPuzzleGame";
@@ -11,6 +12,11 @@ const copy={
 export default function StoryMiniGames({pages,lang,storyLang}:{pages:readonly {text:string}[];lang:GameLang;storyLang:GameLang}){
  const t=copy[lang],words=useMemo(()=>wordRounds(pages,storyLang),[pages,storyLang]),orders=useMemo(()=>orderRounds(pages),[pages]);
  const [mode,setMode]=useState<"word"|"order"|"memory"|"puzzle"|"hero">(words.length?"word":orders.length?"order":"memory");
+ const available=useMemo(()=>availableGames(words.length,orders.length),[words.length,orders.length]);
+ const [completed,setCompleted]=useState<readonly GameId[]>([]);
+ const markComplete=useCallback((game:GameId)=>setCompleted(previous=>recordCompletion(previous,game,available)),[available]);
+ const rewards=gameRewards(completed,available);
+ const rewardCopy=({ru:{title:"Мои звёзды",note:"Награды этой игровой сессии",all:"Все доступные игры пройдены!",earned:"Звезда получена",pending:"Ещё не получена"},uz:{title:"Yulduzlarim",note:"Joriy öyin seansi mukofotlari",all:"Barça mavjud öyinlar yakunlandi!",earned:"Yulduz olindi",pending:"Hali olinmagan"},en:{title:"My stars",note:"Rewards for this game session",all:"All available games completed!",earned:"Star earned",pending:"Not earned yet"}} as const)[lang];
  const [index,setIndex]=useState(0),[wrong,setWrong]=useState<string[]>([]),[solved,setSolved]=useState(false);
  const total=mode==="word"?words.length:orders.length;
  const round=mode==="word"?words[index]:undefined,order=mode==="order"?orders[index]:undefined;
@@ -19,7 +25,7 @@ export default function StoryMiniGames({pages,lang,storyLang}:{pages:readonly {t
  function reset(next:"word"|"order"|"memory"|"puzzle"|"hero"){setMode(next);setIndex(0);setWrong([]);setSolved(false);}
  function choose(value:string){
   if(solved||wrong.includes(value)||!choices.includes(value))return;
-  if(value===answer)setSolved(true);else setWrong(previous=>previous.includes(value)?previous:[...previous,value]);
+  if(value===answer){setSolved(true);if((mode==="word"||mode==="order")&&index===total-1)markComplete(mode);}else setWrong(previous=>previous.includes(value)?previous:[...previous,value]);
  }
  return <section className="reading-word-game story-mini-games" aria-label={t.title}>
  <strong>{t.title}</strong>
@@ -30,12 +36,18 @@ export default function StoryMiniGames({pages,lang,storyLang}:{pages:readonly {t
  <button type="button" aria-pressed={mode==="puzzle"} onClick={()=>reset("puzzle")}>{t.puzzle}</button>
  <button type="button" aria-pressed={mode==="hero"} onClick={()=>reset("hero")}>{t.hero}</button>
  </div>
- {mode==="hero"?<StoryHeroGame lang={lang}/>:mode==="puzzle"?<StoryPuzzleGame lang={lang}/>:mode==="memory"?<StoryMemoryGame lang={lang}/>:!total?<p>{t.empty}</p>:index>=total?<div role="status"><p>★ {t.done}</p><button type="button" onClick={()=>reset(mode)}>{t.restart}</button></div>:<>
+ {mode==="hero"?<StoryHeroGame lang={lang} onComplete={markComplete}/>:mode==="puzzle"?<StoryPuzzleGame lang={lang} onComplete={markComplete}/>:mode==="memory"?<StoryMemoryGame lang={lang} onComplete={markComplete}/>:!total?<p>{t.empty}</p>:index>=total?<div role="status"><p>★ {t.done}</p><button type="button" onClick={()=>reset(mode)}>{t.restart}</button></div>:<>
  <div className="mini-game-progress"><span>{t.progress} {index+1}/{total}</span><progress value={index+(solved?1:0)} max={total} aria-label={t.progress}/></div>
  <p>{mode==="word"?t.wordPrompt:t.orderPrompt}</p>
  <div className={mode==="word"?"reading-word-choices":"mini-game-order"}>{choices.map(value=><button type="button" key={value} disabled={solved||wrong.includes(value)} aria-pressed={solved&&value===answer} onClick={()=>choose(value)}>{value}{mode==="order"?"…":""}</button>)}</div>
  <p role="status">{solved?t.good:wrong.length?t.tryAgain:mode==="order"?t.hint:""}</p>
  {solved&&<button type="button" onClick={()=>{setIndex(i=>i+1);setWrong([]);setSolved(false);}}>{t.next}</button>}
  </>}
+ <div className="story-game-rewards">
+ <div className="story-game-reward-heading"><strong>{rewardCopy.title}</strong><span role="status">{rewards.count}/{rewards.total}</span></div>
+ <progress value={rewards.count} max={rewards.total} aria-label={rewardCopy.title}/>
+ <div className="story-game-stars">{rewards.entries.map(entry=><span key={entry.id} className={entry.earned?"earned":""} aria-label={t[entry.id]+": "+(entry.earned?rewardCopy.earned:rewardCopy.pending)}><span aria-hidden="true">{entry.earned?"★":"☆"}</span><small>{t[entry.id]}</small></span>)}</div>
+ <p>{rewards.all?rewardCopy.all:rewardCopy.note}</p>
+ </div>
  </section>;
 }

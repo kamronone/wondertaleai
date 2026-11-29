@@ -155,3 +155,14 @@
 .reader-page .story-hero-choices img{display:block;width:100%;max-width:100px;aspect-ratio:4/5;object-fit:cover;border-radius:7px}
 .reader-page .story-hero-choices button[aria-pressed="true"]{border-color:#41875f;background:#eef8f0;opacity:1}
 .reader-page .story-hero-choices button span{overflow-wrap:anywhere}
+
+/* Positive session-only mastery rewards. */
+.reader-page .story-game-rewards{display:grid;gap:7px;border-top:1px solid #e6d8ef;padding-top:10px;margin-top:2px;min-width:0}
+.reader-page .story-game-reward-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.reader-page .story-game-rewards progress{width:100%;height:8px;accent-color:#7250aa}
+.reader-page .story-game-stars{display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:5px}
+.reader-page .story-game-stars>span{display:grid;justify-items:center;text-align:center;min-width:0;padding:4px;border-radius:8px;color:#79698b;background:#f8f4fb}
+.reader-page .story-game-stars>span>span{font-size:23px;line-height:1.2}
+.reader-page .story-game-stars>span.earned{background:#fff4d8;color:#925d17}
+.reader-page .story-game-stars small{font-size:10px;overflow-wrap:anywhere}
+.reader-page .story-game-rewards p{font-size:11px;color:#756584}

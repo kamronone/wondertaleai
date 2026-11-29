@@ -1,4 +1,5 @@
-import {useState} from "react";
+import {useEffect,useState} from "react";
+import type {GameId} from "./story_game_rewards";
 import {createMemory,revealMemory,hideMemory,type PairCount} from "./story_memory";
 import type {GameLang} from "./story_mini_games";
 const labels={
@@ -7,12 +8,13 @@ const labels={
  en:{difficulty:"Number of pairs",prompt:"Find two matching pictures.",card:"Card",closed:"hidden",matched:"matched",pairs:"Pairs",moves:"Moves",again:"New game",hide:"Continue",mismatch:"Different pictures. Remember them!",done:"All pairs found!",art:["Three little pigs","Little Red Riding Hood","Cinderella","Rapunzel"]}
 } as const;
 const ids=["three-pigs","red-hood","cinderella","rapunzel"] as const;
-export default function StoryMemoryGame({lang}:{lang:GameLang}){
+export default function StoryMemoryGame({lang,onComplete}:{lang:GameLang;onComplete:(game:GameId)=>void}){
  const t=labels[lang];
  const [count,setCount]=useState<PairCount>(3);
  const [state,setState]=useState(()=>createMemory(3));
  const [missing,setMissing]=useState<string[]>([]);
  const done=state.matched.length===state.cards.length;
+ useEffect(()=>{if(done)onComplete("memory");},[done,onComplete]);
  function restart(n:PairCount){setCount(n);setState(createMemory(n));}
  return <div className="story-memory-game">
  <label>{t.difficulty}<select value={count} onChange={e=>restart(Number(e.target.value) as PairCount)}>{[2,3,4].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
