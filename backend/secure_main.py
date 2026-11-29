@@ -107,6 +107,9 @@ def init_schema():
                 UNIQUE(owner_id,book_id,fingerprint)
             )""")
             sql(c, "CREATE INDEX IF NOT EXISTS cartoon_review_owner_idx ON cartoon_review_jobs(owner_id,created_at)")
+            sql(c, "CREATE TABLE IF NOT EXISTS cartoon_daily_reserved (day TEXT PRIMARY KEY, reserved_micro_usd BIGINT NOT NULL CHECK(reserved_micro_usd>=0))")
+            sql(c, "CREATE TABLE IF NOT EXISTS cartoon_parent_reserved (owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, day TEXT NOT NULL, reserved_micro_usd BIGINT NOT NULL CHECK(reserved_micro_usd>=0), PRIMARY KEY(owner_id,day))")
+            sql(c, "CREATE TABLE IF NOT EXISTS cartoon_review_reservations (job_id TEXT PRIMARY KEY REFERENCES cartoon_review_jobs(id) ON DELETE CASCADE, day TEXT NOT NULL, reserved_micro_usd BIGINT NOT NULL CHECK(reserved_micro_usd>0))")
         sql(c, "CREATE TABLE IF NOT EXISTS illustration_parent_consent (owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, policy_version TEXT NOT NULL, granted_at TEXT, revoked_at TEXT)")
         sql(c, "CREATE TABLE IF NOT EXISTS photo_parent_consent (owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, policy_version TEXT NOT NULL, granted_at TEXT, revoked_at TEXT)")
         sql(c, "CREATE TABLE IF NOT EXISTS photo_external_transfer_consent (owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, policy_version TEXT NOT NULL, granted_at TEXT, revoked_at TEXT)")
@@ -715,10 +718,11 @@ def _cartoon_review_payload(row):
     from cartoon_budget import cartoon_budget
     return {"id":row[0],"book_id":row[1],"style":row[2],"clip_seconds":row[3],
             "scene_count":row[4],"duration_seconds":row[3]*row[4],"status":row[5],
-            "created_at":row[6],"generation_started":False,"budget_reserved":False,
+            "created_at":row[6],"generation_started":False,"budget_reserved":row[7] is not None,
+            "reserved_micro_usd":row[7],
             "video_available":False,**cartoon_budget(row[3]*row[4])}
 
-_CARTOON_REVIEW_FIELDS = "id,book_id,style,clip_seconds,scene_count,status,created_at"
+_CARTOON_REVIEW_FIELDS = "id,book_id,style,clip_seconds,scene_count,status,created_at,(SELECT reserved_micro_usd FROM cartoon_review_reservations r WHERE r.job_id=cartoon_review_jobs.id)"
 
 @app.post("/api/books/cartoon-review",status_code=202)
 def prepare_cartoon_review(body: CartoonReviewRequest, owner: str = Depends(current_parent)):
@@ -759,7 +763,7 @@ def prepare_cartoon_review(body: CartoonReviewRequest, owner: str = Depends(curr
         now=datetime.now(timezone.utc).isoformat()
         sql(c,"INSERT INTO cartoon_review_jobs(id,owner_id,book_id,fingerprint,style,clip_seconds,scene_count,status,created_at) VALUES(?,?,?,?,?,?,?,'pending_review',?)",(rid,owner,book_id,plan["fingerprint"],body.style,body.clip_seconds,plan["scene_count"],now))
         c.commit()
-        return _cartoon_review_payload((rid,book_id,body.style,body.clip_seconds,plan["scene_count"],"pending_review",now))
+        return _cartoon_review_payload((rid,book_id,body.style,body.clip_seconds,plan["scene_count"],"pending_review",now,None))
 
 @app.get("/api/books/cartoon-review")
 def list_cartoon_review(owner: str = Depends(current_parent)):
