@@ -224,6 +224,23 @@ def current_parent(authorization: str | None=Header(default=None)):
     except (ValueError,TypeError,KeyError,OverflowError,UnicodeDecodeError,binascii.Error,json.JSONDecodeError):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED,"Invalid or expired token")
 
+# Explicitly opt in to read-only sandbox analytics on the isolated PostgreSQL preview.
+# Account IDs are assigned on the server; never trust a frontend role or email claim.
+def current_billing_admin(owner: str = Depends(current_parent)):
+    allowed = {value.strip() for value in os.getenv("BILLING_ADMIN_PARENT_IDS", "").split(",") if value.strip()}
+    if not allowed or owner not in allowed:
+        raise HTTPException(403, "Admin access required")
+    with connection() as c:
+        verified = sql(c, "SELECT verified_at FROM parent_email_status WHERE owner_id=?", (owner,)).fetchone()
+    if not verified or not verified[0]:
+        raise HTTPException(403, "Admin access required")
+    return True
+
+if APP_ENV == "preview" and IS_PG and os.getenv("ENABLE_BILLING_ADMIN_ANALYTICS", "").lower() == "true":
+    from billing_analytics_api import build_analytics_router
+    app.include_router(build_analytics_router(current_billing_admin, connection))
+
+
 @app.get("/api/health")
 def health():
     return {"ok":True}
