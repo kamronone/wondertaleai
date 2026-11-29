@@ -1870,6 +1870,23 @@ def read_private_illustration_media(job_id:str,owner:str=Depends(current_parent)
     })
 
 
+@app.get("/api/photos/books/{book_id}/readiness")
+def private_personal_book_readiness(book_id: str,
+        style: str = "storybook", hero_mode: str = "storybook",
+        owner: str = Depends(current_parent)):
+    """Owner-only local progress snapshot. No upload, generation or reservation."""
+    if not photo_reference_upload_enabled() or os.getenv("ENABLE_PERSONAL_BOOK_STATUS", "").lower() != "true":
+        raise HTTPException(404, "Personal illustration status unavailable")
+    if style not in ("watercolor", "storybook", "pencil") or hero_mode not in ("explorer", "astronaut", "storybook"):
+        raise HTTPException(422, "Unsupported character design")
+    from private_character_reader import personal_book_readiness
+    from private_character_sheet_store import CharacterSheetUnavailable
+    try:
+        return personal_book_readiness(owner, book_id, style, hero_mode)
+    except CharacterSheetUnavailable:
+        raise HTTPException(404, "Personal illustration status unavailable") from None
+
+
 @app.get("/api/photos/character-pages/{request_id}")
 def read_private_character_page(request_id:str,owner:str=Depends(current_parent)):
     """Local gated PNG access; never starts a job or exposes a public URL."""

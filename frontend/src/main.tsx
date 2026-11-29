@@ -1,3 +1,4 @@
+import PersonalBookStatus from "./PersonalBookStatus";
 import AdminOverviewPanel from "./AdminOverviewPanel";
 import BillingDashboardDemo from "./BillingDashboard";
 import React, { useEffect, useRef, useState } from "react";
@@ -1461,6 +1462,7 @@ function App(){
           <IllustrationConsentPanel key={privateToken} api={API} session={privateToken} lang={lang}
             onOpenPrivacy={()=>openLegal("privacy")} onOpenParents={()=>openLegal("parents")}/>}
         {privateToken&&API&&<PhotoPermissionsPanel key={privateToken} api={API} session={privateToken} lang={lang}/>}
+        {import.meta.env.DEV&&import.meta.env.VITE_ENABLE_PERSONAL_BOOK_STATUS==="true"&&privateToken&&API&&["localhost","127.0.0.1","[::1]"].includes(window.location.hostname)&&<PersonalBookStatus key={privateToken} api={API} session={privateToken} lang={lang} books={remoteBooks}/>}
         <ProfileLegalMenu lang={lang} onOpen={openLegal}/>
         {syncMessage&&<p className="parent-account-result" role="status">{syncMessage}</p>}
         <details className="account-plans-disclosure">
