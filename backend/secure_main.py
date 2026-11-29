@@ -110,6 +110,15 @@ def init_schema():
             sql(c, "CREATE TABLE IF NOT EXISTS cartoon_daily_reserved (day TEXT PRIMARY KEY, reserved_micro_usd BIGINT NOT NULL CHECK(reserved_micro_usd>=0))")
             sql(c, "CREATE TABLE IF NOT EXISTS cartoon_parent_reserved (owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, day TEXT NOT NULL, reserved_micro_usd BIGINT NOT NULL CHECK(reserved_micro_usd>=0), PRIMARY KEY(owner_id,day))")
             sql(c, "CREATE TABLE IF NOT EXISTS cartoon_review_reservations (job_id TEXT PRIMARY KEY REFERENCES cartoon_review_jobs(id) ON DELETE CASCADE, day TEXT NOT NULL, reserved_micro_usd BIGINT NOT NULL CHECK(reserved_micro_usd>0))")
+            sql(c, """CREATE TABLE IF NOT EXISTS cartoon_scene_attempts (
+                job_id TEXT NOT NULL REFERENCES cartoon_review_jobs(id) ON DELETE CASCADE,
+                page_number INTEGER NOT NULL CHECK(page_number BETWEEN 1 AND 20),
+                attempt_id TEXT NOT NULL UNIQUE,
+                state TEXT NOT NULL CHECK(state IN ('needs_review','submitted')),
+                created_at TEXT NOT NULL,
+                provider_ref TEXT,
+                PRIMARY KEY(job_id,page_number)
+            )""")
         sql(c, "CREATE TABLE IF NOT EXISTS illustration_parent_consent (owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, policy_version TEXT NOT NULL, granted_at TEXT, revoked_at TEXT)")
         sql(c, "CREATE TABLE IF NOT EXISTS photo_parent_consent (owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, policy_version TEXT NOT NULL, granted_at TEXT, revoked_at TEXT)")
         sql(c, "CREATE TABLE IF NOT EXISTS photo_external_transfer_consent (owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, policy_version TEXT NOT NULL, granted_at TEXT, revoked_at TEXT)")
