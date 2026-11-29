@@ -80,6 +80,7 @@ import { ParentAccount } from "./ParentAccount";
 import ParentDashboard from "./ParentDashboard";
 import ChildReadingPanel from "./ChildReadingPanel";
 import ParentPinPanel from "./ParentPinPanel";
+import {FamilyTimePanel,FamilyTimeBlocked,useFamilyTimeGate} from "./FamilyTimeLimit";
 import { LegalCenter, type LegalDocument } from "./LegalCenter";
 import { ProfileLegalMenu } from "./ProfileLegalMenu";
 import { ProfileHeader } from "./ProfileHeader";
@@ -1322,6 +1323,9 @@ function App(){
     explorer:({ru:"Разные миры",uz:"Turli olamlar",en:"Different worlds"} as const)[lang],
     collection:({ru:"Сохранённые книги",uz:"Saqlangan kitoblar",en:"Saved books"} as const)[lang]
   };
+  const timeLimitEnabled=import.meta.env.VITE_ENABLE_PARENT_PIN==="true"&&import.meta.env.VITE_ENABLE_FAMILY_TIME_LIMIT==="true"&&!!API;
+  const timeGate=useFamilyTimeGate(API,privateToken,timeLimitEnabled,tab!=="account"&&tab!=="legal"&&!accountAction);
+  useEffect(()=>{if(timeGate.blocked){stopSpeech();ambiencePlayback.current?.stop();ambiencePlayback.current=null;setAmbienceOn(false);}},[timeGate.blocked]);
   const heading=(label:string,sub:string)=><div className="section-heading"><h2>{label}</h2><p>{sub}</p></div>;
   if(accountAction)return <AccountAction kind={accountAction.kind} token={accountAction.token} api={API} lang={lang} onDone={()=>{setAccountAction(null);setTab("home");}}/>;
   if(showOnboarding&&!privateToken)return <section className="welcome-screen" aria-label="WonderTale AI welcome" onTouchStart={onWelcomeTouchStart} onTouchMove={onWelcomeTouchMove} onTouchEnd={onWelcomeTouchEnd} onTouchCancel={onWelcomeTouchCancel} tabIndex={0} onKeyDown={event=>{const target=event.target;if(target instanceof HTMLElement&&target.closest("button, select, input, textarea, [role='button']"))return;if(event.key==="ArrowRight"){event.preventDefault();setOnboardingStep(current=>Math.min(2,current+1));}if(event.key==="ArrowLeft"){event.preventDefault();setOnboardingStep(current=>Math.max(0,current-1));}}}>
@@ -1340,6 +1344,7 @@ function App(){
       <button type="button" className="welcome-secondary" onClick={()=>finishOnboarding("account")}>{({ru:"У меня уже есть аккаунт",uz:"Menda akkaunt bor",en:"I already have an account"} as const)[lang]}</button>
     </div>
   </section>;
+  if(timeGate.blocked)return <div className="shell" data-site-theme={siteTheme}><FamilyTimeBlocked lang={lang} reason={timeGate.reason} onParent={()=>setTab("account")}/></div>;
   return <div className="shell" data-site-theme={siteTheme}>
     {tab==="account"?<ProfileHeader lang={lang} onLanguage={switchLang} onPrivacy={()=>openLegal("privacy")} siteTheme={siteTheme} onSiteTheme={changeSiteTheme}/>:
     <header className="topbar">
@@ -1465,6 +1470,7 @@ function App(){
         {privateToken&&<ParentDashboard key={privateToken} lang={lang} books={remoteBooks} stale={!isOnline||libraryRefreshError||syncBusy} preferences={familyReadingPreferences} saveError={familyPreferencesError} onToggle={changeFamilyReadingPreference}/>}
         {import.meta.env.VITE_ENABLE_CHILD_READING_PROGRESS==="true"&&privateToken&&API&&<ChildReadingPanel key={privateToken} api={API} session={privateToken} lang={lang} books={remoteBooks}/>}
         {import.meta.env.VITE_ENABLE_PARENT_PIN==="true"&&privateToken&&API&&<ParentPinPanel key={privateToken} api={API} session={privateToken} lang={lang}/>}
+        {timeLimitEnabled&&privateToken&&API&&<FamilyTimePanel key={privateToken} api={API} session={privateToken} lang={lang}/>}
         {import.meta.env.VITE_ENABLE_ADMIN_OVERVIEW==="true"&&privateToken&&API&&<AdminOverviewPanel key={privateToken} api={API} session={privateToken} lang={lang}/>}
         {AI_JOBS_ENABLED&&privateToken&&API&&<AiJobsPanel key={privateToken} api={API} session={privateToken} lang={lang} refreshVersion={aiJobsRefresh} onOpenLibrary={(bookId)=>{void openCompletedAiBook(bookId);}}/>}
         {import.meta.env.VITE_ENABLE_AI_ILLUSTRATION_CONSENT==="true"&&privateToken&&API&&

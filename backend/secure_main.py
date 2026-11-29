@@ -206,6 +206,10 @@ def init_schema():
             from parent_pin import SCHEMA as PIN_SCHEMA
             for statement in PIN_SCHEMA:
                 sql(c,statement)
+            if os.getenv("ENABLE_FAMILY_TIME_LIMIT","false").lower()=="true":
+                from family_time_limit import SCHEMA as TIME_SCHEMA
+                for statement in TIME_SCHEMA:
+                    sql(c,statement)
         if APP_ENV in ("development","preview") and os.getenv("ENABLE_CHILD_READING_PROGRESS","false").lower()=="true":
             from child_reading_progress import SCHEMA
             for statement in SCHEMA:
@@ -290,6 +294,9 @@ if APP_ENV in ("development","preview") and os.getenv("ENABLE_PARENT_PIN","false
     from parent_pin import build_parent_pin_router
     parent_pin_router,require_parent_pin=build_parent_pin_router(current_parent,connection,sql,IS_PG,decode,password_hash,password_matches,SECRET)
     app.include_router(parent_pin_router)
+    if os.getenv("ENABLE_FAMILY_TIME_LIMIT","false").lower()=="true":
+        from family_time_limit import build_family_time_router
+        app.include_router(build_family_time_router(current_parent,require_parent_pin,connection,sql,IS_PG,decode))
 
 # Explicitly opt in to read-only sandbox analytics on the isolated PostgreSQL preview.
 # Account IDs are assigned on the server; never trust a frontend role or email claim.

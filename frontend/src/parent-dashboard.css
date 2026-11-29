@@ -26,3 +26,5 @@
 .child-reading-panel select{width:100%;min-width:0;min-height:44px;font-size:16px;border:1px solid var(--profile-line,#e4d3f6);border-radius:10px;padding:6px 8px}
 .child-reading-summary{display:grid;gap:3px;padding:8px;border:1px solid var(--profile-line,#e4d3f6);border-radius:9px;overflow-wrap:anywhere}
 .child-reading-summary small{font-size:11px}
+
+.family-time-blocked{margin:24px auto;padding:20px;max-width:420px;width:calc(100% - 32px);box-sizing:border-box;border:1px solid #e4d3f6;border-radius:16px;background:#faf5ff;color:#4c3864;display:grid;gap:12px}.family-time-blocked h2,.family-time-blocked p{margin:0}.family-time-blocked button{min-height:44px}
