@@ -246,6 +246,29 @@ if APP_ENV == "preview" and IS_PG and os.getenv("ENABLE_ADMIN_OVERVIEW", "").low
     app.include_router(build_admin_overview_router(current_billing_admin, connection))
 
 
+# Preview account management is separately opt-in; it does not ban accounts.
+def admin_parent_ids():
+    return {value.strip() for value in os.getenv("BILLING_ADMIN_PARENT_IDS", "").split(",") if value.strip()}
+
+def current_account_admin(owner: str = Depends(current_parent)):
+    current_billing_admin(owner)
+    return owner
+
+if APP_ENV == "preview" and IS_PG and os.getenv("ENABLE_ADMIN_ACCOUNTS", "").lower() == "true":
+    from admin_accounts_api import build_admin_accounts_router
+    with connection() as c:
+        sql(c, """CREATE TABLE IF NOT EXISTS admin_account_events (
+            id BIGSERIAL PRIMARY KEY,
+            actor_id TEXT REFERENCES parents(id) ON DELETE SET NULL,
+            target_id TEXT REFERENCES parents(id) ON DELETE SET NULL,
+            action TEXT NOT NULL CHECK(action='revoke_sessions'),
+            affected INTEGER NOT NULL CHECK(affected>0),
+            created_at TEXT NOT NULL
+        )""")
+        c.commit()
+    app.include_router(build_admin_accounts_router(current_account_admin, connection, admin_parent_ids))
+
+
 @app.get("/api/health")
 def health():
     return {"ok":True}
