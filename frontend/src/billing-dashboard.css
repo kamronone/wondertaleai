@@ -153,3 +153,30 @@
 .admin-shell .admin-record-list .admin-status{max-width:100%}
 @media(max-width:700px){.admin-shell .admin-section-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-shell .admin-filter-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.admin-shell .admin-filter-actions button{width:100%;min-width:0}}
 @media(max-width:350px){.admin-shell .admin-section-filters{grid-template-columns:minmax(0,1fr)}}
+
+
+/* WT release polish: compact navigation, readable reports, safe narrow screens. */
+.admin-shell .admin-breadcrumb{flex-wrap:wrap;overflow-wrap:anywhere}
+.admin-shell .admin-header>div{flex:1;min-width:0}
+.admin-shell .admin-header h1{overflow-wrap:anywhere}
+.admin-shell .admin-chart-scale,.admin-shell .admin-chart-dates{overflow-wrap:anywhere;min-width:0}
+.admin-shell .admin-chart-dates>span:last-child{text-align:right}
+.admin-shell .admin-event-list article>*{min-width:0;overflow-wrap:anywhere}
+.admin-shell .admin-list-heading{flex-wrap:wrap}
+.admin-shell .admin-pagination{flex-wrap:wrap}
+.admin-shell .admin-plan-list .billing-plan-row>span{overflow-wrap:anywhere}
+@media(max-width:700px){
+ .admin-shell .admin-navigation button{font-size:12px;line-height:1.25}
+ .admin-shell .admin-header{align-items:flex-start}
+ .admin-shell .admin-visual-chart{grid-template-columns:minmax(0,76px) minmax(0,1fr)}
+ .admin-shell .admin-event-list article{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-shell .admin-event-list article>small:last-child{grid-column:1/-1}
+ .admin-shell .billing-filters input,.admin-shell .billing-filters select,.admin-shell .admin-record-list select{font-size:16px;min-height:44px}
+ .admin-shell .admin-filter-actions button{font-size:12px}
+ .admin-shell .admin-chart-bars{gap:1px;overflow:hidden}
+}
+@media(max-width:350px){
+ .admin-shell .admin-filter-actions{grid-template-columns:minmax(0,1fr)}
+ .admin-shell .admin-report-heading{flex-wrap:wrap}
+ .admin-shell .admin-kpis article{min-height:0}
+}
