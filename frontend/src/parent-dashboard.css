@@ -1,0 +1,23 @@
+/* Compact, account-scoped overview matching profile concept three. */
+.profile-concept-three .parent-dashboard{min-width:0;margin:0 0 12px;border:1px solid var(--profile-line,#e4d3f6);border-radius:15px;background:var(--profile-bg,#faf5ff);color:var(--profile-ink,#281449)}
+.parent-dashboard>summary{display:flex;align-items:center;gap:9px;min-height:52px;padding:9px 12px;box-sizing:border-box;cursor:pointer;list-style:none}
+.parent-dashboard>summary::-webkit-details-marker{display:none}
+.parent-dashboard>summary:focus-visible{outline:2px solid #9466c4;outline-offset:2px}
+.parent-dashboard-icon{flex:0 0 34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#eddefb;color:#7146a7}
+.parent-dashboard-title{display:grid;gap:3px;flex:1;min-width:0;overflow-wrap:anywhere}
+.parent-dashboard-title strong{font-size:14px}
+.parent-dashboard-title small,.parent-dashboard-note{font-size:11px;line-height:1.5;color:var(--profile-ink-soft,#644985)}
+.parent-dashboard-chevron{flex-shrink:0}
+.parent-dashboard[open] .parent-dashboard-chevron{transform:rotate(180deg)}
+.parent-dashboard-content{display:grid;gap:8px;padding:0 12px 12px}
+.parent-dashboard-content p{margin:0;overflow-wrap:anywhere}
+.parent-dashboard-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.parent-dashboard-metrics>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 7px;padding:8px;border:1px solid var(--profile-line,#e4d3f6);border-radius:10px;min-width:0}
+.parent-dashboard-metrics svg{color:var(--profile-purple,#7947bc)}
+.parent-dashboard-metrics strong{font-size:19px;font-variant-numeric:tabular-nums}
+.parent-dashboard-metrics span{grid-column:1/-1;font-size:11px;overflow-wrap:anywhere}
+.parent-dashboard-content h3{display:flex;gap:6px;align-items:center;margin:4px 0 0;font-size:13px}
+.parent-dashboard-setting{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:5px 0;border-bottom:1px solid var(--profile-line,#e4d3f6);font-size:13px;box-sizing:border-box}
+.parent-dashboard-setting input[type=checkbox]{flex:0 0 auto;width:20px;height:20px;margin:0;accent-color:var(--profile-purple,#7947bc)}
+.parent-dashboard-stale{font-size:12px;color:var(--profile-ink-soft,#644985)}
+@media(min-width:680px){.parent-dashboard-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
