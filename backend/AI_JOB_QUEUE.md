@@ -88,3 +88,16 @@ browser persistence by the queue client.
 
 CI tests use a mock AI provider plus a throwaway PostgreSQL 16 container.
 They never invoke the real OpenAI API.
+
+## Backend audit: queue payload retention
+The one-shot worker now atomically clears the queued payload when it claims a job.
+The worker retains only its in-memory copy; if it crashes after commit, the
+job stays processing for operator review and is never automatically requeued.
+A failed claim transaction rolls back without losing the original queued text.
+The request digest is retained for idempotency. Existing processing rows from
+older workers, database backups, WAL, and queued-but-unclaimed rows are not
+retroactively erased. A separate operator-reviewed retention process is needed.
+
+Verification: three local pytest cases on the extracted claim helper passed:
+two SQLite transaction checks and one mocked PostgreSQL SQL-contract check.
+Not a complete API startup, provider, concurrent PostgreSQL, or deployment test.

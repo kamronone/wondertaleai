@@ -1306,18 +1306,12 @@ def process_one_queued_ai_job():
     """
     if os.getenv("ENABLE_AI_JOBS","false").lower()!="true":
         raise RuntimeError("AI job queue is disabled")
+    from ai_queue_claim import claim_next_job
     with connection() as c:
-        if not IS_PG:
-            c.execute("BEGIN IMMEDIATE")
-        query="SELECT id,owner_id,request_key,payload FROM ai_jobs WHERE status='queued' ORDER BY created_at,id LIMIT 1"
-        if IS_PG:
-            query+=" FOR UPDATE SKIP LOCKED"
-        row=sql(c,query).fetchone()
+        row=claim_next_job(c,sql,IS_PG,datetime.now(timezone.utc).isoformat())
         if not row:
             return None
         job_id,owner,key,payload=row
-        now=datetime.now(timezone.utc).isoformat()
-        sql(c,"UPDATE ai_jobs SET status='processing',started_at=? WHERE id=? AND status='queued'",(now,job_id))
         c.commit()
     try:
         story=GenerateStoryInput.model_validate_json(payload)
