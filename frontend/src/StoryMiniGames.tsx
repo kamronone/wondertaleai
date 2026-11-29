@@ -1,20 +1,21 @@
 import {useMemo,useState} from "react";
 import {wordRounds,orderRounds,type GameLang} from "./story_mini_games";
 import StoryMemoryGame from "./StoryMemoryGame";
+import StoryPuzzleGame from "./StoryPuzzleGame";
 const copy={
- ru:{title:"Игры после сказки",word:"Найди слово",memory:"Найди пару",order:"Что было раньше?",wordPrompt:"Какое слово встречалось в сказке?",orderPrompt:"Какой отрывок был раньше в книге?",good:"Верно!",tryAgain:"Попробуй ещё раз.",next:"Дальше",done:"Все задания выполнены!",restart:"Играть снова",empty:"Для этой сказки пока нет заданий.",progress:"Задание",hint:"Вспомни начало истории."},
- uz:{title:"Ertakdan keyingi öyinlar",word:"Sözni top",memory:"Juftlikni top",order:"Qaysi biri oldin?",wordPrompt:"Ertakda qaysi söz uçradi?",orderPrompt:"Kitobda qaysi parça oldin kelgan?",good:"Toğri!",tryAgain:"Yana urinib kör.",next:"Keyingi",done:"Barça vazifalar bajarildi!",restart:"Qayta öynaş",empty:"Bu ertak uçun hali vazifa yöq.",progress:"Vazifa",hint:"Hikoyaning boşini esla."},
- en:{title:"After-story games",word:"Find the word",memory:"Find a pair",order:"Which came first?",wordPrompt:"Which word appeared in the story?",orderPrompt:"Which excerpt appeared earlier in the book?",good:"Correct!",tryAgain:"Try again.",next:"Next",done:"All challenges completed!",restart:"Play again",empty:"No challenges for this story yet.",progress:"Challenge",hint:"Remember the beginning of the story."}
+ ru:{title:"Игры после сказки",word:"Найди слово",memory:"Найди пару",puzzle:"Собери пазл",order:"Что было раньше?",wordPrompt:"Какое слово встречалось в сказке?",orderPrompt:"Какой отрывок был раньше в книге?",good:"Верно!",tryAgain:"Попробуй ещё раз.",next:"Дальше",done:"Все задания выполнены!",restart:"Играть снова",empty:"Для этой сказки пока нет заданий.",progress:"Задание",hint:"Вспомни начало истории."},
+ uz:{title:"Ertakdan keyingi öyinlar",word:"Sözni top",memory:"Juftlikni top",puzzle:"Pazl yiğ",order:"Qaysi biri oldin?",wordPrompt:"Ertakda qaysi söz uçradi?",orderPrompt:"Kitobda qaysi parça oldin kelgan?",good:"Toğri!",tryAgain:"Yana urinib kör.",next:"Keyingi",done:"Barça vazifalar bajarildi!",restart:"Qayta öynaş",empty:"Bu ertak uçun hali vazifa yöq.",progress:"Vazifa",hint:"Hikoyaning boşini esla."},
+ en:{title:"After-story games",word:"Find the word",memory:"Find a pair",puzzle:"Picture puzzle",order:"Which came first?",wordPrompt:"Which word appeared in the story?",orderPrompt:"Which excerpt appeared earlier in the book?",good:"Correct!",tryAgain:"Try again.",next:"Next",done:"All challenges completed!",restart:"Play again",empty:"No challenges for this story yet.",progress:"Challenge",hint:"Remember the beginning of the story."}
 } as const;
 export default function StoryMiniGames({pages,lang,storyLang}:{pages:readonly {text:string}[];lang:GameLang;storyLang:GameLang}){
  const t=copy[lang],words=useMemo(()=>wordRounds(pages,storyLang),[pages,storyLang]),orders=useMemo(()=>orderRounds(pages),[pages]);
- const [mode,setMode]=useState<"word"|"order"|"memory">(words.length?"word":orders.length?"order":"memory");
+ const [mode,setMode]=useState<"word"|"order"|"memory"|"puzzle">(words.length?"word":orders.length?"order":"memory");
  const [index,setIndex]=useState(0),[wrong,setWrong]=useState<string[]>([]),[solved,setSolved]=useState(false);
  const total=mode==="word"?words.length:orders.length;
  const round=mode==="word"?words[index]:undefined,order=mode==="order"?orders[index]:undefined;
  const answer=round?.answer??order?.first;
  const choices=round?.choices??(order?(index%2?[order.first,order.second]:[order.second,order.first]):[]);
- function reset(next:"word"|"order"|"memory"){setMode(next);setIndex(0);setWrong([]);setSolved(false);}
+ function reset(next:"word"|"order"|"memory"|"puzzle"){setMode(next);setIndex(0);setWrong([]);setSolved(false);}
  function choose(value:string){
   if(solved||wrong.includes(value)||!choices.includes(value))return;
   if(value===answer)setSolved(true);else setWrong(previous=>previous.includes(value)?previous:[...previous,value]);
@@ -25,8 +26,9 @@ export default function StoryMiniGames({pages,lang,storyLang}:{pages:readonly {t
  <button type="button" disabled={!words.length} aria-pressed={mode==="word"} onClick={()=>reset("word")}>{t.word}</button>
  <button type="button" disabled={!orders.length} aria-pressed={mode==="order"} onClick={()=>reset("order")}>{t.order}</button>
  <button type="button" aria-pressed={mode==="memory"} onClick={()=>reset("memory")}>{t.memory}</button>
+ <button type="button" aria-pressed={mode==="puzzle"} onClick={()=>reset("puzzle")}>{t.puzzle}</button>
  </div>
- {mode==="memory"?<StoryMemoryGame lang={lang}/>:!total?<p>{t.empty}</p>:index>=total?<div role="status"><p>★ {t.done}</p><button type="button" onClick={()=>reset(mode)}>{t.restart}</button></div>:<>
+ {mode==="puzzle"?<StoryPuzzleGame lang={lang}/>:mode==="memory"?<StoryMemoryGame lang={lang}/>:!total?<p>{t.empty}</p>:index>=total?<div role="status"><p>★ {t.done}</p><button type="button" onClick={()=>reset(mode)}>{t.restart}</button></div>:<>
  <div className="mini-game-progress"><span>{t.progress} {index+1}/{total}</span><progress value={index+(solved?1:0)} max={total} aria-label={t.progress}/></div>
  <p>{mode==="word"?t.wordPrompt:t.orderPrompt}</p>
  <div className={mode==="word"?"reading-word-choices":"mini-game-order"}>{choices.map(value=><button type="button" key={value} disabled={solved||wrong.includes(value)} aria-pressed={solved&&value===answer} onClick={()=>choose(value)}>{value}{mode==="order"?"…":""}</button>)}</div>
