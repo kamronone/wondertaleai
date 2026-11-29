@@ -148,3 +148,10 @@
 .reader-page .puzzle-board .puzzle-tile:disabled{opacity:1}
 .reader-page .puzzle-image-probe{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .reader-page .puzzle-reference{display:block;width:100%;max-width:150px;aspect-ratio:4/5;object-fit:fill;margin-inline:auto;border-radius:8px}
+
+.reader-page .story-hero-game{display:grid;gap:8px;min-width:0}
+.reader-page .story-hero-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.reader-page .story-hero-choices button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:5px;font-size:11px;line-height:1.25}
+.reader-page .story-hero-choices img{display:block;width:100%;max-width:100px;aspect-ratio:4/5;object-fit:cover;border-radius:7px}
+.reader-page .story-hero-choices button[aria-pressed="true"]{border-color:#41875f;background:#eef8f0;opacity:1}
+.reader-page .story-hero-choices button span{overflow-wrap:anywhere}
