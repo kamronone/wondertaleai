@@ -202,6 +202,10 @@ def init_schema():
         sql(c, "CREATE INDEX IF NOT EXISTS email_action_owner_idx ON email_action_tokens(owner_id,purpose,issued_at)")
         sql(c, "CREATE TABLE IF NOT EXISTS children (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, nickname TEXT NOT NULL, age INTEGER NOT NULL, created_at TEXT NOT NULL)")
         sql(c, "CREATE INDEX IF NOT EXISTS children_owner_idx ON children(owner_id)")
+        if APP_ENV in ("development","preview") and os.getenv("ENABLE_CHILD_READING_PROGRESS","false").lower()=="true":
+            from child_reading_progress import SCHEMA
+            for statement in SCHEMA:
+                sql(c,statement)
         sql(c, "CREATE TABLE IF NOT EXISTS book_favorites (owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, book_id TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE, created_at TEXT NOT NULL, PRIMARY KEY(owner_id,book_id))")
         sql(c, "CREATE TABLE IF NOT EXISTS reading_progress (owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, book_id TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE, page INTEGER NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY(owner_id,book_id))")
         c.commit()
@@ -673,6 +677,10 @@ def remove_child(child_id:str,owner:str=Depends(current_parent)):
         if deleted.rowcount==0:
             raise HTTPException(404,"Child profile not found")
         c.commit()
+
+if APP_ENV in ("development","preview") and os.getenv("ENABLE_CHILD_READING_PROGRESS","false").lower()=="true":
+    from child_reading_progress import build_child_progress_router
+    app.include_router(build_child_progress_router(current_parent,connection,sql,IS_PG))
 
 @app.get("/api/books/favorites")
 def list_favorites(owner:str=Depends(current_parent)):

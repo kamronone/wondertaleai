@@ -78,6 +78,7 @@ import { PricingPlans } from "./PricingPlans";
 import BillingSandboxPanel from "./BillingSandboxPanel";
 import { ParentAccount } from "./ParentAccount";
 import ParentDashboard from "./ParentDashboard";
+import ChildReadingPanel from "./ChildReadingPanel";
 import { LegalCenter, type LegalDocument } from "./LegalCenter";
 import { ProfileLegalMenu } from "./ProfileLegalMenu";
 import { ProfileHeader } from "./ProfileHeader";
@@ -1461,6 +1462,7 @@ function App(){
       {tab==="account"&&<section className="profile-concept-three">
         <ParentAccount lang={lang} api={API} session={privateToken} syncedCount={remoteBooks.length} syncBusy={syncBusy} onLogin={loginParent} onLogout={logoutParent} onSync={syncSaved}/>
         {privateToken&&<ParentDashboard key={privateToken} lang={lang} books={remoteBooks} stale={!isOnline||libraryRefreshError||syncBusy} preferences={familyReadingPreferences} saveError={familyPreferencesError} onToggle={changeFamilyReadingPreference}/>}
+        {import.meta.env.VITE_ENABLE_CHILD_READING_PROGRESS==="true"&&privateToken&&API&&<ChildReadingPanel key={privateToken} api={API} session={privateToken} lang={lang} books={remoteBooks}/>}
         {import.meta.env.VITE_ENABLE_ADMIN_OVERVIEW==="true"&&privateToken&&API&&<AdminOverviewPanel key={privateToken} api={API} session={privateToken} lang={lang}/>}
         {AI_JOBS_ENABLED&&privateToken&&API&&<AiJobsPanel key={privateToken} api={API} session={privateToken} lang={lang} refreshVersion={aiJobsRefresh} onOpenLibrary={(bookId)=>{void openCompletedAiBook(bookId);}}/>}
         {import.meta.env.VITE_ENABLE_AI_ILLUSTRATION_CONSENT==="true"&&privateToken&&API&&

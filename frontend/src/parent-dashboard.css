@@ -21,3 +21,8 @@
 .parent-dashboard-setting input[type=checkbox]{flex:0 0 auto;width:20px;height:20px;margin:0;accent-color:var(--profile-purple,#7947bc)}
 .parent-dashboard-stale{font-size:12px;color:var(--profile-ink-soft,#644985)}
 @media(min-width:680px){.parent-dashboard-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.child-reading-panel label{display:grid;gap:4px;font-size:12px;min-width:0}
+.child-reading-panel select{width:100%;min-width:0;min-height:44px;font-size:16px;border:1px solid var(--profile-line,#e4d3f6);border-radius:10px;padding:6px 8px}
+.child-reading-summary{display:grid;gap:3px;padding:8px;border:1px solid var(--profile-line,#e4d3f6);border-radius:9px;overflow-wrap:anywhere}
+.child-reading-summary small{font-size:11px}
