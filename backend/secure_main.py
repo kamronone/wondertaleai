@@ -130,6 +130,14 @@ def init_schema():
                 FOREIGN KEY(job_id,page_number) REFERENCES cartoon_scene_attempts(job_id,page_number) ON DELETE CASCADE
             )""")
             sql(c, "CREATE INDEX IF NOT EXISTS cartoon_synthetic_assets_expiry_idx ON cartoon_synthetic_assets(expires_at)")
+            sql(c, """CREATE TABLE IF NOT EXISTS cartoon_veo_pilot (
+                project_id TEXT PRIMARY KEY,
+                attempt_id TEXT NOT NULL UNIQUE,
+                state TEXT NOT NULL CHECK(state IN ('needs_review','submitted')),
+                created_at TEXT NOT NULL,
+                reserved_micro_usd BIGINT NOT NULL CHECK(reserved_micro_usd>0),
+                operation_name TEXT
+            )""")
             sql(c, f"""CREATE TABLE IF NOT EXISTS cartoon_synthetic_films (
                 job_id TEXT PRIMARY KEY REFERENCES cartoon_review_jobs(id) ON DELETE CASCADE,
                 video_bytes {('BYTEA' if IS_PG else 'BLOB')} NOT NULL,
