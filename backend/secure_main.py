@@ -56,7 +56,7 @@ app.add_middleware(CORSMiddleware,allow_origins=origins,allow_credentials=False,
 async def protect_private_responses(request, call_next):
     """Prevent private books, sessions and account responses from being cached."""
     response=await call_next(request)
-    if request.url.path.startswith(("/api/books", "/api/auth", "/api/me", "/api/children", "/api/billing", "/api/ai", "/api/illustrations", "/api/photos")):
+    if request.url.path.startswith(("/api/books", "/api/auth", "/api/me", "/api/children", "/api/billing", "/api/ai", "/api/illustrations", "/api/photos", "/api/admin")):
         response.headers["Cache-Control"]="private, no-store"
         response.headers["Pragma"]="no-cache"
         response.headers["X-Content-Type-Options"]="nosniff"
@@ -239,6 +239,11 @@ def current_billing_admin(owner: str = Depends(current_parent)):
 if APP_ENV == "preview" and IS_PG and os.getenv("ENABLE_BILLING_ADMIN_ANALYTICS", "").lower() == "true":
     from billing_analytics_api import build_analytics_router
     app.include_router(build_analytics_router(current_billing_admin, connection))
+
+
+if APP_ENV == "preview" and IS_PG and os.getenv("ENABLE_ADMIN_OVERVIEW", "").lower() == "true":
+    from admin_overview_api import build_admin_overview_router
+    app.include_router(build_admin_overview_router(current_billing_admin, connection))
 
 
 @app.get("/api/health")
