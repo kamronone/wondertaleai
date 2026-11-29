@@ -24,3 +24,11 @@ test("narrow player layout preserves 44px controls",()=>{
  assert.ok(css.includes("grid-row:1;grid-column:1/-1"));
  assert.ok(css.includes("width:44px;min-width:44px;height:44px"));
 });
+
+test("local narration settings preserve privacy and minimum scene duration",()=>{
+ assert.match(studio,/speech\.voice=voice;speech\.rate=speechRate/);
+ assert.match(studio,/engine\.getVoices\(\)\.filter\(v=>v\.localService===true\)/);
+ assert.match(studio,/shouldAdvanceCartoon\(seconds,scene\.seconds,narration,speechRate\)/);
+ assert.match(studio,/speech\.onend=\(\)=>\{if\(run\.current===token\)narration=false;\}/);
+ assert.match(studio,/engine\.removeEventListener\("voiceschanged",update\)/);
+});

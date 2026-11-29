@@ -277,3 +277,10 @@
  .cartoon-studio .cartoon-controls .cartoon-play{grid-row:1;grid-column:1/-1}
  .cartoon-studio .cartoon-controls .icon-button{justify-self:center}
 }
+
+/* Compact local narration settings, no cloud speech option. */
+.cartoon-voice-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px;min-width:0}
+.cartoon-voice-settings .cartoon-select{min-width:0;overflow-wrap:anywhere}
+.cartoon-player .cartoon-voice-settings select{width:100%;min-height:44px;font-size:16px}
+.cartoon-voice-settings>p{grid-column:1/-1}
+@media(max-width:360px){.cartoon-voice-settings{grid-template-columns:minmax(0,1fr)}}

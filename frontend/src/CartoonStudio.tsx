@@ -6,7 +6,8 @@ import {listOfflineFilmIds} from "./cartoon_offline";
 import type {Lang} from "./i18n";
 import {buildClassicCartoon,nextCartoonScene,sceneDuration} from "./cartoon_storyboard";
 import type {CartoonScene} from "./cartoon_storyboard";
-import {preferredStoryVoice,STORY_SPEECH_LOCALE} from "./reader_voice_choices";
+import {preferredStoryVoice,voicesForStoryLanguage,STORY_SPEECH_LOCALE} from "./reader_voice_choices";
+import {CARTOON_RATES,validCartoonRate,shouldAdvanceCartoon,type CartoonRate} from "./cartoon_voice_settings";
 import {montageFrame,type MontageMotion} from "./montage_motion";
 import {initialSceneEdits,moveScene,setSceneDuration,applySceneEdits,editedSceneSeconds,type ExportScene} from "./cartoon_scene_editor";
 import "./cartoon-scene-editor.css";
@@ -372,6 +373,11 @@ export default function CartoonStudio({lang,localBooks=[]}:{lang:Lang;localBooks
  const [muted,setMuted]=useState(false);
  const [ended,setEnded]=useState(false);
  const [voiceMissing,setVoiceMissing]=useState(false);
+ const [voices,setVoices]=useState<SpeechSynthesisVoice[]>([]);
+ const [voiceUri,setVoiceUri]=useState("");
+ const [speechRate,setSpeechRate]=useState<CartoonRate>(.9);
+ const localVoices=voicesForStoryLanguage(voices.filter(v=>v.localService===true),narrationLang);
+ const voiceLabels=({ru:{voice:"Голос устройства",auto:"Автоматически",speed:"Скорость речи",note:"Локальный голос используется при просмотре. В экспорт не записывается."},uz:{voice:"Qurilma ovozi",auto:"Avtomatik",speed:"Nutq tezligi",note:"Mahalliy ovoz tomoşa vaqtida işlaydi. Eksportga yozilmaydi."},en:{voice:"Device voice",auto:"Automatic",speed:"Speech rate",note:"On-device voice is used for playback, not recorded in the export."}} as const)[lang];
  const [failed,setFailed]=useState(0);
  const [elapsed,setElapsed]=useState(0);
  const playback=useRef<{elapsed:number;started:number;paused:boolean}|null>(null);
@@ -390,6 +396,14 @@ export default function CartoonStudio({lang,localBooks=[]}:{lang:Lang;localBooks
  };
  const reset=()=>{cancel();setPlaying(false);setEnded(false);setIndex(0);setElapsed(0);setFailed(0);setVoiceMissing(false);};
  useEffect(()=>{reset();return cancel;},[id,lang,personal]);
+ useEffect(()=>{
+  if(!("speechSynthesis" in window))return;
+  const engine=window.speechSynthesis;
+  const update=()=>setVoices(engine.getVoices().filter(v=>v.localService===true));
+  update();engine.addEventListener("voiceschanged",update);
+  return ()=>engine.removeEventListener("voiceschanged",update);
+ },[]);
+ useEffect(()=>{setVoiceUri("");},[narrationLang]);
  useEffect(()=>{if(id.startsWith("book:")&&!personal){reset();setId("three-pigs");}},[id,personal]);
  useEffect(()=>{setFailed(0);},[index]);
  useEffect(()=>{
@@ -447,12 +461,12 @@ export default function CartoonStudio({lang,localBooks=[]}:{lang:Lang;localBooks
   if(!muted&&"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window){
    // Only a device-local matching voice. No cloud narration or user data upload.
    const engine=window.speechSynthesis;
-   const voice=preferredStoryVoice(engine.getVoices().filter(v=>v.localService===true),narrationLang,null);
+   const voice=preferredStoryVoice(engine.getVoices().filter(v=>v.localService===true),narrationLang,voiceUri||null);
    if(voice){
     try{
      const speech=new SpeechSynthesisUtterance(scene.text);
-     speech.lang=STORY_SPEECH_LOCALE[narrationLang];speech.voice=voice;speech.rate=.9;
-     speech.onend=advance;
+     speech.lang=STORY_SPEECH_LOCALE[narrationLang];speech.voice=voice;speech.rate=speechRate;
+     speech.onend=()=>{if(run.current===token)narration=false;};
      speech.onerror=()=>{if(run.current===token){narration=false;setVoiceMissing(true);}};
      utterance.current=speech;engine.speak(speech);narration=true;
     }catch{narration=false;setVoiceMissing(true);}
@@ -463,7 +477,7 @@ export default function CartoonStudio({lang,localBooks=[]}:{lang:Lang;localBooks
    const seconds=(clock.elapsed+performance.now()-clock.started)/1000;
    setElapsed(Math.min(seconds,scene.seconds));
    // A bounded watchdog also handles missing Safari speech completion events.
-   if(seconds>=(narration?Math.max(scene.seconds*2,30):scene.seconds))advance();
+   if(shouldAdvanceCartoon(seconds,scene.seconds,narration,speechRate))advance();
   },200);
  }
  function togglePlayback(){
@@ -525,7 +539,12 @@ export default function CartoonStudio({lang,localBooks=[]}:{lang:Lang;localBooks
     <button type="button" className="icon-button" aria-label={muted?t.silent:t.voice} aria-pressed={!muted} onClick={()=>{cancel();setPlaying(false);setMuted(v=>!v);}}>{muted?<VolumeX size={20}/>:<Volume2 size={20}/>}</button>
     <button type="button" className="icon-button" aria-label={t.restart} onClick={reset}><RotateCcw size={19}/></button>
    </div>
-   {voiceMissing&&!muted&&<p className="cartoon-notice" role="status">{t.noVoice}</p>}
+   {!muted&&<div className="cartoon-voice-settings">
+    <label className="cartoon-select">{voiceLabels.voice}<select value={localVoices.some(v=>v.voiceURI===voiceUri)?voiceUri:""} disabled={localVoices.length===0} onChange={e=>{cancel();setPlaying(false);setElapsed(0);setVoiceUri(e.target.value);}}><option value="">{voiceLabels.auto}</option>{localVoices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>)}</select></label>
+    <label className="cartoon-select">{voiceLabels.speed}<select value={speechRate} onChange={e=>{cancel();setPlaying(false);setElapsed(0);setSpeechRate(validCartoonRate(Number(e.target.value)));}}>{CARTOON_RATES.map(rate=><option key={rate} value={rate}>{rate}×</option>)}</select></label>
+    <p className="cartoon-notice">{voiceLabels.note}</p>
+   </div>}
+   {(voiceMissing||localVoices.length===0)&&!muted&&<p className="cartoon-notice" role="status">{t.noVoice}</p>}
    <p className="cartoon-caption" aria-live="polite">{current.text}</p>
    <div className="cartoon-strip" role="group" aria-label={t.scene}>{scenes.map((scene,i)=><button key={scene.number} type="button" className="icon-button" aria-label={t.scene+" "+scene.number} aria-current={i===index?"step":undefined} onClick={()=>jump(i)}>{scene.number}</button>)}</div>
    <p className="cartoon-notice">{personal?personalCopy[lang].note:t.note}</p>
