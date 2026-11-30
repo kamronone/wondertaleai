@@ -88,3 +88,8 @@
 @media(prefers-reduced-motion:reduce){
  .wt-theme-choice{transition:none!important}
 }
+
+/* Installed apps do not need the browser installation guide. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+ .shell .install-panel.compact-install{display:none!important}
+}

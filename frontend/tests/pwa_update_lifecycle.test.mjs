@@ -17,19 +17,19 @@ function harness({fail=false,keys=[]}={}){
  return {dispatch,deleted,opened,forced:()=>forced,claimed:()=>claimed};
 }
 test("successful install does not force activation or delete any cache",async()=>{
- const h=harness();await h.dispatch("install");assert.deepEqual(h.opened,["wondertale-public-v24"]);assert.equal(h.forced(),0);assert.deepEqual(h.deleted,[]);
+ const h=harness();await h.dispatch("install");assert.deepEqual(h.opened,["wondertale-public-v25"]);assert.equal(h.forced(),0);assert.deepEqual(h.deleted,[]);
 });
 test("failed required asset leaves previous caches untouched",async()=>{
  const h=harness({fail:true});await assert.rejects(h.dispatch("install"),/entry failed/);assert.equal(h.forced(),0);assert.deepEqual(h.deleted,[]);
 });
 test("activation only removes recognized old public cache names",async()=>{
- const h=harness({keys:["wondertale-public-v23","wondertale-public-v24","wondertale-public-v24-"+"a".repeat(64),"wondertale-offline-stories-v1","wondertale-offline-films-v1","wondertale-private-future","other"]});await h.dispatch("activate");assert.deepEqual(h.deleted,["wondertale-public-v23","wondertale-public-v24-"+"a".repeat(64)]);assert.equal(h.claimed(),0);
+ const h=harness({keys:["wondertale-public-v23","wondertale-public-v25","wondertale-public-v25-"+"a".repeat(64),"wondertale-offline-stories-v1","wondertale-offline-films-v1","wondertale-private-future","other"]});await h.dispatch("activate");assert.deepEqual(h.deleted,["wondertale-public-v23","wondertale-public-v25-"+"a".repeat(64)]);assert.equal(h.claimed(),0);
 });
 test("identical builds stamp identically; changed public art or JS changes cache name",async()=>{
  const dir=await mkdtemp(join(tmpdir(),"wt-build-"));
  try{
   await mkdir(join(dir,"assets"));await writeFile(join(dir,"sw.js"),source);await writeFile(join(dir,"index.html"),"shell");await writeFile(join(dir,"assets","entry.js"),"first");await writeFile(join(dir,"cover.png"),"art");
-  const first=await stampWorker(dir);assert.match(first,/^wondertale-public-v24-[a-f0-9]{64}$/);assert.equal(await stampWorker(dir),first);
+  const first=await stampWorker(dir);assert.match(first,/^wondertale-public-v25-[a-f0-9]{64}$/);assert.equal(await stampWorker(dir),first);
   await writeFile(join(dir,"cover.png"),"new art");const second=await stampWorker(dir);assert.notEqual(second,first);
   await writeFile(join(dir,"assets","entry.js"),"second");assert.notEqual(await stampWorker(dir),second);
  }finally{await rm(dir,{recursive:true,force:true});}

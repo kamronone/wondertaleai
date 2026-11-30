@@ -35,6 +35,15 @@ for(let page=1;page<=8;page++){
  if(path&&!readFileSync(path).subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))
   failures.push("Invalid page PNG: "+page);
 }
+// Validate actual PNG headers and dimensions in the published build.
+const installIcons=[["apple-touch-icon.png",180],["icon-192.png",192],["icon-512.png",512],["icon-maskable-512.png",512]];
+for(const [name,size] of installIcons){
+ const path=need("icons/"+name);
+ if(!path)continue;
+ const bytes=readFileSync(path);
+ if(bytes.length<33||!bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||bytes.toString("ascii",12,16)!=="IHDR"||bytes.readUInt32BE(16)!==size||bytes.readUInt32BE(20)!==size) failures.push("Invalid install icon: "+name);
+}
+need("manifest.webmanifest");
 const output={
  source:"frontend/dist",
  javascript:bundles.filter(name=>name.endsWith(".js")).length,
