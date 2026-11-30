@@ -9,6 +9,7 @@ import hashlib
 import re
 import unicodedata
 from typing import Literal
+from scene_signal_matching import anchor_bonus
 
 IllustrationStyle=Literal["watercolor","storybook","pencil"]
 STYLES:dict[str,str]={
@@ -206,7 +207,8 @@ def plan_story_illustrations(
                   else _scene_hits(tokens,keywords))
             # Prefer the original index when no relevant scene is found.
             # Strong matches overrule the positional fallback.
-            row.append(hits*20 - abs(scene_index-page))
+            bonus=0 if legacy else anchor_bonus(tokens,scene_index,_scene_tokens)
+            row.append(hits*20 + bonus - abs(scene_index-page))
         scores.append(row)
 
     if not legacy:

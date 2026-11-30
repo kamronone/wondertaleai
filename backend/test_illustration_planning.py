@@ -192,3 +192,18 @@ def test_v1_personal_continuity_keeps_legacy_assignment():
     old = plan_story_illustrations(book, chapters, "storybook", legacy=True)
     personal = plan_reference_book(book, chapters, "storybook", "explorer")
     assert [SCENES[p.scene_number-1] for p in personal.pages] == [b.scene for b in old]
+
+
+@pytest.mark.parametrize("text,index", [
+    ("The fox visited a library.", 4),
+    ("Они подошли к водопаду.", 10),
+    ("Ular köprik qurdilar.", 14),
+])
+def test_specific_multilingual_event_matches_curated_scene(text,index):
+    book=str(uuid.uuid4())
+    chapters=["A quiet moment."]*8
+    chapters[0]=text
+    plan=plan_story_illustrations(book,chapters,"storybook")
+    assert plan[0].scene==SCENES[index]
+    assert len({brief.scene for brief in plan})==8
+    assert all(text not in brief.prompt for brief in plan)
