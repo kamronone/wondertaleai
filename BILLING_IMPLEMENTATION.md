@@ -34,3 +34,21 @@ Documentation only. Existing backend, database, main and production unchanged. T
 The billing PostgreSQL lifecycle and concurrency suites previously selected all migrations with prefixes 001–008. The private and billing tracks share these numeric prefixes, so that selection now includes unrelated files and fails the eight-file assertion. Both suites now use an explicit manifest of the eight billing filenames, in dependency order. The loader reads the entire manifest before executing its SQL, removes the current files' outer transaction envelope so the test fixture owns the transaction, and rejects malformed envelopes. It is a test helper for these trusted static migrations, not a general SQL parser or production migrator. The existing Docker test script includes its regression tests. No migration files, plan prices or live payment switches were modified.
 
 Verification: 5 actual local pytest cases passed (0.04s), against synthetic files: exact ordering, exclusion of unrelated private files, missing-file failure, and three malformed envelopes. PostgreSQL, payment callbacks, actual migration execution and full billing tests have not yet been run. Main, Production and Neon were not modified.
+
+## Subscription lifecycle audit
+Cancellation now records intent once and preserves current paid access until the
+exclusive period-end boundary. Renewal quotes explicitly distinguish estimates
+from checkout, state that automatic renewal is disabled, and include the
+proposed plan story limit. Existing policy is preserved: no early activation
+or mid-period plan change; renewals after expiry start a new calendar month
+from the activation time (UTC, clamp to last day of target month). This does
+not preserve an original end-of-month anniversary across renewals.
+
+Four local pytest tests passed (rerun: 4 passed in 0.03s) with the actual
+modified subscription module and billing domain, using an SQLite adapter
+that removes PostgreSQL row-lock syntax. These are SQL-contract tests, not
+PostgreSQL concurrency verification. A new PostgreSQL integration test
+covers expiry, rollback on early activation, replay, and a new quota
+period on switching Plus to Family. It was added but not executed.
+No live API, prices, migrations, provider credentials, payments or database
+settings were changed. Real PostgreSQL verification remains required.

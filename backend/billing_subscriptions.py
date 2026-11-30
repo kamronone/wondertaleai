@@ -24,12 +24,13 @@ def subscription_status(conn, owner_id: str, now: datetime) -> dict:
             "payments_enabled":False}
 
 def cancel_subscription(conn, owner_id: str, now: datetime) -> bool:
+    """Record cancellation intent once; current paid access is unchanged."""
     now = utc(now)
     _lock_owner(conn, owner_id)
     result = conn.execute(
         """UPDATE subscriptions SET cancel_at_period_end=TRUE
            WHERE owner_id=%s AND status='active' AND period_end>%s
-           AND period_start<=%s""", (owner_id,now,now))
+           AND period_start<=%s AND cancel_at_period_end=FALSE""", (owner_id,now,now))
     return result.rowcount == 1
 
 def expire_subscription(conn, owner_id: str, now: datetime) -> int:
@@ -56,7 +57,7 @@ def preview_period(conn, owner_id: str, plan_id: str, now: datetime) -> dict:
     else:
         start = now
     return {"plan":plan.id,"price_minor":plan.price_minor,"currency":plan.currency,
-            "period_start":start,"period_end":period_end(start),"renewal_eligible_now":eligible,"payments_enabled":False}
+            "period_start":start,"period_end":period_end(start),"renewal_eligible_now":eligible,"payments_enabled":False,
+            "auto_renew_enabled":False,"estimate_only":True,"story_limit":plan.story_limit}
 
-# Activation is intentionally absent until verified payment events and
-# an atomic order-to-entitlement ledger are implemented.
+# Activation remains restricted to the separate sandbox payment handlers.

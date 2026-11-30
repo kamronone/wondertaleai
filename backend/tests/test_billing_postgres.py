@@ -220,3 +220,35 @@ def test_cross_account_billing_isolation(db):
     assert len(list_refunds(db,"alice",order))==1
     assert list_refunds(db,"bob",order)==[]
     assert db.execute("SELECT count(*) FROM refunds WHERE order_id=%s",(order,)).fetchone()[0]==1
+
+
+def test_subscription_renewal_at_period_boundary(db):
+    from datetime import timedelta
+    from billing_subscriptions import cancel_subscription, subscription_status, preview_period
+    start=datetime(2028,1,31,tzinfo=timezone.utc)
+    end=datetime(2028,2,29,tzinfo=timezone.utc)
+    first=create_sandbox_order(db,"alice","plus","renewal-first")
+    assert confirm_sandbox_order(db,"alice",first,"renewal-event-first","renewal-tx-first",3900000,start)
+    old=subscription_status(db,"alice",start)
+    assert old["period_end"]==end
+    assert reserve_generation(db,"alice","renewal_first_story",start)["remaining"]==19
+    assert settle_generation(db,"alice","renewal_first_story","saved")
+    assert cancel_subscription(db,"alice",start)
+    assert not cancel_subscription(db,"alice",start)
+    before=end-timedelta(seconds=1)
+    assert subscription_status(db,"alice",before)["cancel_at_period_end"]
+    assert not preview_period(db,"alice","plus",before)["renewal_eligible_now"]
+    second=create_sandbox_order(db,"alice","family","renewal-second")
+    with pytest.raises(ValueError,match="Renewal available"):
+        confirm_sandbox_order(db,"alice",second,"renewal-event-second","renewal-tx-second",7900000,before)
+    assert db.execute("SELECT state FROM payment_orders WHERE id=%s",(second,)).fetchone()[0]=="pending"
+    assert subscription_status(db,"alice",end)["plan"]=="free"
+    assert preview_period(db,"alice","family",end)["renewal_eligible_now"]
+    assert confirm_sandbox_order(db,"alice",second,"renewal-event-second","renewal-tx-second",7900000,end)
+    assert not confirm_sandbox_order(db,"alice",second,"renewal-event-second","renewal-tx-second",7900000,end)
+    fresh=subscription_status(db,"alice",end)
+    assert fresh["id"]!=old["id"] and fresh["plan"]=="family"
+    assert fresh["period_end"]==datetime(2028,3,29,tzinfo=timezone.utc)
+    assert reserve_generation(db,"alice","renewal_second_story",end)["remaining"]==59
+    assert not reserve_generation(db,"alice","renewal_first_story",end)["may_start"]
+    assert subscription_status(db,"bob",end)["plan"]=="free"
