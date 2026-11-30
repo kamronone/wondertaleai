@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { Lang } from "./i18n";
 
-type Child={id:string;nickname:string;age:number;created_at:string};
+import {parseFamilyProfiles,type Child} from "./family_profiles_contract";
 type Props={api:string;session:string;lang:Lang};
 const copy={
  ru:{title:"Детские профили",info:"До 5 профилей в семейном аккаунте. Доступны только родителю.",name:"Имя или псевдоним",age:"Возраст",add:"Добавить",remove:"Удалить",confirm:"Удалить этот профиль?",empty:"Пока нет детских профилей.",error:"Не удалось обновить профили. Проверьте подключение.",limit:"Можно создать не более пяти профилей.",loading:"Загрузка…",retry:"Повторить",saving:"Сохраняем…"},
@@ -19,43 +19,47 @@ export function FamilyProfiles({api,session,lang}:Props){
  const [error,setError]=useState(false);
  const [attempt,setAttempt]=useState(0);
  const requestEpoch=useRef(0);
+ const mutation=useRef<AbortController|null>(null);
  const refresh=useCallback(async(signal?:AbortSignal)=>{
-  const response=await fetch(api+"/api/children",{headers:{Authorization:"Bearer "+session},cache:"no-store",signal:signal??AbortSignal.timeout(15000)});
+  const response=await fetch(api+"/api/children",{headers:{Authorization:"Bearer "+session},cache:"no-store",redirect:"error",credentials:"omit",signal:signal??AbortSignal.timeout(15000)});
   if(!response.ok)throw Error("Child profiles unavailable");
   const rows:unknown=await response.json();
-  if(!Array.isArray(rows))throw Error("Invalid child profiles");
-  return rows.filter((row):row is Child=>row&&typeof row.id==="string"&&typeof row.nickname==="string"&&Number.isInteger(row.age));
+  return parseFamilyProfiles(rows);
  },[api,session]);
  useEffect(()=>{
   const controller=new AbortController();
   const epoch=++requestEpoch.current;
   const timeout=window.setTimeout(()=>controller.abort(),15000);
-  setLoading(true);setError(false);setChildren([]);
+  setLoading(true);setError(false);setChildren([]);setBusy(false);setNickname("");setAge(6);
   void refresh(controller.signal).then(rows=>{if(requestEpoch.current===epoch)setChildren(rows);}).catch(()=>{if(requestEpoch.current===epoch)setError(true);}).finally(()=>{window.clearTimeout(timeout);if(requestEpoch.current===epoch)setLoading(false);});
-  return ()=>{++requestEpoch.current;window.clearTimeout(timeout);controller.abort();};
+  return ()=>{++requestEpoch.current;window.clearTimeout(timeout);controller.abort();mutation.current?.abort();mutation.current=null;};
  },[refresh,attempt]);
  const add=async(event:FormEvent)=>{
   event.preventDefault();
-  if(busy||loading||error||children.length>=5||!nickname.trim()||age<2||age>14)return;
+  if(mutation.current||busy||loading||error||children.length>=5||!nickname.trim()||nickname.trim().length>45||!Number.isInteger(age)||age<2||age>14)return;
+  const controller=new AbortController();mutation.current=controller;
+  const timeout=window.setTimeout(()=>controller.abort(),15000);
   setBusy(true);
   const epoch=requestEpoch.current;
   try{
-   const response=await fetch(api+"/api/children",{method:"POST",headers:{Authorization:"Bearer "+session,"Content-Type":"application/json"},body:JSON.stringify({nickname:nickname.trim(),age}),signal:AbortSignal.timeout(15000)});
+   const response=await fetch(api+"/api/children",{method:"POST",headers:{Authorization:"Bearer "+session,"Content-Type":"application/json"},body:JSON.stringify({nickname:nickname.trim(),age}),cache:"no-store",redirect:"error",credentials:"omit",signal:controller.signal});
    if(!response.ok)throw Error("Create failed");
-   const rows=await refresh();
+   const rows=await refresh(controller.signal);
    if(requestEpoch.current===epoch){setChildren(rows);setNickname("");setError(false);}
-  }catch{if(requestEpoch.current===epoch)setError(true);}finally{if(requestEpoch.current===epoch)setBusy(false);}
+  }catch{if(requestEpoch.current===epoch)setError(true);}finally{window.clearTimeout(timeout);if(mutation.current===controller)mutation.current=null;if(requestEpoch.current===epoch)setBusy(false);}
  };
  const remove=async(child:Child)=>{
-  if(busy||!window.confirm(t.confirm))return;
+  if(mutation.current||busy||loading||error||!children.some(row=>row.id===child.id)||!window.confirm(t.confirm))return;
+  const controller=new AbortController();mutation.current=controller;
+  const timeout=window.setTimeout(()=>controller.abort(),15000);
   setBusy(true);
   const epoch=requestEpoch.current;
   try{
-   const response=await fetch(api+"/api/children/"+encodeURIComponent(child.id),{method:"DELETE",headers:{Authorization:"Bearer "+session},signal:AbortSignal.timeout(15000)});
+   const response=await fetch(api+"/api/children/"+encodeURIComponent(child.id),{method:"DELETE",headers:{Authorization:"Bearer "+session},cache:"no-store",redirect:"error",credentials:"omit",signal:controller.signal});
    if(!response.ok)throw Error("Delete failed");
-   const rows=await refresh();
+   const rows=await refresh(controller.signal);
    if(requestEpoch.current===epoch){setChildren(rows);setError(false);}
-  }catch{if(requestEpoch.current===epoch)setError(true);}finally{if(requestEpoch.current===epoch)setBusy(false);}
+  }catch{if(requestEpoch.current===epoch)setError(true);}finally{window.clearTimeout(timeout);if(mutation.current===controller)mutation.current=null;if(requestEpoch.current===epoch)setBusy(false);}
  };
  return <div className="parent-account-card" aria-label={t.title}>
   <h3>{t.title}</h3><p className="parent-account-muted">{t.info}</p>
