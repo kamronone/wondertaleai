@@ -9,12 +9,36 @@ const distractors:Record<GameLang,readonly string[]>={
 function tokens(text:string){
  return (text.normalize("NFC").replace(/[‘’ʻʼ`]/g,"'").toLocaleLowerCase().match(/\p{L}+(?:'\p{L}+)*/gu)??[]);
 }
+/** Compare equivalent spelling without changing the text shown to children. */
+function wordKey(word:string,lang:GameLang):string{
+ const value=word.normalize("NFKC").toLowerCase();
+ return lang==="uz"?value.replace(/o'/g,"ö").replace(/g'/g,"ğ").replace(/sh/g,"ş").replace(/ch/g,"ç"):
+  lang==="ru"?value.replace(/ё/g,"е"):value;
+}
 export function wordRounds(pages:readonly {text:string}[],lang:GameLang):WordRound[]{
- const words=[...new Set(pages.slice(0,20).flatMap(p=>tokens(p.text)))];
- const absent=distractors[lang].filter(w=>!words.includes(w));
+ const chapters=pages.slice(0,20).map(p=>tokens(p.text));
+ const present=new Set(chapters.flat().map(word=>wordKey(word,lang)));
+ const absent=distractors[lang].filter(w=>!present.has(wordKey(w,lang)));
  if(absent.length<2)return [];
- const good=words.filter(w=>w.replace(/'/g,"").length>=5&&w.length<=18);
- return good.slice(0,5).map((answer,i)=>{
+ const selected:string[]=[];
+ const used=new Set<string>();
+ const good=(word:string)=>word.replace(/'/g,"").length>=5&&word.length<=18;
+ const take=(words:string[])=>{
+  const answer=words.find(word=>good(word)&&!used.has(wordKey(word,lang)));
+  if(answer){selected.push(answer);used.add(wordKey(answer,lang));}
+ };
+ // Sample across the story first, then fill from remaining vocabulary.
+ const count=Math.min(5,chapters.length);
+ for(let i=0;i<count;i++){
+  const index=count===1?0:Math.round(i*(chapters.length-1)/(count-1));
+  take(chapters[index]);
+ }
+ while(selected.length<5){
+  const previous=selected.length;
+  take(chapters.flat());
+  if(selected.length===previous)break;
+ }
+ return selected.map((answer,i)=>{
   const choices=[absent[i%absent.length],absent[(i+1)%absent.length]];
   choices.splice(i%3,0,answer);
   return {answer,choices};
