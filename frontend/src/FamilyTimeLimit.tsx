@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 import type {Lang} from "./i18n";
 import "./parent-dashboard.css";
-import {remainingLeaseMs,nextLeaseRetryMs} from "./family_time_clock";
+import {remainingLeaseMs,nextLeaseRetryMs,leaseStillValid} from "./family_time_clock";
 type Allowance={daily_minutes:number;used_seconds:number;remaining_seconds:number|null;lease_seconds:number;day_resets_in:number};
 const LIMITS=[0,15,30,45,60,90,120];
 function parse(value:unknown):Allowance{
@@ -20,23 +20,25 @@ async function request(api:string,session:string,path:string,signal:AbortSignal,
 export function useFamilyTimeGate(api:string,session:string|null,enabled:boolean,childScreen:boolean){
  const [allowed,setAllowed]=useState(false);
  const [reason,setReason]=useState<"checking"|"limit"|"unavailable">("checking");
- const [verified,setVerified]=useState<{session:string;api:string}|null>(null);
+ const [verified,setVerified]=useState<{session:string;api:string;monotonicDeadline:number;wallDeadline:number}|null>(null);
  useEffect(()=>{
   if(!enabled||!session||!childScreen){setAllowed(false);setVerified(null);return;}
   let stopped=false,timer:number|undefined,expiry:number|undefined,controller:AbortController|null=null;
-  function stop(){controller?.abort();controller=null;window.clearTimeout(timer);window.clearTimeout(expiry);}
+  let grant:{monotonicDeadline:number;wallDeadline:number}|null=null;
+  function stop(){controller?.abort();controller=null;window.clearTimeout(timer);window.clearTimeout(expiry);grant=null;}
   async function tick(){
    stop();setAllowed(false);setReason("checking");
    if(stopped||document.hidden)return;
    const c=new AbortController();controller=c;
-   const start=performance.now();
+   const start=performance.now(),wallStart=Date.now();
    try{
     const s=await request(api,session!,"lease",c.signal);
     if(stopped||c.signal.aborted||document.hidden)return;
-    setVerified({session:session!,api});
-    if(s.daily_minutes===0){setAllowed(true);timer=window.setTimeout(()=>void tick(),30000);return;}
-    const ms=remainingLeaseMs(s.lease_seconds,performance.now()-start);
+    const elapsed=Math.max(performance.now()-start,Date.now()-wallStart);
+    const ms=remainingLeaseMs(s.daily_minutes===0?30:s.lease_seconds,elapsed);
     if(ms>0){
+     grant={monotonicDeadline:performance.now()+ms,wallDeadline:Date.now()+ms};
+     setVerified({session:session!,api,...grant});
      setAllowed(true);
      expiry=window.setTimeout(()=>{setAllowed(false);void tick();},ms);
     }else{
@@ -45,11 +47,21 @@ export function useFamilyTimeGate(api:string,session:string|null,enabled:boolean
    }catch{if(!stopped&&!c.signal.aborted){setAllowed(false);setReason("unavailable");timer=window.setTimeout(()=>void tick(),30000);}}
   }
   function visibility(){stop();setAllowed(false);if(!document.hidden)void tick();}
+  function recheck(){
+   if(stopped||document.hidden)return;
+   if(grant&&!leaseStillValid(grant.monotonicDeadline,grant.wallDeadline,performance.now(),Date.now()))void tick();
+  }
+  function pageHide(){stop();setAllowed(false);setVerified(null);}
+  function pageShow(){if(!document.hidden&&!grant&&!controller)void tick();else recheck();}
+  const watchdog=window.setInterval(recheck,1000);
   setAllowed(false);setVerified(null);void tick();
   document.addEventListener("visibilitychange",visibility);
-  return ()=>{stopped=true;stop();document.removeEventListener("visibilitychange",visibility);};
+  window.addEventListener("focus",recheck);
+  window.addEventListener("pagehide",pageHide);
+  window.addEventListener("pageshow",pageShow);
+  return ()=>{stopped=true;stop();window.clearInterval(watchdog);document.removeEventListener("visibilitychange",visibility);window.removeEventListener("focus",recheck);window.removeEventListener("pagehide",pageHide);window.removeEventListener("pageshow",pageShow);};
  },[api,session,enabled,childScreen]);
- return {blocked:enabled&&!!session&&childScreen&&(!allowed||verified?.session!==session||verified?.api!==api),reason};
+ return {blocked:enabled&&!!session&&childScreen&&(!allowed||verified?.session!==session||verified?.api!==api||!leaseStillValid(verified.monotonicDeadline,verified.wallDeadline,performance.now(),Date.now())),reason};
 }
 const copy={
  ru:{title:"Дневной лимит",note:"Тестовый лимит для детских разделов аккаунта. Время выделяется сервером по 30 секунд, даже если ребёнок закрыл страницу раньше. Новый день начинается в 00:00 UTC. Гостевой режим и прямые API-запросы пока не ограничены.",unlock:"Сначала разблокируйте родительский PIN.",none:"Без лимита",minute:"мин.",save:"Сохранить",refresh:"Обновить",used:"Выделено сегодня, мин.",error:"Не удалось подтвердить настройку. Проверьте PIN и обновите данные.",checking:"Проверяем доступное время…",limit:"Время на сегодня закончилось или занято другой сессией.",unavailable:"Не удалось проверить лимит. Проверьте интернет.",parent:"Профиль родителя"},

@@ -7,3 +7,9 @@ export function nextLeaseRetryMs(remainingSeconds:number|null,dayResetsIn:number
  if(remainingSeconds!==null&&remainingSeconds>0)return 1000;
  return Math.max(1000,Math.min(30000,dayResetsIn*1000));
 }
+
+/** Both clocks must agree that the grant has not expired, including after sleep. */
+export function leaseStillValid(monotonicDeadline:number,wallDeadline:number,monotonicNow:number,wallNow:number):boolean{
+ return [monotonicDeadline,wallDeadline,monotonicNow,wallNow].every(Number.isFinite)&&
+  monotonicNow>=0&&wallNow>=0&&monotonicNow<monotonicDeadline&&wallNow<wallDeadline;
+}
