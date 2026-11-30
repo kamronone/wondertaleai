@@ -1330,15 +1330,24 @@ def process_one_queued_ai_job():
     """
     if os.getenv("ENABLE_AI_JOBS","false").lower()!="true":
         raise RuntimeError("AI job queue is disabled")
+    if APP_ENV not in ("preview","staging","development"):
+        raise RuntimeError("AI worker refuses this environment")
     from ai_queue_claim import claim_next_job
     with connection() as c:
         row=claim_next_job(c,sql,IS_PG,datetime.now(timezone.utc).isoformat())
         if not row:
             return None
         job_id,owner,key,payload=row
+        digest_row=sql(c,"SELECT payload_digest FROM ai_jobs WHERE id=? AND owner_id=?",(job_id,owner)).fetchone()
         c.commit()
     try:
+        # A queued payload must still match the exact accepted request. Never
+        # send corrupted data or a different schema interpretation upstream.
+        if not digest_row or not hmac.compare_digest(hashlib.sha256(payload.encode("utf-8")).hexdigest(),digest_row[0]):
+            raise ValueError("Queued AI payload integrity mismatch")
         story=GenerateStoryInput.model_validate_json(payload)
+        if not hmac.compare_digest(hashlib.sha256(story.model_dump_json().encode("utf-8")).hexdigest(),digest_row[0]):
+            raise ValueError("Queued AI request contract changed")
         # Worker is an internal trusted caller, never a simulated HTTP request.
         result=_generate_personalized_book(story,owner,key)
         with connection() as c:

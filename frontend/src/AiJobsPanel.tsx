@@ -24,7 +24,9 @@ export function AiJobsPanel({api,session,lang,onOpenLibrary,refreshVersion=0}:{
   const pending=jobs.some(job=>job.status==="queued"||job.status==="processing");
   const reload=useCallback(async(signal:AbortSignal,expected:number)=>{
     try{
-      const entries=await listAiJobs(api,session,signal);
+      const requestSignal=AbortSignal.any([signal,AbortSignal.timeout(15000)]);
+      const entries=await listAiJobs(api,session,requestSignal);
+      if(requestSignal.aborted)throw new Error("AI job status request expired");
       if(epoch.current===expected&&!signal.aborted&&!cancelRequest.current){setJobs(entries);setError("");}
     }catch{
       if(!signal.aborted&&epoch.current===expected)setError(t.error);

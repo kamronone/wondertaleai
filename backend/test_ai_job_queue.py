@@ -146,3 +146,48 @@ def test_only_unclaimed_jobs_can_be_canceled(api,monkeypatch):
         c.commit()
     assert client.delete("/api/books/jobs/"+second.json()["id"],headers=auth).status_code==409
     assert client.get("/api/books/jobs/"+second.json()["id"],headers=auth).json()["status"]=="processing"
+
+
+@pytest.mark.parametrize("change", ["payload", "digest"])
+def test_corrupt_queue_never_calls_provider(api,monkeypatch,change):
+    client,module,register=api
+    email,auth=register()
+    monkeypatch.setenv("AI_ALLOWED_EMAILS",email)
+    calls=[]
+    def unexpected(data):
+        calls.append(data)
+        raise AssertionError("Provider must not be invoked")
+    monkeypatch.setattr(module,"generate_story",unexpected)
+    headers={**auth,"Idempotency-Key":uuid.uuid4().hex}
+    queued=client.post("/api/books/jobs",headers=headers,json=payload())
+    assert queued.status_code==202
+    job_id=queued.json()["id"]
+    with module.connection() as c:
+        if change=="payload":
+            changed=module.GenerateStoryInput.model_validate({**payload(),"idea":"A different peaceful forest adventure"}).model_dump_json()
+            module.sql(c,"UPDATE ai_jobs SET payload=? WHERE id=?",(changed,job_id))
+        else:
+            module.sql(c,"UPDATE ai_jobs SET payload_digest=? WHERE id=?",("0"*64,job_id))
+        c.commit()
+    assert module.process_one_queued_ai_job()==job_id
+    assert module.process_one_queued_ai_job() is None
+    assert client.get("/api/books/jobs/"+job_id,headers=auth).json()["status"]=="needs_review"
+    assert not calls
+    with module.connection() as c:
+        assert module.sql(c,"SELECT payload FROM ai_jobs WHERE id=?",(job_id,)).fetchone()[0]==""
+        assert module.sql(c,"SELECT COUNT(*) FROM ai_idempotency").fetchone()[0]==0
+
+
+def test_worker_refuses_production_without_claiming(api,monkeypatch):
+    client,module,register=api
+    email,auth=register()
+    monkeypatch.setenv("AI_ALLOWED_EMAILS",email)
+    queued=client.post("/api/books/jobs",headers={**auth,"Idempotency-Key":uuid.uuid4().hex},json=payload())
+    assert queued.status_code==202
+    job_id=queued.json()["id"]
+    monkeypatch.setattr(module,"APP_ENV","production")
+    with pytest.raises(RuntimeError,match="refuses"):
+        module.process_one_queued_ai_job()
+    with module.connection() as c:
+        row=module.sql(c,"SELECT status,payload FROM ai_jobs WHERE id=?",(job_id,)).fetchone()
+        assert row[0]=="queued" and row[1]
