@@ -325,3 +325,25 @@ The command is SQLite-only and has no scheduler, provider calls, PostgreSQL
 integration or production deployment. No automatic deletion from provider
 storage, backups or SQLite free pages is claimed. A verified PostgreSQL
 maintenance runner and approved retention schedule remain release gates.
+
+## PostgreSQL retention sweep: local disposable test harness
+photo_retention_pg.py is a manual, loopback-only PostgreSQL counterpart.
+It accepts explicit database/user/port arguments and requires a database name
+matching wondertale_retention_test_<suffix>. The server database and loopback
+address are verified before any writes. The name/address check is a guardrail,
+not proof that a database is disposable: do not use proxies or tunnels, and
+provision synthetic fixtures only. No application DATABASE_URL is consumed.
+The default scans at most 50 accounts (maximum 100) in a read-only transaction.
+--apply enables one transaction per owner with a parent row lock, 3-second lock
+timeout and 15-second statement timeout. A cursor allows bounded subsequent
+batches. Counts describe processed accounts, not physical bytes erased. A later
+failure can leave earlier owner transactions committed; rerun from the start.
+Use a least-privileged local role, standard PostgreSQL credential handling,
+and the same existing schema and retention helper. Do not schedule or deploy
+this test harness against Neon or any live database.
+
+Actual local verification: pytest ran test_photo_retention_pg.py, 3 passed.
+Tests use a fake PostgreSQL connection to check read-only mode, query scope,
+locking order, and target rejection. No PostgreSQL server or psycopg was
+available in the local test environment. Real database tests, approved
+remote-preview adaptation and scheduling remain outstanding.
