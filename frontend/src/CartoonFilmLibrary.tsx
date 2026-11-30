@@ -32,28 +32,35 @@ export default function CartoonFilmLibrary({api,session,lang,books}:{api:string;
   const c=new AbortController();current.current=c;
   try{
    const url=new URL(api);
-   if(!["localhost","127.0.0.1","[::1]"].includes(url.hostname)||url.username||url.password||!["http:","https:"].includes(url.protocol))throw Error("Local only");
+   if(!["localhost","127.0.0.1","[::1]"].includes(url.hostname)||url.username||url.password||url.pathname!=="/"||url.search||url.hash||!["http:","https:"].includes(url.protocol)||api.replace(/\/$/,"")!==url.origin)throw Error("Local only");
    const r=await fetch(base+(film?"/"+encodeURIComponent(film.id):""),{headers:{Authorization:"Bearer "+session},cache:"no-store",redirect:"error",credentials:"omit",signal:AbortSignal.any([c.signal,AbortSignal.timeout(30000)])});
    if(!r.ok)throw Error("Unavailable");
    if(film){
     if(r.headers.get("content-type")?.split(";")[0]!=="video/mp4"||film.expires_at<=Date.now()/1000||!r.body)throw Error("Invalid video");
     const reader=r.body.getReader(),chunks:Uint8Array<ArrayBuffer>[]=[];
-    let total=0;
+    let total=0,complete=false;
     try{
      while(true){
-      const {value,done}=await reader.read();if(done)break;
+      if(c.signal.aborted)throw new DOMException("Aborted","AbortError");
+      const {value,done}=await reader.read();
+      if(c.signal.aborted)throw new DOMException("Aborted","AbortError");
+      if(done){complete=true;break;}
       total+=value.byteLength;
       if(total>MAX_BYTES||total>film.byte_count){await reader.cancel();throw Error("Video too large");}
       chunks.push(new Uint8Array(value));
      }
-    }finally{reader.releaseLock();}
+    }finally{if(!complete)void reader.cancel().catch(()=>{});reader.releaseLock();}
     if(total!==film.byte_count||film.expires_at<=Date.now()/1000)throw Error("Invalid video");
     if(current.current!==c||document.hidden)return;
-    const src=URL.createObjectURL(new Blob(chunks,{type:"video/mp4"}));
+    const blob=new Blob(chunks,{type:"video/mp4"});
+    const header=new Uint8Array(await blob.slice(0,12).arrayBuffer());
+    if(header[4]!==102||header[5]!==116||header[6]!==121||header[7]!==112)throw Error("Invalid MP4 signature");
+    if(current.current!==c||document.hidden||film.expires_at<=Date.now()/1000)return;
+    const src=URL.createObjectURL(blob);
     objectUrl.current=src;setPlaying({url:src,expires:film.expires_at});
    }else{
     const result=parseLocalFilms(await r.json());
-    if(current.current===c)setRows(result);
+    if(current.current===c)setRows(result.filter(f=>f.expires_at>Date.now()/1000));
    }
   }catch{if(current.current===c)setError(true);}
   finally{if(current.current===c){current.current=null;setBusy(false);}}

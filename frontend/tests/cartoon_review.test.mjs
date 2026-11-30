@@ -17,3 +17,14 @@ test("review interface is local and explicitly gated",()=>{
  assert.match(read("../src/main.tsx"),/import.meta.env.DEV&&import.meta.env.VITE_ENABLE_DEV_CARTOON_REVIEW==="true"/);
  assert.match(read("../src/CartoonReviewPanel.tsx"),/redirect:"error" as const,credentials:"omit" as const/);
 });
+
+
+test("local film playback checks origin, bounded stream, signature and expiry before creating a blob URL",()=>{
+ const s=read("../src/CartoonFilmLibrary.tsx");
+ assert.match(s,/url\.pathname!=="\/"\|\|url\.search\|\|url\.hash/);
+ assert.match(s,/total>MAX_BYTES\|\|total>film\.byte_count/);
+ assert.match(s,/if\(!complete\)void reader\.cancel\(\)/);
+ assert.match(s,/header\[4\]!==102\|\|header\[5\]!==116\|\|header\[6\]!==121\|\|header\[7\]!==112/);
+ assert.match(s,/if\(current\.current!==c\|\|document\.hidden\|\|film\.expires_at<=Date\.now\(\)\/1000\)return;/);
+ assert.match(s,/result\.filter\(f=>f\.expires_at>Date\.now\(\)\/1000\)/);
+});

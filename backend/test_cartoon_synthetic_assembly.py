@@ -52,3 +52,47 @@ def test_assembly_disabled_by_default(context,monkeypatch):
     monkeypatch.delenv("ENABLE_DEV_CARTOON_SYNTHETIC_ASSEMBLY",raising=False)
     with pytest.raises(SyntheticAssetDenied):
         assembly.assemble_synthetic_film(owner,rid,film_moderator=lambda _:True)
+
+
+def test_real_ffmpeg_assembles_silent_scenes(context, monkeypatch, tmp_path):
+    """Real encoder/decoder on generated solid colors, never a provider."""
+    import json
+    import shutil
+    import subprocess
+    import cartoon_synthetic_assembly as assembly
+    import cartoon_synthetic_storage as storage
+
+    ffmpeg, ffprobe = shutil.which("ffmpeg"), shutil.which("ffprobe")
+    if not ffmpeg or not ffprobe:
+        pytest.fail("FFmpeg and FFprobe are required for the cartoon release check")
+    monkeypatch.setenv("ENABLE_DEV_CARTOON_SYNTHETIC_STORAGE", "true")
+    monkeypatch.setenv("ENABLE_DEV_CARTOON_SYNTHETIC_ASSEMBLY", "true")
+    clips = []
+    for index, color in enumerate(("red", "blue")):
+        path = tmp_path / f"source-{index}.mp4"
+        subprocess.run([ffmpeg, "-nostdin", "-v", "error", "-f", "lavfi",
+                        "-i", f"color=c={color}:s=320x240:r=24:d=4",
+                        "-an", "-c:v", "libx264", "-threads", "1",
+                        "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                        str(path)], check=True, timeout=30)
+        data = path.read_bytes()
+        storage.validate_mp4(data, 4)
+        clips.append(data)
+    film = assembly._assemble(tuple(clips), 4)
+    output = tmp_path / "combined.mp4"
+    output.write_bytes(film)
+    meta = json.loads(subprocess.check_output([
+        ffprobe, "-v", "error", "-show_streams", "-show_format",
+        "-of", "json", str(output)], timeout=15))
+    storage.validate_mp4_metadata(meta, 8)
+    assert len(meta["streams"]) == 1
+    assert (meta["streams"][0]["width"], meta["streams"][0]["height"]) == (640, 360)
+    # Sample the center pixel at the midpoint of each scene to verify order.
+    for second, expected in ((2, 0), (6, 2)):
+        pixel = subprocess.check_output([
+            ffmpeg, "-nostdin", "-v", "error", "-ss", str(second),
+            "-i", str(output), "-frames:v", "1", "-vf", "crop=2:2:320:180",
+            "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], timeout=15)
+        assert len(pixel) == 12
+        assert pixel[expected] > 180
+        assert all(pixel[i] < 80 for i in range(3) if i != expected)

@@ -73,6 +73,17 @@ jobs:
           ENABLE_TEXT_AI: 'false'
           ENABLE_REGISTRATION: 'false'
 
+      - name: Verify local cartoon assembly, storage and review (synthetic media only)
+        run: |
+          ffmpeg -version
+          ffprobe -version
+          python -m pytest -q test_cartoon_video_metadata.py test_cartoon_review_queue.py test_cartoon_synthetic_adapter.py test_cartoon_synthetic_storage.py test_cartoon_synthetic_assembly.py test_cartoon_synthetic_library.py
+        env:
+          APP_ENV: development
+          ENABLE_TEXT_AI: 'false'
+          ENABLE_REGISTRATION: 'false'
+          REQUIRE_EMAIL_VERIFICATION: 'false'
+
   postgres-integration:
     # Throwaway PostgreSQL service on the GitHub runner. Never use a Neon,
     # Vercel, staging or production DATABASE_URL for this job.
