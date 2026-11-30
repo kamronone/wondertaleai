@@ -119,3 +119,31 @@ def test_provider_failure_is_not_retried(context):
     with pytest.raises(TimeoutError):
         make_sheet(kwargs)
     assert len(calls) == len(reservations) == 1
+
+
+def test_revocation_during_source_review_blocks_prompt_review_and_reservation(context):
+    images, reservations, kwargs = context
+    state = {"allowed": True}
+    prompt_calls = []
+    kwargs["permission"] = lambda: state["allowed"]
+    def source_review(_):
+        state["allowed"] = False
+        return True
+    kwargs["source_moderator"] = source_review
+    kwargs["prompt_moderator"] = lambda prompt: prompt_calls.append(prompt) or True
+    with pytest.raises(PermissionError):
+        make_sheet(kwargs)
+    assert not prompt_calls and not reservations and not images.calls
+
+
+def test_revocation_during_output_review_blocks_return(context):
+    images, reservations, kwargs = context
+    state = {"allowed": True}
+    kwargs["permission"] = lambda: state["allowed"]
+    def output_review(_):
+        state["allowed"] = False
+        return True
+    kwargs["image_moderator"] = output_review
+    with pytest.raises(PermissionError):
+        make_sheet(kwargs)
+    assert len(images.calls) == len(reservations) == 1

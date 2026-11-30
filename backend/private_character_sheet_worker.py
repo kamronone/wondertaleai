@@ -15,6 +15,7 @@ from private_character_sheet_store import (
     _transaction, _snapshot, _id, load_character_sheet, store_character_sheet,
 )
 from private_character_sheet_edits import create_character_sheet
+from character_review_guard import review_with_permission
 
 
 def _worker_gate():
@@ -111,7 +112,15 @@ def process_character_sheet_request(
         image_moderator=image_moderator)
     if not permission():
         raise PermissionError("Private reference permission expired")
-    store_character_sheet(owner, rid, sheet, image_moderator=image_moderator,
+    def guard_storage_review():
+        if not permission():
+            raise PermissionError("Private reference permission expired")
+
+    def review_storage_image(data):
+        return review_with_permission(guard_storage_review, image_moderator, data,
+                                      "Character sheet moderation did not approve")
+
+    store_character_sheet(owner, rid, sheet, image_moderator=review_storage_image,
                           expected_snapshot=expected)
     with _transaction(owner) as c:
         if _snapshot(c, owner, rid) != expected:

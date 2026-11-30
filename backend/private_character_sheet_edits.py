@@ -21,6 +21,7 @@ from private_character_continuity import (
 from private_reference_image_edits import PHOTO_EDIT_MODEL, OUTPUT_MAX_BASE64
 from private_photo_reference import normalize_private_reference_photo
 from private_illustration_media import normalize_private_illustration
+from character_review_guard import review_with_permission
 
 
 @dataclass(frozen=True)
@@ -60,8 +61,11 @@ def _edit(source: bytes, filename: str, prompt: str, *, client: Any,
         reserve_attempt, source_moderator, prompt_moderator, image_moderator,
     )):
         raise ValueError("Explicit client and independent checks required")
-    if source_moderator(source) is not True or prompt_moderator(prompt) is not True:
-        raise PermissionError("Input moderation did not approve")
+    def guard():
+        _permission(permission)
+
+    review_with_permission(guard, source_moderator, source, "Input moderation did not approve")
+    review_with_permission(guard, prompt_moderator, prompt, "Input moderation did not approve")
     _permission(permission)
     # Trusted caller must atomically reserve a fresh attempt in its ledger.
     # A successful reservation is never treated as approval to transfer media.
@@ -86,8 +90,7 @@ def _edit(source: bytes, filename: str, prompt: str, *, client: Any,
     except (ValueError, binascii.Error) as exc:
         raise ValueError("Invalid image edit response") from exc
     result = normalize_private_illustration(raw)
-    if image_moderator(result) is not True:
-        raise PermissionError("Output moderation did not approve")
+    review_with_permission(guard, image_moderator, result, "Output moderation did not approve")
     _permission(permission)
     return result
 
