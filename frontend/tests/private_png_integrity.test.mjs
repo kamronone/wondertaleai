@@ -22,7 +22,7 @@ function mockFetch(file,history){
  return async(url,opts)=>{
    history.push({url,opts});
    if(url.endsWith("/pages/2"))return {ok:true,status:200,json:async()=>({job_id:job})};
-   if(url.endsWith("/media/"+job))return {ok:true,status:200,headers:new Headers({"content-type":"image/png"}),blob:async()=>file};
+   if(url.endsWith("/media/"+job))return new Response(file,{status:200,headers:{"content-type":"image/png"}});
    throw Error("Unrecognized authenticated path: "+url);
  };
 }
@@ -88,4 +88,43 @@ test("metadata redirect failure never requests image bytes",async()=>{
   throw new TypeError("Redirect blocked");
  }),/Redirect blocked/);
  assert.equal(calls,1);
+});
+
+
+test("oversized streamed image stops reading without creating an object URL",async()=>{
+ let cancelled=false, chunks=0;
+ const stream=new ReadableStream({
+  pull(controller){chunks++;controller.enqueue(new Uint8Array(1_000_000));},
+  cancel(){cancelled=true;}
+ },{highWaterMark:0});
+ const fetcher=async url=>url.endsWith("/pages/2")
+  ?new Response(JSON.stringify({job_id:job}))
+  :new Response(stream,{headers:{"content-type":"image/png","content-length":"64"}});
+ await assert.rejects(loadPrivatePageIllustration(api,"private-token",book,2,new AbortController().signal,fetcher),/Invalid illustration payload/);
+ assert.equal(chunks,4);
+ assert.equal(cancelled,true);
+});
+
+test("aborted missing metadata cannot become an ordinary missing state",async()=>{
+ const controller=new AbortController();
+ await assert.rejects(loadPrivatePageIllustration(api,"private-token",book,2,controller.signal,async()=>{
+  controller.abort();
+  return new Response(null,{status:404});
+ }),error=>error.name==="AbortError");
+});
+
+test("already aborted request never reaches the transport",async()=>{
+ const controller=new AbortController();controller.abort();
+ let calls=0;
+ await assert.rejects(loadPrivatePageIllustration(api,"private-token",book,2,controller.signal,async()=>{
+  calls++;throw Error("Unexpected request");
+ }),error=>error.name==="AbortError");
+ assert.equal(calls,0);
+});
+
+test("misleading image MIME is rejected",async()=>{
+ await assert.rejects(loadPrivatePageIllustration(api,"private-token",book,2,new AbortController().signal,async url=>
+  url.endsWith("/pages/2")?new Response(JSON.stringify({job_id:job})):
+   new Response(png(),{headers:{"content-type":"image/png-invalid"}})
+ ),/Unexpected illustration type/);
 });

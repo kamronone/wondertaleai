@@ -8,6 +8,7 @@ async function lookupMetadata(
   api:string,token:string,bookId:string,pageNumber:number,signal:AbortSignal,
   fetcher:typeof fetch
 ):Promise<IllustrationMetadata>{
+  if(signal.aborted)throw new DOMException("Aborted","AbortError");
   // Reject userinfo, paths, query strings and fragments in the configured origin.
   // Only HTTPS and explicit localhost development are allowed.
   let origin:URL;
@@ -70,21 +71,52 @@ export async function loadBookIllustrationStatuses(
   return statuses;
 }
 
+const MAX_PRIVATE_PNG_BYTES=3_000_000;
+
+/** Cap decoded response bytes, including when Content-Length is absent or wrong. */
+async function readBoundedPng(response:Response,signal:AbortSignal):Promise<Blob>{
+  if(!response.body)throw new Error("Missing illustration body");
+  const reader=response.body.getReader();
+  const chunks:BlobPart[]=[];
+  let size=0;
+  let complete=false;
+  try{
+    while(true){
+      if(signal.aborted)throw new DOMException("Aborted","AbortError");
+      const {done,value}=await reader.read();
+      if(signal.aborted)throw new DOMException("Aborted","AbortError");
+      if(done){complete=true;break;}
+      size+=value.byteLength;
+      if(size>MAX_PRIVATE_PNG_BYTES)throw new Error("Invalid illustration payload");
+      // Copy each bounded chunk into an owned ArrayBuffer.
+      const copy=new Uint8Array(value.byteLength);
+      copy.set(value);
+      chunks.push(copy.buffer);
+    }
+    return new Blob(chunks,{type:"image/png"});
+  }finally{
+    if(!complete)void reader.cancel().catch(()=>{});
+    reader.releaseLock();
+  }
+}
+
 export async function loadPrivatePageIllustration(
   api:string,token:string,bookId:string,pageNumber:number,signal:AbortSignal,
   fetcher:typeof fetch=fetch
 ):Promise<PrivateIllustrationResult>{
   const metadata=await lookupMetadata(api,token,bookId,pageNumber,signal,fetcher);
-  if(!metadata||"status" in metadata)return metadata;
   if(signal.aborted)throw new DOMException("Aborted","AbortError");
+  if(!metadata||"status" in metadata)return metadata;
   const {personal,expiresAt}=metadata;
   const options={headers:{Authorization:"Bearer "+token},cache:"no-store" as RequestCache,redirect:"error" as RequestRedirect,credentials:"omit" as RequestCredentials,signal};
   const response=await fetcher(api+(personal?"/api/photos/character-pages/":"/api/illustrations/media/")+metadata.jobId,options);
   if(response.status===404)return null;
   if(!response.ok)throw new Error("Private illustration unavailable");
-  if(!response.headers.get("content-type")?.toLowerCase().startsWith("image/png"))
+  if(response.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!=="image/png"){
+    if(response.body)void response.body.cancel().catch(()=>{});
     throw new Error("Unexpected illustration type");
-  const file=await response.blob();
+  }
+  const file=await readBoundedPng(response,signal);
   if(file.size<45||file.size>3_000_000||file.type!=="image/png")
     throw new Error("Invalid illustration payload");
   // Content-Type is untrusted. Require an actual PNG signature and IHDR before
