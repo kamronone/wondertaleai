@@ -21,10 +21,12 @@ def revoke_refunded_entitlement(conn, order_id):
         raise LookupError("Order not found")
     _lock_owner(conn,owner[0])
     order=conn.execute("SELECT state FROM payment_orders WHERE id=%s FOR UPDATE",(order_id,)).fetchone()
-    if order[0]!="refunded":
+    if not order or order[0]!="refunded":
         raise ValueError("Full refund required")
     link=conn.execute("""SELECT s.id FROM billing_order_entitlements e
-        JOIN subscriptions s ON s.id=e.subscription_id
+        JOIN payment_orders o ON o.id=e.order_id
+        JOIN subscriptions s ON s.id=e.subscription_id AND s.owner_id=o.owner_id
+        AND s.plan_id=o.plan_id AND s.plan_version=o.plan_version
         WHERE e.order_id=%s AND s.owner_id=%s FOR UPDATE OF s""",(order_id,owner[0])).fetchone()
     if not link:
         raise LookupError("Explicit entitlement link required")

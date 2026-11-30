@@ -51,6 +51,12 @@ def list_refunds(conn,owner_id: str,order_id: UUID):
 
 
 def reconcile_refund(conn, refund_id: UUID, *, succeeded: bool):
+    """Reconcile atomically, including when the caller catches an exception."""
+    with conn.transaction():
+        return _reconcile_refund(conn, refund_id, succeeded=succeeded)
+
+
+def _reconcile_refund(conn, refund_id: UUID, *, succeeded: bool):
     """Trusted internal reconciliation only, after independent provider verification.
     Caller must own transaction. No provider request is sent here.
     Full refunds require an explicit order linkage.

@@ -87,3 +87,22 @@ existing Complete signature does not bind the error field; independently
 verify provider outcome and authenticated transport requirements before any
 live payment activation. Sandbox-only, no external payment requests or live
 credentials, no real database changes.
+
+## Refund reconciliation audit
+The trusted internal reconciliation handler now uses a nested transaction
+(savepoint with an existing psycopg transaction) to roll back all changes
+on error, even if an outer caller catches that error and continues.
+Full-refund revocation verifies the linked subscription's owner, plan ID
+and plan version against its payment order before changing the subscription.
+The refund must still be independently verified with the provider; this is
+not a refund API or authorization to transfer money. Inconsistent historical
+links require manual investigation, not automatic repair.
+
+Local verification: six actual pytest cases passed in 0.06s using the updated
+reconciliation and revocation function excerpts, real subscription locking
+helper, and a synthetic SQLite adapter that strips PostgreSQL row locks.
+Covered partial/full reconciliation, duplicate and conflicting outcomes,
+over-refunds, and rollback on missing, foreign-owner or wrong-plan links.
+Full PostgreSQL locking/concurrency, real provider settlement and the
+request_refund entry point were not executed. No migration, price, payment
+setting, remote database or deployment was changed.
