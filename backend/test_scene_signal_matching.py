@@ -22,7 +22,7 @@ def tokens(text):
     ("Tulki uyga qaytdi.", 19),
 ])
 def test_specific_events(text, index):
-    assert anchor_bonus(tokens(text), index, tokens) == 40
+    assert anchor_bonus(tokens(text), index, tokens) == (80 if index in (14, 19) else 40)
 
 
 def test_partial_event_does_not_get_bonus():
@@ -36,3 +36,9 @@ def test_generic_friend_does_not_get_bird_bonus():
 def test_bonus_is_bounded_and_catalog_is_complete():
     assert len(ANCHORS) == 20
     assert anchor_bonus(tokens("library library kutubxona библиотека"), 4, tokens) == 40
+
+
+def test_building_a_bridge_outranks_crossing_a_bridge():
+    words = tokens("Ular köprik qurdilar.")
+    assert anchor_bonus(words, 14, tokens) > anchor_bonus(words, 3, tokens)
+    assert anchor_bonus(tokens("They crossed a bridge."), 14, tokens) == 0

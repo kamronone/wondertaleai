@@ -32,9 +32,11 @@ def anchor_bonus(tokens, scene_index, tokenize):
     A multiword anchor requires all its words, not their adjacency or order.
     This is a relevance heuristic, not a semantic or safety classifier.
     """
+    best = 0
     for anchor in ANCHORS[scene_index]:
         terms = tokenize(anchor)
         if terms and all(any(word == term or (len(term) >= 4 and word.startswith(term))
                              for word in tokens) for term in terms):
-            return 40
-    return 0
+            # A specific action (building a bridge) outranks its generic object.
+            best = max(best, 80 if len(terms) > 1 else 40)
+    return best

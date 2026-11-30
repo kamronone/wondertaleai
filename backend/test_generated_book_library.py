@@ -329,7 +329,7 @@ def test_account_deletion_cascades_private_books_profiles_and_sessions(api):
     ).status_code == 200
 
     # A failed login leaves an email-keyed throttle row, not linked by FK.
-    module._record_login_failure("parent@test.invalid")
+    assert module._reserve_login("parent@test.invalid") is not None
     with module.connection() as conn:
         assert module.sql(conn, "SELECT COUNT(*) FROM login_attempts").fetchone()[0] == 1
 
@@ -512,7 +512,7 @@ def test_deleted_source_during_sequel_prevents_save(api,monkeypatch):
         language="en"
         pages=["A new adventure in the enchanted forest. "*3+str(i) for i in range(8)]
     def generate(data,*,continuation):
-        module.delete_book(book_id,owner)
+        module.delete_book(book_id,owner,headers["Authorization"])
         return Sequel()
     monkeypatch.setattr(module,"generate_story",generate)
     response=client.post(f"/api/books/{book_id}/continue",
