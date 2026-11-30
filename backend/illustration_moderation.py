@@ -57,11 +57,8 @@ def _approved(response:Any)->bool:
 
 def moderate_illustration_prompt(prompt:str,client:Any=None)->bool:
     _require_pilot()
-    from illustration_planning import SAFETY, STYLES, MASCOTS
-    if (not isinstance(prompt,str) or len(prompt)>2500 or
-        not prompt.endswith(SAFETY) or
-        not any(prompt.startswith(style+".") for style in STYLES.values()) or
-        not any(mascot in prompt for mascot in MASCOTS)):
+    from illustration_prompt_boundary import is_curated_illustration_prompt
+    if not is_curated_illustration_prompt(prompt):
         return False
     response=_client(client).moderations.create(
         model=MODEL,input=[{"type":"text","text":prompt}]

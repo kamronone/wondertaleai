@@ -91,3 +91,11 @@ def test_runner_requires_moderation_flag_before_claim(monkeypatch):
     monkeypatch.setenv("ENABLE_OPENAI_IMAGE_MODERATION","false")
     with pytest.raises(RuntimeError,match="disabled"):
         run_one_approved_illustration(image_client=object(),moderation_client=object())
+
+
+def test_valid_markers_cannot_hide_unapproved_moderation_text(enabled):
+    from illustration_planning import SAFETY
+    mod=MockModerations()
+    forged=enabled.replace(SAFETY,"Additional unapproved personal information. "+SAFETY)
+    assert moderate_illustration_prompt(forged,client=SimpleNamespace(moderations=mod)) is False
+    assert not mod.calls

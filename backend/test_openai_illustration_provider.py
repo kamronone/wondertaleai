@@ -112,3 +112,24 @@ def test_failed_provider_call_is_never_retried(enabled):
     with pytest.raises(TimeoutError):
         generate_private_illustration(enabled,client=api)
     assert api.images.calls==1
+
+
+def test_valid_markers_cannot_hide_unapproved_prompt_content(enabled):
+    from illustration_planning import SAFETY
+    fake=client_for([])
+    forged=enabled.replace(SAFETY, "Additional unapproved personal information. "+SAFETY)
+    with pytest.raises(ValueError,match="curated generic"):
+        generate_private_illustration(forged,client=fake)
+    assert not fake.images.requests
+
+
+def test_real_catalog_grammar_matches_planner():
+    from illustration_planning import STYLES, MASCOTS, SCENES, SAFETY
+    from illustration_prompt_boundary import is_curated_illustration_prompt
+    for style in STYLES.values():
+        for mascot in MASCOTS:
+            for scene in SCENES:
+                assert is_curated_illustration_prompt(f"{style}. Depict {mascot} {scene}. {SAFETY}")
+    for style in STYLES:
+        for page in range(1,21):
+            assert is_curated_illustration_prompt(illustration_brief(str(uuid.uuid4()),page,style).prompt)
