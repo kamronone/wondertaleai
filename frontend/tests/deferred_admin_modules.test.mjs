@@ -35,3 +35,15 @@ test("pricing is loaded only when the plans disclosure is opened",()=>{
  assert.ok(main.includes('{plansOpen&&<DeferredPanel key={privateToken??"guest"} lang={lang}><PricingPlans'));
  assert.ok(main.includes('if(tab!=="account")setPlansOpen(false)'));
 });
+
+test("online account and developer-only panels are deferred with session-scoped boundaries",()=>{
+ for(const name of ["AiJobsPanel","PhotoPermissionsPanel","CartoonReviewPanel","PersonalBookStatus"]){
+  assert.ok(main.includes('React.lazy(()=>import("./'+name+'")'));
+  assert.ok(!main.includes('from "./'+name+'"'));
+  assert.ok(main.includes('<DeferredPanel key={privateToken} lang={lang}><'+name+' api={API} session={privateToken}'));
+ }
+ assert.ok(main.includes('import.meta.env.DEV&&import.meta.env.VITE_ENABLE_DEV_CARTOON_REVIEW==="true"'));
+ assert.ok(main.includes('import.meta.env.DEV&&import.meta.env.VITE_ENABLE_PERSONAL_BOOK_STATUS==="true"'));
+ assert.ok(main.includes('from "./PrivateReaderIllustration"'));
+ assert.ok(main.includes('from "./BookIllustrationOverview"'));
+});

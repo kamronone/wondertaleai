@@ -12,7 +12,7 @@ test("queue is explicitly off by default and does not replace existing AI genera
   assert.match(main,/const response=await fetch\(API\+"\/api\/books\/generate"/);
 });
 test("queue is only shown to signed-in parents and scoped to their session",()=>{
-  assert.match(main,/AI_JOBS_ENABLED&&privateToken&&API&&<AiJobsPanel key=\{privateToken\}/);
+  assert.match(main,/AI_JOBS_ENABLED&&privateToken&&API&&<DeferredPanel key=\{privateToken\} lang=\{lang\}><AiJobsPanel/);
   assert.match(panel,/\[api,session,t\.error\]/);
   assert.match(panel,/controller\.abort\(\)/);
   assert.match(panel,/epoch\.current===expected/);

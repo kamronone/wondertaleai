@@ -34,7 +34,7 @@ test("parent cannot opt into external sharing implicitly",()=>{
 });
 
 test("photo permission panel is in parent account only and explains feature is off",()=>{
-  assert.match(app,/privateToken&&API&&<PhotoPermissionsPanel/);
+  assert.match(app,/privateToken&&API&&<DeferredPanel key=\{privateToken\} lang=\{lang\}><PhotoPermissionsPanel/);
   assert.match(app,/import "\.\/photo-permissions\.css";/);
   assert.match(panel,/Загрузка фотографий и персональная ИИ-генерация сейчас недоступны/);
   assert.match(panel,/Photo uploads and personalized AI image generation are currently unavailable/);

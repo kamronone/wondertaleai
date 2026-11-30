@@ -1,5 +1,3 @@
-import CartoonReviewPanel from "./CartoonReviewPanel";
-import PersonalBookStatus from "./PersonalBookStatus";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BookOpen, Sparkles, ArrowLeft, ArrowRight, Plus, Download, Trash2, ImagePlus, Heart, Library, WandSparkles, Home, UserRound, PlayCircle, MoonStar, Crown, CheckCircle2, Trees, Castle, House, Apple, Bird, Music2, Search, SlidersHorizontal, ChevronDown, ChevronRight, ChevronUp, Volume2, PauseCircle, Square, Play, Star } from "lucide-react";
@@ -61,9 +59,7 @@ import {canDownloadClassicArt,hasClassicOfflineArt,downloadClassicOfflineArt} fr
 import { createDemoBook, createDemoSequel, getDemoBooks, getLocalLibraryHealth, saveDemoBooks, isDemoBook, canRefreshClassicDemoStory, refreshClassicDemoStory, type DemoBook } from "./demo";
 import { checkAiStoryAccess } from "./ai_preflight";
 import {enqueueAiJob,AiQueueError} from "./ai_jobs";
-import {AiJobsPanel} from "./AiJobsPanel";
 import {IllustrationConsentPanel} from "./IllustrationConsentPanel";
-import {PhotoPermissionsPanel} from "./PhotoPermissionsPanel";
 import {PrivateReaderIllustration} from "./PrivateReaderIllustration";
 import {BookIllustrationOverview} from "./BookIllustrationOverview";
 import {classicReaderImage,classicPngFallback,classicAnimatedPage} from "./classic_page_art";
@@ -104,6 +100,10 @@ import {voicesForStoryLanguage,preferredStoryVoice,parseStoredVoiceChoices,STORY
 import {DeferredPanel} from "./DeferredPanel";
 
 const CartoonStudio=React.lazy(()=>import("./CartoonStudio"));
+const CartoonReviewPanel=React.lazy(()=>import("./CartoonReviewPanel"));
+const PersonalBookStatus=React.lazy(()=>import("./PersonalBookStatus"));
+const AiJobsPanel=React.lazy(()=>import("./AiJobsPanel").then(module=>({default:module.AiJobsPanel})));
+const PhotoPermissionsPanel=React.lazy(()=>import("./PhotoPermissionsPanel").then(module=>({default:module.PhotoPermissionsPanel})));
 const PricingPlans=React.lazy(()=>import("./PricingPlans").then(module=>({default:module.PricingPlans})));
 // Online-only administrative panels are never needed for ordinary offline reading.
 const AdminOverviewPanel=React.lazy(()=>import("./AdminOverviewPanel"));
@@ -1486,12 +1486,12 @@ function App(){
         {import.meta.env.VITE_ENABLE_PARENT_PIN==="true"&&privateToken&&API&&<ParentPinPanel key={privateToken} api={API} session={privateToken} lang={lang}/>}
         {timeLimitEnabled&&privateToken&&API&&<FamilyTimePanel key={privateToken} api={API} session={privateToken} lang={lang}/>}
         {import.meta.env.VITE_ENABLE_ADMIN_OVERVIEW==="true"&&privateToken&&API&&<DeferredPanel key={privateToken} lang={lang}><AdminOverviewPanel api={API} session={privateToken} lang={lang}/></DeferredPanel>}
-        {AI_JOBS_ENABLED&&privateToken&&API&&<AiJobsPanel key={privateToken} api={API} session={privateToken} lang={lang} refreshVersion={aiJobsRefresh} onOpenLibrary={(bookId)=>{void openCompletedAiBook(bookId);}}/>}
+        {AI_JOBS_ENABLED&&privateToken&&API&&<DeferredPanel key={privateToken} lang={lang}><AiJobsPanel api={API} session={privateToken} lang={lang} refreshVersion={aiJobsRefresh} onOpenLibrary={(bookId)=>{void openCompletedAiBook(bookId);}}/></DeferredPanel>}
         {import.meta.env.VITE_ENABLE_AI_ILLUSTRATION_CONSENT==="true"&&privateToken&&API&&
           <IllustrationConsentPanel key={privateToken} api={API} session={privateToken} lang={lang}
             onOpenPrivacy={()=>openLegal("privacy")} onOpenParents={()=>openLegal("parents")}/>}
-        {privateToken&&API&&<PhotoPermissionsPanel key={privateToken} api={API} session={privateToken} lang={lang}/>}
-        {import.meta.env.DEV&&import.meta.env.VITE_ENABLE_PERSONAL_BOOK_STATUS==="true"&&privateToken&&API&&["localhost","127.0.0.1","[::1]"].includes(window.location.hostname)&&<PersonalBookStatus key={privateToken} api={API} session={privateToken} lang={lang} books={remoteBooks}/>}
+        {privateToken&&API&&<DeferredPanel key={privateToken} lang={lang}><PhotoPermissionsPanel api={API} session={privateToken} lang={lang}/></DeferredPanel>}
+        {import.meta.env.DEV&&import.meta.env.VITE_ENABLE_PERSONAL_BOOK_STATUS==="true"&&privateToken&&API&&["localhost","127.0.0.1","[::1]"].includes(window.location.hostname)&&<DeferredPanel key={privateToken} lang={lang}><PersonalBookStatus api={API} session={privateToken} lang={lang} books={remoteBooks}/></DeferredPanel>}
         <ProfileLegalMenu lang={lang} onOpen={openLegal}/>
         {syncMessage&&<p className="parent-account-result" role="status">{syncMessage}</p>}
         <details className="account-plans-disclosure" open={plansOpen} onToggle={event=>setPlansOpen(event.currentTarget.open)}>
@@ -1783,7 +1783,7 @@ function App(){
           {showInstallGuide&&<div className="install-guide"><p>{t.installIos}</p><p>{t.installAndroid}</p></div>}
         </div>
       </section>}
-      {tab==="cartoons"&&import.meta.env.DEV&&import.meta.env.VITE_ENABLE_DEV_CARTOON_REVIEW==="true"&&privateToken&&API&&["localhost","127.0.0.1","[::1]"].includes(window.location.hostname)&&<CartoonReviewPanel key={privateToken} api={API} session={privateToken} lang={lang} books={remoteBooks}/>}
+      {tab==="cartoons"&&import.meta.env.DEV&&import.meta.env.VITE_ENABLE_DEV_CARTOON_REVIEW==="true"&&privateToken&&API&&["localhost","127.0.0.1","[::1]"].includes(window.location.hostname)&&<DeferredPanel key={privateToken} lang={lang}><CartoonReviewPanel api={API} session={privateToken} lang={lang} books={remoteBooks}/></DeferredPanel>}
       {tab==="cartoons"&&<React.Suspense fallback={<p role="status">{({ru:"Загрузка студии…",uz:"Studiya yuklanmoqda…",en:"Loading studio…"} as const)[lang]}</p>}><CartoonStudio lang={lang} localBooks={privateToken?[]:books.filter(book=>isDemoBook(book as DemoBook))}/></React.Suspense>}
       <nav className="mobile-tabbar" aria-label="WonderTale"><button type="button" aria-current={tab==="home"?"page":undefined} className={tab==="home"||tab==="cartoons"?"active":""} onClick={()=>setTab("home")}><Home size={20}/><span>{t.backHome}</span></button><button type="button" aria-current={tab==="library"||tab==="reader"?"page":undefined} className={tab==="library"||tab==="reader"?"active":""} onClick={()=>setTab("library")}><Library size={20}/><span>{t.library}</span></button><button type="button" aria-current={tab==="create"?"page":undefined} className={tab==="create"?"active":""} onClick={()=>openCreate()}><Plus size={21}/><span>{t.create}</span></button><button type="button" aria-current={tab==="account"?"page":undefined} className={tab==="account"?"active":""} onClick={()=>setTab("account")}><UserRound size={20}/><span>{({ru:"Профиль",uz:"Profil",en:"Profile"} as const)[lang]}</span></button></nav>
     </main>
