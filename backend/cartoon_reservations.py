@@ -11,6 +11,7 @@ import uuid
 from datetime import datetime, timezone
 import secure_main as db
 from cartoon_budget import cartoon_budget
+from cartoon_safety import emergency_stop_released
 from private_cartoon_plan import plan_cartoon
 
 class CartoonReservationDenied(RuntimeError):
@@ -29,7 +30,7 @@ def reserve_cartoon_review(owner: str, job_id: str) -> dict:
     if (db.APP_ENV!="development" or os.getenv("APP_ENV","").lower()!="development"
             or any(os.getenv(flag,"").lower()!="true" for flag in (
                 "ENABLE_DEV_CARTOON_PLAN","ENABLE_DEV_CARTOON_REVIEW","ENABLE_DEV_CARTOON_RESERVATIONS"))
-            or os.getenv("CARTOON_EMERGENCY_STOP","").lower()=="true"):
+            or not emergency_stop_released()):
         raise CartoonReservationDenied("Local reservation disabled")
     try:
         job_id=str(uuid.UUID(job_id))

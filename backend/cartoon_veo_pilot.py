@@ -12,6 +12,7 @@ import re
 import uuid
 import httpx
 import secure_main as db
+from cartoon_safety import emergency_stop_released
 
 MODEL="veo-3.1-fast-generate-001"
 REGION="us-central1"
@@ -29,7 +30,7 @@ class VeoPilotDenied(RuntimeError):
 def _config():
     if (db.APP_ENV!="development" or os.getenv("APP_ENV","").lower()!="development"
         or os.getenv("ENABLE_DEV_VEO_PAID_PILOT","").lower()!="true"
-        or os.getenv("CARTOON_EMERGENCY_STOP","true").lower()!="false"
+        or not emergency_stop_released()
         or os.getenv("VEO_PRIVATE_BUCKET_VERIFIED","").lower()!="true"):
         raise VeoPilotDenied("Paid pilot disabled")
     project=os.getenv("VEO_PILOT_PROJECT","")

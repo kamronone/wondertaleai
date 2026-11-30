@@ -5,7 +5,7 @@ def test_local_reservation_is_atomic_and_never_refunded(monkeypatch,tmp_path):
     for key,value in {"APP_ENV":"development","AUTH_SECRET":"test-only-"+"x"*48,
                       "DATABASE_URL":"sqlite:///"+str(tmp_path/"reserve.sqlite"),
                       "ENABLE_DEV_CARTOON_PLAN":"true","ENABLE_DEV_CARTOON_REVIEW":"true",
-                      "ENABLE_DEV_CARTOON_RESERVATIONS":"true",
+                      "ENABLE_DEV_CARTOON_RESERVATIONS":"true","CARTOON_EMERGENCY_STOP":"false",
                       "CARTOON_ESTIMATE_MICRO_USD_PER_SECOND":"10000",
                       "CARTOON_ESTIMATE_MAX_JOB_MICRO_USD":"1000000",
                       "CARTOON_DAILY_GLOBAL_MICRO_USD":"1000000",

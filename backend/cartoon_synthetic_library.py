@@ -9,6 +9,7 @@ import secure_main as db
 import cartoon_synthetic_assembly as assembly
 from cartoon_synthetic_storage import SyntheticAssetDenied, _ids
 from cartoon_synthetic_adapter import _lock
+from cartoon_safety import purge_owner_expired_video
 
 MAX_FILM_BYTES=16*1024*1024
 MAX_OWNER_FILM_BYTES=32*1024*1024
@@ -43,7 +44,7 @@ def assemble_and_store_film(owner,job_id,*,film_moderator):
         expiry=min(item[3] for item in before[1])
         if expiry<=now:
             raise SyntheticAssetDenied("Scene set expired")
-        db.sql(c,"DELETE FROM cartoon_synthetic_films WHERE expires_at<=?",(now,))
+        purge_owner_expired_video(c,db.sql,owner,now)
         existing=db.sql(c,"SELECT sha256,source_digest,expires_at FROM cartoon_synthetic_films WHERE job_id=?",(job_id,)).fetchone()
         if existing:
             if existing[0]!=digest or existing[1]!=_digest(before):

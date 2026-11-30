@@ -19,6 +19,7 @@ from typing import Callable
 
 import secure_main as db
 from cartoon_synthetic_adapter import _lock
+from cartoon_safety import emergency_stop_released, purge_owner_expired_video
 from private_cartoon_plan import plan_cartoon
 
 MAX_BYTES=8*1024*1024
@@ -32,7 +33,7 @@ def _gate():
     if (db.APP_ENV!="development" or os.getenv("APP_ENV","").lower()!="development"
             or os.getenv("ENABLE_DEV_CARTOON_SYNTHETIC_STORAGE","").lower()!="true"
             or os.getenv("ENABLE_DEV_CARTOON_SYNTHETIC_ADAPTER","").lower()!="true"
-            or os.getenv("CARTOON_EMERGENCY_STOP","true").lower()!="false"):
+            or not emergency_stop_released()):
         raise SyntheticAssetDenied("Synthetic storage disabled")
 
 def _ids(owner,job_id,page):
@@ -135,7 +136,7 @@ def store_synthetic_clip(owner,job_id,page,data,*,content_moderator:Callable[[by
         if _context(c,owner,job_id,page)!=expected:
             raise SyntheticAssetDenied("Scene changed")
         now=int(time.time())
-        db.sql(c,"DELETE FROM cartoon_synthetic_assets WHERE expires_at<=?",(now,))
+        purge_owner_expired_video(c,db.sql,owner,now)
         existing=db.sql(c,"SELECT sha256,expires_at FROM cartoon_synthetic_assets WHERE job_id=? AND page_number=?",(job_id,page)).fetchone()
         if existing:
             if not hmac.compare_digest(existing[0],digest):

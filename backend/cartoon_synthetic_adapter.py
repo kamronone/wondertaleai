@@ -16,6 +16,7 @@ import uuid
 import secure_main as db
 from private_cartoon_plan import plan_cartoon
 from cartoon_budget import cartoon_budget
+from cartoon_safety import emergency_stop_released
 
 class CartoonSubmissionDenied(RuntimeError):
     pass
@@ -35,7 +36,7 @@ def _gate():
             or any(os.getenv(flag,"").lower()!="true" for flag in (
                 "ENABLE_DEV_CARTOON_PLAN","ENABLE_DEV_CARTOON_REVIEW",
                 "ENABLE_DEV_CARTOON_RESERVATIONS","ENABLE_DEV_CARTOON_SYNTHETIC_ADAPTER"))
-            or os.getenv("CARTOON_EMERGENCY_STOP","true").lower()!="false"):
+            or not emergency_stop_released()):
         raise CartoonSubmissionDenied("Synthetic video adapter disabled")
 
 def _scene(c,owner,job_id,page):
