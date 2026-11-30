@@ -20,12 +20,16 @@ export default function AdminOverviewPanel({api,session,lang}:{api:string;sessio
  const [data,setData]=useState<AdminOverview|null>(null);
  const [status,setStatus]=useState<"loading"|"ready"|"denied"|"unavailable"|"limited">("loading");
  const [finance,setFinance]=useState(false);
+ const [section,setSection]=useState<"summary"|"operations"|"usage"|"review"|"accounts">("summary");
+ const names={ru:{summary:"Обзор",operations:"Система",usage:"AI и расходы",review:"Модерация",accounts:"Аккаунты"},uz:{summary:"Umumiy",operations:"Tizim",usage:"AI va xarajatlar",review:"Tekşiruv",accounts:"Akkauntlar"},en:{summary:"Overview",operations:"System",usage:"AI and costs",review:"Review",accounts:"Accounts"}}[lang];
+ const sections=(["summary","operations","usage","review","accounts"] as const).filter(key=>key==="summary"||(key==="operations"&&import.meta.env.VITE_ENABLE_ADMIN_OPERATIONS==="true")||(key==="usage"&&import.meta.env.VITE_ENABLE_ADMIN_AI_USAGE==="true")||(key==="review"&&import.meta.env.VITE_ENABLE_ADMIN_REVIEW==="true")||(key==="accounts"&&import.meta.env.VITE_ENABLE_ADMIN_ACCOUNTS==="true"));
  useEffect(()=>{
   if(!open)return;
   const controller=new AbortController();
   setData(null);setFinance(false);setStatus("loading");
+  const timer=window.setTimeout(()=>{controller.abort();setStatus("unavailable");},15000);
   fetch(api.replace(/\/$/,"")+"/api/admin/overview",{
-   headers:{Authorization:"Bearer "+session},cache:"no-store",signal:controller.signal,redirect:"error"
+   headers:{Authorization:"Bearer "+session},cache:"no-store",signal:controller.signal,redirect:"error",credentials:"omit"
   }).then(async response=>{
    if(controller.signal.aborted)return;
    if(response.status===401||response.status===403){setStatus("denied");return;}
@@ -33,26 +37,29 @@ export default function AdminOverviewPanel({api,session,lang}:{api:string;sessio
    if(!response.ok)throw Error("Unavailable");
    const next=parseAdminOverview(await response.json());
    if(!controller.signal.aborted){setData(next);setStatus("ready");}
-  }).catch(()=>{if(!controller.signal.aborted)setStatus("unavailable");});
-  return ()=>controller.abort();
+  }).catch(()=>{if(!controller.signal.aborted)setStatus("unavailable");}).finally(()=>window.clearTimeout(timer));
+  return ()=>{window.clearTimeout(timer);controller.abort();};
  },[api,session,open,revision]);
- function close(){setOpen(false);setData(null);setFinance(false);setStatus("loading");}
+ function close(){setSection("summary");setOpen(false);setData(null);setFinance(false);setStatus("loading");}
  function refresh(){setData(null);setFinance(false);setStatus("loading");setRevision(n=>n+1);}
  const format=(n:number)=>new Intl.NumberFormat(lang==="uz"?"uz-UZ":lang==="ru"?"ru-RU":"en-US").format(n);
  return <section className="admin-overview-panel">
-  <h2>{t.title}</h2>
+  <header className="admin-overview-header"><h2>{t.title}</h2>{status==="ready"&&data&&<span className="admin-preview-tag">Preview</span>}</header>
   {!open?<button type="button" className="secondary-button" onClick={()=>setOpen(true)}>{t.open}</button>:<>
    <div className="admin-overview-actions"><button type="button" className="secondary-button" disabled={status==="loading"} onClick={refresh}>{t.refresh}</button><button type="button" className="secondary-button" onClick={close}>{t.close}</button></div>
    {status!=="ready"&&<p role={status==="loading"?"status":"alert"}>{t[status]}</p>}
    {status==="ready"&&data&&<>
-    <p>{t.scope}</p>
+    <p className="admin-overview-scope">{t.scope}</p>
+    <nav className="admin-overview-nav" aria-label={t.title}>{sections.map(key=><button key={key} type="button" aria-pressed={section===key} onClick={()=>setSection(key)}>{names[key]}</button>)}</nav>
+    {section==="summary"&&<>
     <dl className="admin-overview-grid">{([[t.accounts,data.accounts.total],[t.verified,data.accounts.verified],[t.books,data.books.total]] as const).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{format(value)}</dd></div>)}</dl>
     {(["text","illustrations"] as const).map(kind=><section key={kind}><h3>{kind==="text"?t.text:t.images}</h3><dl className="admin-overview-grid">{(["total","queued","processing","completed","needs_review","other"] as const).map(field=><div key={field}><dt>{t[field]}</dt><dd>{format(data.jobs[kind][field])}</dd></div>)}</dl></section>)}
-    {import.meta.env.VITE_ENABLE_ADMIN_OPERATIONS==="true"&&<AdminOperationsPanel api={api} session={session} lang={lang}/>}
-    {import.meta.env.VITE_ENABLE_ADMIN_AI_USAGE==="true"&&<AdminUsagePanel api={api} session={session} lang={lang}/>}
-    {import.meta.env.VITE_ENABLE_ADMIN_REVIEW==="true"&&<AdminReviewPanel api={api} session={session} lang={lang}/>}
-    {import.meta.env.VITE_ENABLE_ADMIN_ACCOUNTS==="true"&&<AdminAccountsPanel api={api} session={session} lang={lang}/>}
-    {import.meta.env.VITE_ENABLE_BILLING_ADMIN_ANALYTICS==="true"&&<><button type="button" className="secondary-button" aria-expanded={finance} onClick={()=>setFinance(v=>!v)}>{t.finance}</button>{finance&&<BillingDashboard api={api} token={session} demo={false}/>}</>}
+    </>}
+    {section==="operations"&&import.meta.env.VITE_ENABLE_ADMIN_OPERATIONS==="true"&&<AdminOperationsPanel api={api} session={session} lang={lang}/>}
+    {section==="usage"&&import.meta.env.VITE_ENABLE_ADMIN_AI_USAGE==="true"&&<AdminUsagePanel api={api} session={session} lang={lang}/>}
+    {section==="review"&&import.meta.env.VITE_ENABLE_ADMIN_REVIEW==="true"&&<AdminReviewPanel api={api} session={session} lang={lang}/>}
+    {section==="accounts"&&import.meta.env.VITE_ENABLE_ADMIN_ACCOUNTS==="true"&&<AdminAccountsPanel api={api} session={session} lang={lang}/>}
+    {section==="summary"&&import.meta.env.VITE_ENABLE_BILLING_ADMIN_ANALYTICS==="true"&&<><button type="button" className="secondary-button" aria-expanded={finance} onClick={()=>setFinance(v=>!v)}>{t.finance}</button>{finance&&<BillingDashboard api={api} token={session} demo={false}/>}</>}
    </>}
   </>}
  </section>;

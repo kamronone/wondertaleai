@@ -73,6 +73,10 @@ jobs:
           ENABLE_TEXT_AI: 'false'
           ENABLE_REGISTRATION: 'false'
 
+      - name: Install FFmpeg for isolated cartoon tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Verify local cartoon assembly, storage and review (synthetic media only)
         run: |
           ffmpeg -version

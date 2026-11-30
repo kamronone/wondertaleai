@@ -20,3 +20,14 @@
 .admin-review-panel .admin-overview-actions{align-items:center}
 .admin-review-panel button[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:-2px}
 .admin-review-status{font-size:.8rem;font-weight:650;overflow-wrap:anywhere}
+
+/* Compact, session-gated Preview workspace. */
+.admin-overview-header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.admin-overview-header h2{min-width:0;overflow-wrap:anywhere}
+.admin-preview-tag{font-size:11px;line-height:1.4;font-weight:650;border:1px solid currentColor;border-radius:6px;padding:3px 7px}
+.admin-overview-scope{color:inherit;opacity:.8}
+.admin-overview-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:6px;min-width:0}
+.admin-overview-panel .admin-overview-nav button{min-width:0;min-height:44px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:8px;background:transparent;color:inherit;font-size:13px;font-weight:600;padding:6px;overflow-wrap:anywhere}
+.admin-overview-panel .admin-overview-nav button[aria-pressed="true"]{background:color-mix(in srgb,currentColor 10%,transparent);border-color:currentColor}
+.admin-overview-nav button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:420px){.admin-overview-panel{padding:10px;gap:10px}.admin-overview-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
