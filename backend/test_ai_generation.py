@@ -201,3 +201,47 @@ def test_opt_in_quality_rejects_number_only_chapter_variations(monkeypatch):
         generate_story(data, client=SimpleNamespace(responses=responses))
     assert len(responses.calls) == 1
     assert "35 to 65 words per page" in responses.calls[0]["instructions"]
+
+
+def _message(text, *, status="completed", kind="output_text", role="assistant"):
+    return SimpleNamespace(type="message", role=role, status=status,
+                           content=[SimpleNamespace(type=kind,text=text)])
+
+
+def test_completed_provider_envelope_accepts_reasoning_and_one_story():
+    from ai_generation import _completed_story_text
+    text=_story("en")
+    response=SimpleNamespace(status="completed",output_text=text,
+        output=[SimpleNamespace(type="reasoning"),_message(text)])
+    assert _completed_story_text(response,require_envelope=True)==text
+
+
+@pytest.mark.parametrize("variant",["missing_status","missing_output","refusal","incomplete_message",
+    "multiple_messages","tool_call","wrong_role","mismatched_text","empty_output"])
+def test_invalid_provider_envelopes_fail_closed(variant):
+    from ai_generation import _completed_story_text
+    text=_story("en")
+    response=SimpleNamespace(status="completed",output_text=text,output=[_message(text)])
+    if variant=="missing_status":del response.status
+    elif variant=="missing_output":del response.output
+    elif variant=="refusal":response.output=[_message(text,kind="refusal")]
+    elif variant=="incomplete_message":response.output=[_message(text,status="incomplete")]
+    elif variant=="multiple_messages":response.output.append(_message(text))
+    elif variant=="tool_call":response.output.append(SimpleNamespace(type="function_call"))
+    elif variant=="wrong_role":response.output=[_message(text,role="user")]
+    elif variant=="mismatched_text":response.output=[_message("different text")]
+    elif variant=="empty_output":response.output=[]
+    with pytest.raises(ValueError,match="completed story"):
+        _completed_story_text(response,require_envelope=True)
+
+
+def test_refusal_rejected_even_with_valid_aggregate_json(monkeypatch):
+    monkeypatch.setenv("ENABLE_TEXT_AI","true")
+    text=_story("en")
+    class Refusing:
+        def create(self,**kwargs):
+            return SimpleNamespace(status="completed",output_text=text,
+                output=[_message(text),_message("refused",kind="refusal")])
+    data=GenerateStoryInput(name="Sam",age=7,language="en",idea="A kind adventure in a magical garden")
+    with pytest.raises(ValueError,match="completed story"):
+        generate_story(data,client=SimpleNamespace(responses=Refusing()))

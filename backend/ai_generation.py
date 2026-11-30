@@ -145,6 +145,42 @@ def story_output_format(language:Language)->dict:
     }
 
 
+def _completed_story_text(response, *, require_envelope: bool) -> str:
+    """Reject refusals, incomplete messages and ambiguous provider output.
+
+    Legacy injected test clients may return only output_text. A client
+    constructed by this module must supply the complete response envelope.
+    Never expose raw provider messages or refusal text to the parent.
+    """
+    status=getattr(response,"status",None)
+    if (require_envelope or status is not None) and status!="completed":
+        raise ValueError("Model did not return a completed story")
+    output=getattr(response,"output",None)
+    text=getattr(response,"output_text","")
+    if output is None and not require_envelope:
+        return text
+    if not isinstance(output,(list,tuple)) or not output:
+        raise ValueError("Model did not return a completed story")
+    messages=[]
+    for item in output:
+        kind=getattr(item,"type",None)
+        if kind=="reasoning":
+            continue
+        if (kind!="message" or getattr(item,"role",None)!="assistant"
+                or getattr(item,"status",None)!="completed"):
+            raise ValueError("Model did not return a completed story")
+        content=getattr(item,"content",None)
+        if not isinstance(content,(list,tuple)) or len(content)!=1:
+            raise ValueError("Model did not return a completed story")
+        part=content[0]
+        if getattr(part,"type",None)!="output_text" or not isinstance(getattr(part,"text",None),str):
+            raise ValueError("Model did not return a completed story")
+        messages.append(part.text)
+    if len(messages)!=1 or messages[0]!=text:
+        raise ValueError("Model did not return a completed story")
+    return text
+
+
 def generate_story(data:GenerateStoryInput,client=None,*,continuation:StoryContinuation|None=None)->GeneratedStory:
     if not data.name.strip() or not data.idea.strip() or not data.style.strip():
         raise ValueError("Story name, idea and style must not be blank")
@@ -156,6 +192,7 @@ def generate_story(data:GenerateStoryInput,client=None,*,continuation:StoryConti
         raise RuntimeError("OPENAI_API_KEY is not configured")
     # Real provider calls always require moderation; injected offline clients
     # can exercise the same contract by implementing moderations.create.
+    require_envelope = client is None
     require_moderation = client is None or os.getenv("ENABLE_STORY_MODERATION","false").lower()=="true"
     # Always enforced for a real client constructed here. Injected synthetic
     # clients can opt into these checks without changing legacy fixtures.
@@ -229,10 +266,7 @@ def generate_story(data:GenerateStoryInput,client=None,*,continuation:StoryConti
         text=story_output_format(data.language),
         store=False,
     )
-    status=getattr(response,"status",None)
-    if status is not None and status!="completed":
-        raise ValueError("Model did not return a completed story")
-    output=getattr(response,"output_text","")
+    output=_completed_story_text(response,require_envelope=require_envelope)
     story=validate_generated_story(output,data.language,data.pages_count)
     if require_quality:
         validate_story_quality(story)
