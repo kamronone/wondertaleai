@@ -15,7 +15,9 @@ function serviceWorkerHarness({ optionalFailure = false, requiredFailure = false
   const listeners = new Map();
   const cached = [];
   const written = [];
-  const publicResponse = { ok: true, type: "basic", clone() { return this; } };
+  const publicResponse = request => ({ ok: true, status: 200, type: "basic", redirected: false,
+    headers: new Headers({"Content-Type": request.url.endsWith(".js") ? "application/javascript" : request.url.endsWith(".webp") ? "image/webp" : "image/png"}),
+    clone() { return this; } });
   const store = {
     addAll: async paths => { if (requiredFailure && paths.some(path => path.startsWith("/assets/"))) throw Error("Bundled app asset failed"); cached.push(...paths); },
     add: async path => {
@@ -39,7 +41,7 @@ function serviceWorkerHarness({ optionalFailure = false, requiredFailure = false
   };
   vm.runInNewContext(workerSource, {
     self, caches, URL, Response, Promise,
-    fetch: async () => publicResponse
+    fetch: async request => publicResponse(request)
   });
   return { listeners, cached, written };
 }

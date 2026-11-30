@@ -1,0 +1,52 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import vm from "node:vm";
+
+const source = readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
+const origin = "https://wondertale.example";
+const path = "/assets/index-abc.js";
+function response(type = "application/javascript", extra = {}) {
+  return {ok:true, status:200, type:"basic", redirected:false,
+    headers:new Headers({"Content-Type":type}), clone(){return this;}, ...extra};
+}
+function harness({network=response(), cached, failure, keys=[]} = {}) {
+  const handlers = {}, writes = [], deletes = [], calls = [];
+  const store = {
+    async match(request){calls.push("match");if(failure==="match")throw Error("Storage unavailable");return cached;},
+    async put(request, value){if(failure==="put")throw Error("Quota exceeded");writes.push(value);}
+  };
+  const caches = {
+    async open(){if(failure==="open")throw Error("Storage unavailable");return store;},
+    async keys(){return keys;}, async delete(key){deletes.push(key);return true;}
+  };
+  const self = {location:{origin},addEventListener(name,fn){handlers[name]=fn;},clients:{async claim(){}}};
+  vm.runInNewContext(source,{self,caches,URL,Response,fetch:async()=>{calls.push("fetch");return network;}});
+  return {writes,deletes,calls,dispatch(url=path,headers={},method="GET"){
+    let result;handlers.fetch({request:{url:origin+url,method,mode:"cors",headers:new Headers(headers)},respondWith(p){result=p;}});return result;
+  },activate(){let result;handlers.activate({waitUntil(p){result=p;}});return result;}};
+}
+
+test("valid public script is cached and valid cached asset avoids network",async()=>{
+  const h=harness();await h.dispatch();assert.equal(h.writes.length,1);
+  const c=response();const offline=harness({cached:c});assert.equal(await offline.dispatch(),c);assert.deepEqual(offline.calls,["match"]);
+});
+test("HTML SPA rewrite is not cached and invalid cached HTML is ignored",async()=>{
+  const h=harness({network:response("text/html")});await h.dispatch();assert.equal(h.writes.length,0);
+  const fresh=harness({cached:response("text/html")});await fresh.dispatch();assert.deepEqual(fresh.calls,["match","fetch"]);
+});
+for(const [label,network] of [
+  ["private",response(undefined,{headers:new Headers({"Content-Type":"application/javascript","Cache-Control":"max-age=60, private"})})],
+  ["no-store",response(undefined,{headers:new Headers({"Content-Type":"application/javascript","Cache-Control":"no-store"})})],
+  ["no-cache",response(undefined,{headers:new Headers({"Content-Type":"application/javascript","Cache-Control":"no-cache"})})],
+  ["redirect",response(undefined,{redirected:true})],
+  ["partial",response(undefined,{status:206})],
+  ["opaque",response(undefined,{type:"opaque"})]
+])test(label+" response is delivered but not stored",async()=>{const h=harness({network});assert.equal(await h.dispatch(),network);assert.equal(h.writes.length,0);});
+for(const failure of ["open","match","put"])test("network still works when cache "+failure+" fails",async()=>{const network=response();const h=harness({network,failure});assert.equal(await h.dispatch(),network);});
+test("query variants, ranges, authenticated and non-GET requests bypass runtime caching",()=>{
+  const h=harness();assert.equal(h.dispatch(path+"?token=synthetic"),undefined);assert.equal(h.dispatch(path,{Range:"bytes=0-5"}),undefined);assert.equal(h.dispatch(path,{Authorization:"Bearer synthetic"}),undefined);assert.equal(h.dispatch(path,{},"POST"),undefined);assert.equal(h.dispatch("/api/books"),undefined);
+});
+test("activation preserves explicit downloads and unrelated caches",async()=>{
+  const h=harness({keys:["wondertale-public-v21","wondertale-public-v22","wondertale-offline-stories-v1","wondertale-offline-films-v1","unrelated"]});await h.activate();assert.deepEqual(h.deletes,["wondertale-public-v21"]);
+});

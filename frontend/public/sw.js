@@ -1,5 +1,5 @@
 // Public application shell only. Never cache accounts, generated stories or API data.
-const CACHE = "wondertale-public-v21";
+const CACHE = "wondertale-public-v22";
 const STORY_OFFLINE_CACHE = "wondertale-offline-stories-v1";
 const FILM_OFFLINE_CACHE = "wondertale-offline-films-v1";
 const CORE = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
@@ -101,6 +101,38 @@ async function serveClassicPage(request, pathname) {
   return response;
 }
 
+// Only complete, correctly typed public assets may enter the runtime shell cache.
+function cacheablePublicAsset(response, pathname) {
+  if (!response.ok || response.status !== 200 || response.type !== "basic" || response.redirected) return false;
+  const headers = response.headers;
+  if (/(?:^|,)\s*(?:private|no-store|no-cache)(?:\s|=|,|$)/i.test(headers.get("Cache-Control") || "")) return false;
+  const type = (headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+  const ext = pathname.split(".").pop().toLowerCase();
+  const types = {
+    js: ["text/javascript", "application/javascript", "application/x-javascript"],
+    css: ["text/css"], png: ["image/png"], webp: ["image/webp"],
+    jpg: ["image/jpeg"], jpeg: ["image/jpeg"], gif: ["image/gif"],
+    svg: ["image/svg+xml"], ico: ["image/x-icon", "image/vnd.microsoft.icon"],
+    woff: ["font/woff", "application/font-woff"], woff2: ["font/woff2"]
+  };
+  return Object.hasOwn(types, ext) && types[ext].includes(type);
+}
+
+async function servePublicAsset(request, pathname) {
+  let cache;
+  try {
+    cache = await caches.open(CACHE);
+    const saved = await cache.match(request);
+    if (saved && cacheablePublicAsset(saved, pathname)) return saved;
+  } catch { /* Storage failure must not block a network response. */ }
+  const response = await fetch(request);
+  if (cache && cacheablePublicAsset(response, pathname)) {
+    try { await cache.put(request, response.clone()); }
+    catch { /* Cache quota and eviction are not network failures. */ }
+  }
+  return response;
+}
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || request.headers.has("Authorization")) return;
@@ -153,18 +185,7 @@ self.addEventListener("fetch", event => {
   // Only immutable build assets and public story illustrations are cached.
   // Dynamic responses and personalized book content always bypass the cache.
   if (PUBLIC_ASSET.test(url.pathname)) {
-    event.respondWith(
-      caches.open(CACHE).then(async cache => {
-        // Never use caches.match(): that may read another service worker's
-        // cache, including content not approved for this public shell.
-        const cached = await cache.match(request, {ignoreVary: url.pathname.startsWith("/assets/")});
-        if (cached) return cached;
-        const response = await fetch(request);
-        if (response.ok && response.type === "basic") {
-          await cache.put(request, response.clone());
-        }
-        return response;
-      })
-    );
+    if (url.search || request.headers.has("Range")) return;
+    event.respondWith(servePublicAsset(request, url.pathname));
   }
 });
