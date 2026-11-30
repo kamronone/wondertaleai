@@ -18,3 +18,10 @@ test("dashboard is authenticated and reuses account library and device preferenc
  assert.match(main,/onToggle=\{changeFamilyReadingPreference\}/);
  assert.doesNotMatch(read("../src/ParentDashboard.tsx"),/fetch\(|localStorage|sessionStorage|indexedDB/);
 });
+
+test("family progress shows only observed final-page positions and never divides by zero",()=>{
+ const panel=read("../src/ParentDashboard.tsx");
+ assert.match(panel,/stats\.books>0&&<div className="parent-dashboard-progress"/);
+ assert.match(panel,/progress value=\{stats\.finalPage\} max=\{stats\.books\}/);
+ assert.match(panel,/Последняя страница не подтверждает полное прочтение/);
+});

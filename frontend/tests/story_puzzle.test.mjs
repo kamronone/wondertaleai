@@ -35,3 +35,14 @@ test("repeat selection cancels without a move; invalid indexes ignored",()=>{
  assert.equal(puzzleTilePosition(8,3),"100% 100%");
  assert.equal(puzzleTilePosition(4,3),"50% 50%");
 });
+
+test("puzzle waits for a real image and supports retry after network failure",()=>{
+ const component=readFileSync(new URL("../src/StoryPuzzleGame.tsx",import.meta.url),"utf8");
+ assert.match(component,/available&&!imageReady&&<p role="status"/);
+ assert.match(component,/imageReady\?<div className="puzzle-board"/);
+ assert.match(component,/window\.clearTimeout\(timer\)/);
+ assert.match(component,/12000/);
+ assert.match(component,/key=\{art\+":"\+attempt\}/);
+ assert.match(component,/onClick=\{retry\}/);
+ assert.match(component,/hint&&imageReady/);
+});

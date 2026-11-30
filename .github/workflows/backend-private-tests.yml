@@ -73,6 +73,15 @@ jobs:
           ENABLE_TEXT_AI: 'false'
           ENABLE_REGISTRATION: 'false'
 
+      - name: Verify parent PIN, child isolation and family lifecycle (isolated fixtures)
+        run: |
+          python -m pytest -q test_child_reading_progress.py test_child_session_guard.py test_family_content_guard.py test_family_time_limit.py test_parent_pin.py
+          python -m pytest -q test_release_family_smoke.py
+        env:
+          APP_ENV: development
+          ENABLE_TEXT_AI: 'false'
+          ENABLE_REGISTRATION: 'false'
+          REQUIRE_EMAIL_VERIFICATION: 'false'
       - name: Install FFmpeg for isolated cartoon tests
         run: |
           sudo apt-get update
