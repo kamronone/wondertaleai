@@ -92,7 +92,7 @@ export function redHoodPageArtwork(pageIndex:number):string{
 /** Public, bundled PNG for a given reading page, no network API or account token. */
 export function redHoodPagePng(pageIndex:number):string{
  const page=Math.max(1,Math.min(8,Math.trunc(Number.isFinite(pageIndex)?pageIndex:0)+1));
- return "/images/classics/red-hood/watercolor/page-"+page+".png";
+ return "/images/classics/red-hood/pages/page-"+page+".png";
 }
 
 /** Upgrade only the built-in classic cover/old demo art.

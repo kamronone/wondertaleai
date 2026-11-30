@@ -2,11 +2,17 @@
 # Backend/API and secrets are intentionally not deployed from this configuration.
 [build]
   base = "frontend"
-  command = "npm install --no-audit --no-fund && npm test && npm run build && npm run check:images:release"
+  command = "npm install --no-audit --no-fund && npm test && WT_NETLIFY_DEDUP=1 npm run build && npm run check:images:release"
   publish = "dist"
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Keep legacy public illustration URLs compatible with the deduplicated build.
+[[redirects]]
+  from = "/images/classics/red-hood/watercolor/:page"
+  to = "/images/classics/red-hood/pages/:page"
+  status = 200
 
 [[redirects]]
   from = "/*"
