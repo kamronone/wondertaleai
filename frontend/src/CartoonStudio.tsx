@@ -306,16 +306,21 @@ function StoryboardVideoExport({scenes,lang,onStart}:{scenes:CartoonScene[];lang
   }catch{if(controller.current===job&&!job.signal.aborted)setError(true);}
   finally{if(controller.current===job){controller.current=null;setBusy(false);}}
  }
- return <div className="form-card" style={{display:"grid",gap:8,padding:10,margin:0}}>
+ return <section className="cartoon-export" aria-label={t.save}>
+  <div className="cartoon-export-heading">
+   <h2>{t.save}</h2>
+   {supported&&<span className="cartoon-export-time" aria-label={settings.estimated+": "+totalLabel}>{totalLabel}</span>}
+  </div>
   <p className="cartoon-notice">{supported?t.note:t.unsupported}</p>
-  {supported&&<div style={{display:"grid",gap:8}}>
+  {supported&&<div className="cartoon-export-settings">
+   <div className="cartoon-export-options">
    <label className="cartoon-select">{settings.duration}
     <select disabled={busy||recording} value={duration} onChange={e=>setDuration(e.target.value==="auto"?"auto":Number(e.target.value) as ExportDuration)}>
      {[3,6,10].map(value=><option key={value} value={value}>{value} {settings.seconds}</option>)}
      <option value="auto">{settings.auto}</option>
     </select>
    </label>
-   <label style={{display:"flex",alignItems:"center",gap:8,fontSize:13}}>
+   <label className="cartoon-export-check">
     <input type="checkbox" checked={captions} disabled={busy||recording} onChange={e=>setCaptions(e.target.checked)}/>{settings.captions}
    </label>
    <label className="cartoon-select">{motionLabels.label}
@@ -330,6 +335,7 @@ function StoryboardVideoExport({scenes,lang,onStart}:{scenes:CartoonScene[];lang
      <option value="normal">{audioLabels.normal}</option>
     </select>
    </label>
+   </div>
    {!supportsMusic&&<p className="cartoon-notice">{audioLabels.unsupported}</p>}
    <details className="wt-scene-editor">
     <summary>{editor.title} <span>{edited.length}</span></summary>
@@ -359,13 +365,12 @@ function StoryboardVideoExport({scenes,lang,onStart}:{scenes:CartoonScene[];lang
     <p className="cartoon-notice">{voiceMode.note}</p>{clipLimit&&<p role="alert" className="cartoon-notice">{voiceMode.limit}</p>}
    </>}
    {activeNarration&&<p className="cartoon-notice">{({ru:"Голос звучит с начала видео. Если запись длиннее видео, конец обрезается.",uz:"Ovoz video boşidan ešitiladi. Yozuv videodan uzun bölsa, oxiri kesiladi.",en:"Voice starts at the beginning. Audio longer than the video is trimmed."} as const)[lang]}</p>}
-   <p className="cartoon-notice">{settings.estimated}: {totalLabel}</p>
   </div>}
-  {supported&&<button type="button" className="secondary-button cartoon-offline-button" disabled={recording} onClick={()=>busy?controller.current?.abort():void save()}>{busy?t.cancel:t.save}</button>}
-  {busy&&<progress max={100} value={progress} aria-label={t.save}/>}
+  {supported&&<button type="button" className="secondary-button cartoon-offline-button cartoon-export-action" disabled={recording} onClick={()=>busy?controller.current?.abort():void save()}>{busy?t.cancel:t.save}</button>}
+  {busy&&<div className="cartoon-export-progress"><progress max={100} value={progress} aria-label={t.save}/><span aria-hidden="true">{progress}%</span></div>}
   {error&&<p className="cartoon-notice" role="alert">{t.error}</p>}
-  {result&&<><p className="cartoon-notice" role="status">{t.ready}</p><video aria-label={settings.preview} src={result.url} controls playsInline preload="metadata" style={{width:"100%",maxHeight:320,borderRadius:12}}/><a className="secondary-button cartoon-offline-button" href={result.url} download={"ertakcha-story."+result.ext}>{t.download}</a></>}
- </div>;
+  {result&&<div className="cartoon-export-result"><p className="cartoon-notice" role="status">{t.ready}</p><video aria-label={settings.preview} src={result.url} controls playsInline preload="metadata"/><a className="secondary-button cartoon-offline-button cartoon-export-action" href={result.url} download={"ertakcha-story."+result.ext}>{t.download}</a></div>}
+ </section>;
 }
 
 export default function CartoonStudio({lang,localBooks=[]}:{lang:Lang;localBooks?:readonly LocalCartoonBook[]}){
