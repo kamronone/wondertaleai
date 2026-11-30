@@ -44,3 +44,10 @@ export function discoverBooks<T extends DiscoverableBook>(
     return b.created_at.localeCompare(a.created_at)||a.id.localeCompare(b.id);
   });
 }
+
+export const LIBRARY_PAGE_SIZE=12;
+/** Limit mounted cards without losing search results or changing sort order. */
+export function libraryWindow<T>(books:readonly T[],visible:number){
+ const limit=Number.isSafeInteger(visible)&&visible>=LIBRARY_PAGE_SIZE?visible:LIBRARY_PAGE_SIZE;
+ return {items:books.slice(0,limit),hasMore:books.length>limit};
+}

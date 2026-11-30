@@ -19,7 +19,7 @@ test("reader pager shows only page number on phones while retaining desktop page
 });
 
 test("library book cards stay in two equal columns and contain long titles",()=>{
- assert.match(lib,/shownBooks\.map\(book=><BookTile/);
+ assert.match(lib,/visibleLibrary\.items\.map\(book=><BookTile/);
  assert.match(css,/\.library-page\.library-concept-two \.book-grid\s*\{[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
  assert.match(css,/\.book-caption>strong\s*\{[\s\S]*?-webkit-line-clamp:3/);
  assert.match(css,/\.book-progress-track\s*\{[\s\S]*?width:100%/);

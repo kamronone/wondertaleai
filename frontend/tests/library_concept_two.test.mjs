@@ -28,7 +28,7 @@ test("library search remains visible while shelf filters appear only when books 
 });
 
 test("data is scoped to active session books, not a global saved list",()=>{
- assert.match(app,/const shownBooks=discoverBooks\(books,libraryQuery/);
+ assert.match(app,/const shownBooks=useMemo\(\(\)=>tab==="library"\?discoverBooks\(books,libraryQuery/);
  assert.match(app,/books\.filter\(book=>\(book\.lastPage\?\?0\)>0\)\.length/);
  assert.doesNotMatch(app,/localStorage\.getItem\("wondertale-global-library"/);
 });

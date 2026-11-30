@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BookOpen, Sparkles, ArrowLeft, ArrowRight, Plus, Download, Trash2, ImagePlus, Heart, Library, WandSparkles, Home, UserRound, PlayCircle, MoonStar, Crown, CheckCircle2, Trees, Castle, House, Apple, Bird, Music2, Search, SlidersHorizontal, ChevronDown, ChevronRight, ChevronUp, Volume2, PauseCircle, Square, Play, Star } from "lucide-react";
 import "./style.css";
@@ -86,7 +86,7 @@ import { replayPendingChanges } from "./offline_replay";
 import { resolveBookImage } from "./book_images";
 import { printFullBook } from "./print_book";
 import { nextReaderPage, resumeReaderPage, swipeDirection } from "./reader_navigation";
-import { discoverBooks, type LibrarySort } from "./library_discovery";
+import { discoverBooks, libraryWindow, LIBRARY_PAGE_SIZE, type LibrarySort } from "./library_discovery";
 import { getReadingAchievements } from "./reading_achievements";
 import { StoryBranchQuest } from "./StoryBranchQuest";
 import { CharacterBuilder } from "./CharacterBuilder";
@@ -477,6 +477,8 @@ function App(){
   const [libraryQuery,setLibraryQuery]=useState("");
   const [librarySort,setLibrarySort]=useState<LibrarySort>("newest");
   const [libraryAge,setLibraryAge]=useState("all");
+  const [libraryVisible,setLibraryVisible]=useState(LIBRARY_PAGE_SIZE);
+  useEffect(()=>{setLibraryVisible(LIBRARY_PAGE_SIZE);},[libraryQuery,libraryShelf,librarySort,libraryAge,privateToken]);
   const [pageDraft,setPageDraft]=useState("");
   const [speaking,setSpeaking]=useState(false);
   const [speechPaused,setSpeechPaused]=useState(false);
@@ -1321,14 +1323,15 @@ function App(){
     try{if(isDemoBook(book)){saveDemoBooks(getDemoBooks().filter(b=>b.id!==book.id));}else{if(!privateToken)throw new Error("Parent login required");const r=await fetch(API+"/api/books/"+book.id,{method:"DELETE",cache:"no-store",headers:{Authorization:"Bearer "+privateToken}});if(!r.ok)throw new Error("Ошибка удаления");pendingProgress.current.delete(book.id);pendingFavorites.current.delete(book.id);recentlyCreated.current.delete(book.id);persistPending();setRemoteBooks(prev=>prev.filter(b=>b.id!==book.id));}setBooks(prev=>prev.filter(b=>b.id!==book.id));setTab("library");setActive(null);}
     catch{setError(t.deleteError);}
   };
-  const shownBooks=discoverBooks(books,libraryQuery,favoritesOnly,librarySort).filter(book=>(libraryAge==="all"||book.age<=Number(libraryAge))&&(libraryShelf!=="saved"||(isDemoBook(book)&&Boolean(book.savedOnDevice))));
+  const shownBooks=useMemo(()=>tab==="library"?discoverBooks(books,libraryQuery,favoritesOnly,librarySort).filter(book=>(libraryAge==="all"||book.age<=Number(libraryAge))&&(libraryShelf!=="saved"||(isDemoBook(book)&&Boolean(book.savedOnDevice)))):[],[tab,books,libraryQuery,favoritesOnly,librarySort,libraryAge,libraryShelf]);
+  const visibleLibrary=libraryWindow(shownBooks,libraryVisible);
   const changeLibraryShelf=(next:"all"|"favorites"|"saved"|"recent")=>{
     setLibraryShelf(next);
     setFavoritesOnly(next==="favorites");
     if(next==="recent")setLibrarySort("newest");
   };
   const continueBook=books.find(book=>book.pages.length>1&&(book.lastPage??0)>0&&(book.lastPage??0)<book.pages.length-1);
-  const readingStats=getReadingAchievements(books);
+  const readingStats=useMemo(()=>getReadingAchievements(books),[books]);
   const achievementLabels={
     books:({ru:"Сказки в библиотеке",uz:"Kutubxonadagi ertaklar",en:"Stories in library"} as const)[lang],
     reading:({ru:"Начал читать",uz:"Oqişni başladim",en:"Started reading"} as const)[lang],
@@ -1591,7 +1594,7 @@ function App(){
           </details>
           <p className="library-results-note" role="status">{shownBooks.length} / {books.length} {({ru:"сказок",uz:"ertak",en:"stories"} as const)[lang]}</p>
         </>}
-        {shownBooks.length?<div className="book-grid">{shownBooks.map(book=><BookTile key={book.id} book={book} open={()=>openBook(book)} lang={lang}/>)}</div>:books.length?<div className="library-empty-results"><Search size={24}/><p>{({ru:"Ничего не найдено. Попробуйте другой запрос или фильтр.",uz:"Hech narsa topilmadi. Boshqa soz yoki filtrni sinab koring.",en:"No matching stories. Try a different search or filter."} as const)[lang]}</p><button type="button" onClick={()=>{setLibraryQuery("");changeLibraryShelf("all");setLibrarySort("newest");setLibraryAge("all");}}>{({ru:"Сбросить фильтры",uz:"Filtrlarni tozalash",en:"Clear filters"} as const)[lang]}</button></div>:<div className="empty library-concept-empty">
+        {shownBooks.length?<><div className="book-grid">{visibleLibrary.items.map(book=><BookTile key={book.id} book={book} open={()=>openBook(book)} lang={lang}/>)}</div>{visibleLibrary.hasMore&&<div className="library-more"><button type="button" className="secondary-button" onClick={()=>setLibraryVisible(n=>Math.min(shownBooks.length,n+LIBRARY_PAGE_SIZE))}>{({ru:"Показать ещё",uz:"Yana körsatiş",en:"Show more"} as const)[lang]} · {visibleLibrary.items.length}/{shownBooks.length}</button></div>}</>:books.length?<div className="library-empty-results"><Search size={24}/><p>{({ru:"Ничего не найдено. Попробуйте другой запрос или фильтр.",uz:"Hech narsa topilmadi. Boshqa soz yoki filtrni sinab koring.",en:"No matching stories. Try a different search or filter."} as const)[lang]}</p><button type="button" onClick={()=>{setLibraryQuery("");changeLibraryShelf("all");setLibrarySort("newest");setLibraryAge("all");}}>{({ru:"Сбросить фильтры",uz:"Filtrlarni tozalash",en:"Clear filters"} as const)[lang]}</button></div>:<div className="empty library-concept-empty">
           <div className="library-concept-art" aria-hidden="true">
             <img className="library-concept-castle-art" src="/images/library-story-castle-premium.png" alt="" width={480} height={360} loading="lazy" decoding="async"/>
           </div>

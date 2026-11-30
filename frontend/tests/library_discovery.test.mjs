@@ -6,7 +6,7 @@ const bundled=await build({
   entryPoints:[new URL("../src/library_discovery.ts",import.meta.url).pathname],
   platform:"node",format:"esm",bundle:true,write:false
 });
-const { discoverBooks }=await import(
+const { discoverBooks, libraryWindow, LIBRARY_PAGE_SIZE }=await import(
   "data:text/javascript;base64,"+Buffer.from(bundled.outputFiles[0].contents).toString("base64")
 );
 
@@ -52,4 +52,17 @@ test("Invalid or oversized saved positions never break progress sorting",()=>{
   const found=discoverBooks(weird,"",false,"continue");
   assert.equal(found[0].id,"finished");
   assert.equal(found.length,3);
+});
+
+test("incremental rendering leaves full search results intact",()=>{
+ const many=Array.from({length:35},(_,i)=>({...entries[0],id:String(i),title:"Story "+i}));
+ const results=discoverBooks(many,"Story",false,"newest");
+ assert.equal(LIBRARY_PAGE_SIZE,12);
+ assert.equal(results.length,35);
+ assert.deepEqual(libraryWindow(results,12).items,results.slice(0,12));
+ assert.equal(libraryWindow(results,12).hasMore,true);
+ assert.equal(libraryWindow(results,24).items.length,24);
+ assert.equal(libraryWindow(results,36).hasMore,false);
+ assert.equal(libraryWindow(results,NaN).items.length,12);
+ assert.equal(libraryWindow([],12).hasMore,false);
 });

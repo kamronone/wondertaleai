@@ -279,3 +279,7 @@
   .library-page.library-concept-two .library-empty-quick-create,
   .library-page.library-concept-two .library-empty-quick-progress{font-size:10px}
 }
+
+/* Incremental library rendering, preserving the existing two-column layout. */
+.library-page .library-more{display:flex;justify-content:center;margin:12px 0}
+.library-page .library-more button{min-height:44px;max-width:100%;min-width:0;font-size:13px;padding:8px 16px;white-space:normal}
