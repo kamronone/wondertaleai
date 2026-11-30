@@ -40,6 +40,12 @@ def quote_promotion(conn, owner_id, plan_id, code, now):
 
 
 def create_promotional_order(conn, owner_id, plan_id, code, request_key, now, provider='sandbox'):
+    """Create the order and promotion reservation atomically."""
+    with conn.transaction():
+        return _create_promotional_order(conn, owner_id, plan_id, code, request_key, now, provider)
+
+
+def _create_promotional_order(conn, owner_id, plan_id, code, request_key, now, provider='sandbox'):
     """Local sandbox only. Caller owns transaction; rollback on exceptions."""
     from uuid import uuid4
     from billing_subscriptions import _lock_owner
@@ -88,6 +94,11 @@ def settle_promotion(conn, order_id):
     return target
 
 def cancel_promotional_order(conn, owner_id, order_id):
+    with conn.transaction():
+        return _cancel_promotional_order(conn, owner_id, order_id)
+
+
+def _cancel_promotional_order(conn, owner_id, order_id):
     from billing_subscriptions import _lock_owner
     _lock_owner(conn,owner_id)
     row=conn.execute("""SELECT o.state FROM payment_orders o
@@ -103,6 +114,12 @@ def cancel_promotional_order(conn, owner_id, order_id):
 
 
 def expire_promotional_order(conn, owner_id, order_id, now):
+    """Atomically expire a local sandbox order and release its promotion."""
+    with conn.transaction():
+        return _expire_promotional_order(conn, owner_id, order_id, now)
+
+
+def _expire_promotional_order(conn, owner_id, order_id, now):
     """Expire local sandbox orders after 30 minutes; caller owns transaction."""
     from datetime import timedelta
     from billing_subscriptions import _lock_owner

@@ -106,3 +106,20 @@ over-refunds, and rollback on missing, foreign-owner or wrong-plan links.
 Full PostgreSQL locking/concurrency, real provider settlement and the
 request_refund entry point were not executed. No migration, price, payment
 setting, remote database or deployment was changed.
+
+## Promotion transaction audit
+Promotional order creation, cancellation and explicit sandbox expiry now
+use conn.transaction() to preserve atomicity even when an outer caller
+catches an exception. Existing owner and promotion row locks, pricing,
+idempotency and 30-minute explicit expiry policy are unchanged. Payme/Click
+orders cannot be expired by this sandbox-only function. No automatic expiry
+scheduler, live checkout or promotion creation was activated.
+
+Local verification: 4 pytest cases passed in 0.05s using the modified
+billing_promotions module, subscription helper and domain with a synthetic
+SQLite adapter (PostgreSQL row-lock clauses removed). Injected failures
+verify rollback when order insertion precedes reservation failure or an
+order transition precedes release failure. Replay, owner scope, usage cap,
+expiry boundary and discount arithmetic were checked. Real PostgreSQL
+concurrency, HTTP routes and provider reconciliation remain untested.
+No remote database, migration, payment or environment settings changed.
