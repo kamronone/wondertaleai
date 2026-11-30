@@ -11,6 +11,7 @@ import unicodedata
 from dataclasses import dataclass
 from story_moderation import moderate_story_text, validate_private_text
 from story_json import check_story_output_size, decode_story_json
+from story_variety import validate_chapter_variety, page_word_guidance
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 Language=Literal["ru","uz","en"]
@@ -175,7 +176,8 @@ def generate_story(data:GenerateStoryInput,client=None,*,continuation:StoryConti
         f"All story text must be entirely in {lng}, and the language property must be '{data.language}'. "
         "Keep recognizable public-domain fairy-tale plot beats when a classic is provided, "
         "but do not imitate modern film adaptations, dialogue, character designs or protected translations. "
-        f"Exactly {data.pages_count} pages, 80 to 150 words per page, age-appropriate and gentle. "
+        f"Exactly {data.pages_count} pages, aim for {page_word_guidance(data.age)} words per page, age-appropriate and gentle. "
+        "These are approximate reading-level targets; keep each page within 70 to 1200 characters. "
         f"Target a reader aged {data.age}: use short concrete sentences for ages 2–5, "
         "simple causal events and vocabulary for ages 6–8, and richer plot and dialogue for ages 9–14. "
         "Keep the same reading level throughout. "
@@ -234,6 +236,7 @@ def generate_story(data:GenerateStoryInput,client=None,*,continuation:StoryConti
     story=validate_generated_story(output,data.language,data.pages_count)
     if require_quality:
         validate_story_quality(story)
+        validate_chapter_variety(story.pages, continuation.chapters if continuation is not None else ())
     if continuation is not None:
         normalize=lambda value:" ".join(unicodedata.normalize("NFKC",value).casefold().split())
         earlier={normalize(chapter) for chapter in continuation.chapters}

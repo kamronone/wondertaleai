@@ -189,3 +189,15 @@ def test_sequel_rejects_oversized_context_before_provider(monkeypatch):
     with pytest.raises(ValueError,match="preceding story context"):
         generate_story(payload,client=SimpleNamespace(responses=responses),continuation=previous)
     assert not responses.calls
+
+
+def test_opt_in_quality_rejects_number_only_chapter_variations(monkeypatch):
+    monkeypatch.setenv("ENABLE_TEXT_AI", "true")
+    monkeypatch.setenv("ENABLE_STORY_OUTPUT_QUALITY_CHECKS", "true")
+    monkeypatch.setenv("ENABLE_STORY_MODERATION", "false")
+    responses = FakeResponses(_story("en", 8))
+    data = GenerateStoryInput(name="Sam", age=5, language="en", idea="A gentle journey through a magical garden")
+    with pytest.raises(ValueError, match="near-duplicate"):
+        generate_story(data, client=SimpleNamespace(responses=responses))
+    assert len(responses.calls) == 1
+    assert "35 to 65 words per page" in responses.calls[0]["instructions"]
