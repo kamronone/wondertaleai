@@ -970,6 +970,10 @@ def _generate_personalized_book(body:GenerateStoryInput,owner:str,idempotency_ke
     payload_digest=hashlib.sha256(payload.encode("utf-8")).hexdigest()
     if request_key:
         with connection() as c:
+            # Parent first, then request key and any subscription reservation.
+            # Keep the same lock order as account deletion and credential changes.
+            if not lock_parent(c,sql,IS_PG,owner):
+                raise HTTPException(401,"Invalid account")
             inserted=sql(c,"INSERT INTO ai_idempotency(owner_id,request_key,payload_digest,book_id,created_at) VALUES(?,?,?,NULL,?) ON CONFLICT(owner_id,request_key) DO NOTHING RETURNING request_key",(owner,request_key,payload_digest,datetime.now(timezone.utc).isoformat())).fetchone()
             if inserted:
                 if billing_preview:
@@ -1155,7 +1159,7 @@ def _generate_personalized_book(body:GenerateStoryInput,owner:str,idempotency_ke
 class StorySequelInput(BaseModel):
     idea: str=Field(min_length=12,max_length=1200)
     pages_count: int=Field(default=8)
-    acknowledged_story_transfer: bool=False
+    acknowledged_story_transfer: bool=Field(default=False,strict=True)
 
 
 def _sequel_source_digest(row):
@@ -1242,8 +1246,10 @@ from ai_job_recovery import JOB_SELECT, job_status as _ai_job_status, reconcile_
 
 @app.post("/api/books/jobs",status_code=202)
 def enqueue_ai_story(body:GenerateStoryInput,owner:str=Depends(current_family_content),
-                     idempotency_key:str|None=Header(default=None,alias="Idempotency-Key")):
+                     idempotency_key:str|None=Header(default=None,alias="Idempotency-Key"),
+                     authorization:str|None=Header(default=None)):
     """Durable, opt-in queue. An independent worker must be deployed separately."""
+    sid=_authenticated_session(authorization)
     if os.getenv("ENABLE_AI_JOBS","false").lower()!="true":
         raise HTTPException(503,"AI job queue is disabled")
     if os.getenv("ENABLE_TEXT_AI","false").lower()!="true" or not os.getenv("OPENAI_API_KEY"):
@@ -1254,11 +1260,9 @@ def enqueue_ai_story(body:GenerateStoryInput,owner:str=Depends(current_family_co
     payload=body.model_dump_json()
     digest=hashlib.sha256(payload.encode("utf-8")).hexdigest()
     with connection() as c:
-        if IS_PG:
-            parent=sql(c,"SELECT email FROM parents WHERE id=? FOR UPDATE",(owner,)).fetchone()
-        else:
-            c.execute("BEGIN IMMEDIATE")
-            parent=sql(c,"SELECT email FROM parents WHERE id=?",(owner,)).fetchone()
+        if not lock_active_parent_session(c,sql,IS_PG,owner,sid,int(time.time())):
+            raise HTTPException(401,"Invalid session")
+        parent=sql(c,"SELECT email FROM parents WHERE id=?",(owner,)).fetchone()
         if not parent or parent[0].lower() not in allowed:
             raise HTTPException(403,"AI access is not enabled for this account")
         reconcile_committed_jobs(c,sql,owner,datetime.now(timezone.utc).isoformat())
@@ -1300,11 +1304,14 @@ def ai_job_for_parent(job_id:str,owner:str=Depends(current_parent)):
 
 
 @app.delete("/api/books/jobs/{job_id}",status_code=204)
-def cancel_queued_ai_job(job_id:str,owner:str=Depends(current_parent)):
+def cancel_queued_ai_job(job_id:str,owner:str=Depends(current_parent),authorization:str|None=Header(default=None)):
     """Only a not-yet-claimed job can be canceled without billing ambiguity."""
+    sid=_authenticated_session(authorization)
     if not re.fullmatch(r"[0-9a-f-]{36}",job_id):
         raise HTTPException(404,"AI job not found")
     with connection() as c:
+        if not lock_active_parent_session(c,sql,IS_PG,owner,sid,int(time.time())):
+            raise HTTPException(401,"Invalid session")
         deleted=sql(c,"DELETE FROM ai_jobs WHERE id=? AND owner_id=? AND status='queued'",(job_id,owner))
         if deleted.rowcount==1:
             c.commit()
@@ -1332,7 +1339,8 @@ def process_one_queued_ai_job():
         c.commit()
     try:
         story=GenerateStoryInput.model_validate_json(payload)
-        result=generate_personalized_book(story,owner,key)
+        # Worker is an internal trusted caller, never a simulated HTTP request.
+        result=_generate_personalized_book(story,owner,key)
         with connection() as c:
             sql(c,"UPDATE ai_jobs SET status='completed',completed_at=?,book_id=?,payload='' WHERE id=? AND status='processing'",(datetime.now(timezone.utc).isoformat(),result["id"],job_id))
             c.commit()
