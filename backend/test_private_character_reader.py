@@ -217,3 +217,27 @@ def test_failed_character_sheet_is_visible_as_review_not_pending(worker_context,
     assert db.private_illustration_for_page(book, 1, owner) == {"status": "needs_review"}
     assert db.private_illustration_for_page(book, 2, owner) == {"status": "needs_review"}
     assert personal_book_readiness(owner, book, "storybook", "explorer")["counts"]["needs_review"] == 2
+
+
+def test_unconfirmed_character_sheet_cannot_drive_page_generation(reader_context, monkeypatch):
+    (db, store, owner, _, source, page, _), worker, images, kwargs, book = reader_context
+    from private_character_sheet_worker import process_character_sheet_request
+    from private_book_review import prepare_book_review, next_book_review_step
+    from private_character_reader import personal_book_readiness
+    monkeypatch.setenv("ENABLE_PERSONAL_BOOK_REVIEW", "true")
+    prepare_book_review(owner, book, "storybook", "explorer")
+    with db.connection() as c:
+        db.sql(c, "UPDATE photo_sheet_attempts SET state='needs_review' WHERE source_request_id=?",
+               (source,))
+        c.commit()
+    assert db.private_illustration_for_page(book, 2, owner) == {"status": "needs_review"}
+    report = personal_book_readiness(owner, book, "storybook", "explorer")
+    assert report["counts"]["needs_review"] == 8
+    assert next_book_review_step(owner, book, "storybook", "explorer")["state"] == "needs_review"
+    with pytest.raises(store.CharacterSheetUnavailable, match="reconciliation"):
+        process_character_sheet_request(owner, page, **kwargs)
+    with pytest.raises(store.CharacterSheetUnavailable, match="reconciliation"):
+        worker.process_character_page_request(owner, page, **kwargs)
+    assert len(images.calls) == 1
+    with db.connection() as c:
+        assert db.sql(c, "SELECT COUNT(*) FROM photo_ai_attempt_reservations").fetchone()[0] == 0

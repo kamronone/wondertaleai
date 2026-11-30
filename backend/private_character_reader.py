@@ -8,7 +8,7 @@ import time
 
 import secure_main as db
 from private_character_sheet_store import _transaction, _snapshot, CharacterSheetUnavailable
-from private_character_page_worker import _context, _read_page
+from private_character_page_worker import _context, _read_page, _page_record_exists
 
 
 def reader_enabled():
@@ -46,7 +46,8 @@ def _page_metadata(c, owner, rid):
         return {"status": _unready_status(c, owner, rid, snapshot)}
     attempt = db.sql(c, "SELECT 1 FROM photo_ai_attempt_reservations "
         "WHERE request_id=? AND owner_id=?", (rid, owner)).fetchone()
-    return {"status": "needs_review" if attempt else "pending_review"}
+    return {"status": "needs_review" if attempt or _page_record_exists(c, owner, rid)
+            else "pending_review"}
 
 
 def lookup_personal_page(owner, book, page):

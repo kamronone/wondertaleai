@@ -13,6 +13,7 @@ import secure_main as db
 from photo_illustration_budget import _gate as budget_gate, _positive_limit, PhotoBudgetDenied
 from private_character_sheet_store import (
     _transaction, _snapshot, _id, load_character_sheet, store_character_sheet,
+    CharacterSheetUnavailable,
 )
 from private_character_sheet_edits import create_character_sheet
 from character_review_guard import review_with_permission
@@ -91,6 +92,21 @@ def process_character_sheet_request(
             raise PermissionError("Private reference unavailable")
         raw = bytes(photo[0])
     if load_character_sheet(owner, rid) is not None:
+        with _transaction(owner) as c:
+            if _snapshot(c, owner, rid) != expected:
+                raise CharacterSheetUnavailable("Private request changed")
+            book, style, hero, digest, _, fingerprint = expected
+            confirmed = db.sql(c, "SELECT 1 FROM photo_character_sheets s "
+                "JOIN photo_sheet_attempts a ON a.source_request_id=s.source_request_id "
+                "AND a.owner_id=s.owner_id AND a.book_id=s.book_id AND a.style=s.style "
+                "AND a.hero_mode=s.hero_mode AND a.reference_sha256=s.reference_sha256 "
+                "AND a.plan_fingerprint=s.plan_fingerprint "
+                "WHERE s.owner_id=? AND s.book_id=? AND s.style=? AND s.hero_mode=? "
+                "AND s.reference_sha256=? AND s.plan_fingerprint=? AND s.expires_at>? "
+                "AND a.state='ready'",
+                (owner, book, style, hero, digest, fingerprint, int(time.time()))).fetchone()
+            if not confirmed:
+                raise CharacterSheetUnavailable("Character sheet attempt requires reconciliation")
         return {"state": "ready", "provider_invoked": False}
 
     def permission():

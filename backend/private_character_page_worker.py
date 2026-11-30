@@ -42,6 +42,14 @@ def _context(c, owner, rid):
     if not row:
         raise CharacterSheetUnavailable("Approved character sheet unavailable")
     source, png, sha, sheet_expiry = row
+    # A crash between storing the sheet and confirming its attempt leaves an
+    # uncertain result. Do not use that sheet for a new paid page edit.
+    attempt = db.sql(c, "SELECT 1 FROM photo_sheet_attempts "
+        "WHERE source_request_id=? AND owner_id=? AND book_id=? AND style=? "
+        "AND hero_mode=? AND reference_sha256=? AND plan_fingerprint=? AND state='ready'",
+        (source, owner, book, style, hero, digest, fingerprint)).fetchone()
+    if not attempt:
+        raise CharacterSheetUnavailable("Character sheet attempt requires reconciliation")
     png = bytes(png)
     if not hmac.compare_digest(hashlib.sha256(png).hexdigest(), sha):
         raise CharacterSheetUnavailable("Character sheet integrity mismatch")
