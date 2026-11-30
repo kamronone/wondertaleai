@@ -646,18 +646,16 @@ def books(owner:str=Depends(current_family_content)):
 MAX_BOOKS_PER_PARENT=100
 
 @app.post("/api/books",status_code=201)
-def create_book(body:BookIn,owner:str=Depends(current_family_content)):
+def create_book(body:BookIn,owner:str=Depends(current_family_content),authorization:str|None=Header(default=None)):
+    sid=_authenticated_session(authorization)
     # The endpoint accepts bounded UTF-8 story text, not multipart file uploads.
     if not body.title.strip() or not body.child_name.strip() or not body.story.strip():
         raise HTTPException(422,"Book title, child name, and story must not be blank")
     book_id=str(uuid.uuid4())
     created=datetime.now(timezone.utc).isoformat()
     with connection() as c:
-        if IS_PG:
-            # Serialize inserts from concurrent requests belonging to one parent.
-            sql(c,"SELECT id FROM parents WHERE id=? FOR UPDATE",(owner,)).fetchone()
-        else:
-            c.execute("BEGIN IMMEDIATE")
+        if not lock_active_parent_session(c,sql,IS_PG,owner,sid,int(time.time())):
+            raise HTTPException(401,"Invalid session")
         # Idempotent device-library import. Serialize by parent before checking
         # source_id so concurrent retries cannot create duplicate books.
         source_id=None
@@ -739,9 +737,12 @@ class FavoriteIn(BaseModel):
     favorite: bool
 
 @app.put("/api/books/{book_id}/favorite")
-def set_favorite(book_id:str,body:FavoriteIn,owner:str=Depends(current_parent)):
+def set_favorite(book_id:str,body:FavoriteIn,owner:str=Depends(current_parent),authorization:str|None=Header(default=None)):
+    sid=_authenticated_session(authorization)
     # Idempotent setter for reconnect retries and ambiguous network responses.
     with connection() as c:
+        if not lock_active_parent_session(c,sql,IS_PG,owner,sid,int(time.time())):
+            raise HTTPException(401,"Invalid session")
         if not sql(c,"SELECT id FROM books WHERE id=? AND owner_id=?",(book_id,owner)).fetchone():
             raise HTTPException(404,"Book not found")
         if body.favorite:
@@ -752,8 +753,11 @@ def set_favorite(book_id:str,body:FavoriteIn,owner:str=Depends(current_parent)):
     return {"book_id":book_id,"favorite":body.favorite}
 
 @app.post("/api/books/{book_id}/favorite")
-def toggle_favorite(book_id:str,owner:str=Depends(current_parent)):
+def toggle_favorite(book_id:str,owner:str=Depends(current_parent),authorization:str|None=Header(default=None)):
+    sid=_authenticated_session(authorization)
     with connection() as c:
+        if not lock_active_parent_session(c,sql,IS_PG,owner,sid,int(time.time())):
+            raise HTTPException(401,"Invalid session")
         if not sql(c,"SELECT id FROM books WHERE id=? AND owner_id=?",(book_id,owner)).fetchone():
             raise HTTPException(404,"Book not found")
         existing=sql(c,"SELECT book_id FROM book_favorites WHERE owner_id=? AND book_id=?",(owner,book_id)).fetchone()
@@ -776,8 +780,11 @@ def list_reading_progress(owner:str=Depends(current_parent)):
     return [{"book_id":r[0],"page":r[1],"updated_at":r[2]} for r in rows]
 
 @app.post("/api/books/{book_id}/progress")
-def save_reading_progress(book_id:str,body:ProgressIn,owner:str=Depends(current_parent)):
+def save_reading_progress(book_id:str,body:ProgressIn,owner:str=Depends(current_parent),authorization:str|None=Header(default=None)):
+    sid=_authenticated_session(authorization)
     with connection() as c:
+        if not lock_active_parent_session(c,sql,IS_PG,owner,sid,int(time.time())):
+            raise HTTPException(401,"Invalid session")
         row=sql(c,"SELECT story FROM books WHERE id=? AND owner_id=?",(book_id,owner)).fetchone()
         if not row:
             raise HTTPException(404,"Book not found")
@@ -912,8 +919,11 @@ def read_book(book_id:str,owner:str=Depends(current_family_content)):
     return {"id":book_id,"title":row[0],"child_name":row[1],"age":row[2],"story":row[3],"created_at":row[4]}
 
 @app.delete("/api/books/{book_id}",status_code=204)
-def delete_book(book_id:str,owner:str=Depends(current_parent)):
+def delete_book(book_id:str,owner:str=Depends(current_parent),authorization:str|None=Header(default=None)):
+    sid=_authenticated_session(authorization)
     with connection() as c:
+        if not lock_active_parent_session(c,sql,IS_PG,owner,sid,int(time.time())):
+            raise HTTPException(401,"Invalid session")
         result=sql(c,"DELETE FROM books WHERE id=? AND owner_id=?",(book_id,owner))
         if result.rowcount==0:raise HTTPException(404,"Book not found")
         c.commit()
