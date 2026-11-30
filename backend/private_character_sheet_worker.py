@@ -137,10 +137,5 @@ def process_character_sheet_request(
                                       "Character sheet moderation did not approve")
 
     store_character_sheet(owner, rid, sheet, image_moderator=review_storage_image,
-                          expected_snapshot=expected)
-    with _transaction(owner) as c:
-        if _snapshot(c, owner, rid) != expected:
-            raise PermissionError("Private request changed")
-        db.sql(c, "UPDATE photo_sheet_attempts SET state='ready' WHERE source_request_id=? "
-            "AND owner_id=? AND state='needs_review'", (rid, owner))
+                          expected_snapshot=expected, confirm_pending_attempt=True)
     return {"state": "ready", "provider_invoked": True}

@@ -79,11 +79,13 @@ def _snapshot(c, owner, request_id):
 
 def store_character_sheet(owner: str, source_request_id: str, sheet: ApprovedCharacterSheet,
                           *, image_moderator: Callable[[bytes], bool],
-                          expected_snapshot: tuple | None = None) -> None:
+                          expected_snapshot: tuple | None = None,
+                          confirm_pending_attempt: bool = False) -> None:
     """Save one reviewed PNG, never overwrite a different approved reference.
 
     The caller is trusted and must have independently validated provenance.
     A sheet object/digest alone is not proof of moderation or consent.
+    The paid worker must request atomic confirmation of its existing attempt.
     """
     request_id = _id(source_request_id)
     if not isinstance(sheet, ApprovedCharacterSheet) or not isinstance(sheet.png, bytes):
@@ -111,12 +113,23 @@ def store_character_sheet(owner: str, source_request_id: str, sheet: ApprovedCha
             "FROM photo_character_sheets WHERE owner_id=? AND book_id=? AND style=? AND hero_mode=?",
             (owner, book, style, hero)).fetchone()
         if existing:
-            if tuple(existing)[:3] == (digest, plan_hash, sha) and existing[3] > int(time.time()):
+            if (not confirm_pending_attempt and tuple(existing)[:3] == (digest, plan_hash, sha)
+                    and existing[3] > int(time.time())):
                 return
             raise CharacterSheetUnavailable("A different character sheet already exists")
         db.sql(c, "INSERT INTO photo_character_sheets(source_request_id,owner_id,book_id,style,hero_mode,"
             "reference_sha256,plan_fingerprint,png_bytes,sha256,expires_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
             (request_id, owner, book, style, hero, digest, plan_hash, png, sha, expires))
+        if confirm_pending_attempt:
+            from photo_illustration_budget import _gate as budget_gate
+            budget_gate(c)
+            confirmed = db.sql(c, "UPDATE photo_sheet_attempts SET state='ready' "
+                "WHERE source_request_id=? AND owner_id=? AND book_id=? AND style=? "
+                "AND hero_mode=? AND reference_sha256=? AND plan_fingerprint=? "
+                "AND state='needs_review' RETURNING source_request_id",
+                (request_id, owner, book, style, hero, digest, plan_hash)).fetchone()
+            if not confirmed:
+                raise CharacterSheetUnavailable("Character sheet attempt requires reconciliation")
 
 
 def load_character_sheet(owner: str, page_request_id: str) -> ApprovedCharacterSheet | None:

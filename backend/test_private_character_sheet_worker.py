@@ -70,3 +70,24 @@ def test_other_owner_cannot_process_request(worker_context):
     with pytest.raises(store.CharacterSheetUnavailable):
         worker.process_character_sheet_request(other, source, **kwargs)
     assert not images.calls
+
+
+def test_confirmation_failure_rolls_back_sheet_but_preserves_attempt(worker_context, monkeypatch):
+    (db, store, owner, _, source, page, _), worker, images, kwargs = worker_context
+    original = db.sql
+    def fail_confirmation(c, statement, params=()):
+        if statement.startswith("UPDATE photo_sheet_attempts SET state='ready'"):
+            raise RuntimeError("Synthetic confirmation failure")
+        return original(c, statement, params)
+    with monkeypatch.context() as patch:
+        patch.setattr(db, "sql", fail_confirmation)
+        with pytest.raises(RuntimeError, match="Synthetic confirmation failure"):
+            worker.process_character_sheet_request(owner, source, **kwargs)
+    assert store.load_character_sheet(owner, page) is None
+    with db.connection() as c:
+        assert db.sql(c, "SELECT COUNT(*) FROM photo_character_sheets").fetchone()[0] == 0
+        assert db.sql(c, "SELECT state FROM photo_sheet_attempts").fetchone()[0] == "needs_review"
+        assert db.sql(c, "SELECT reserved_micro_usd FROM photo_ai_daily_budget").fetchone()[0] == 100000
+    with pytest.raises(PermissionError):
+        worker.process_character_sheet_request(owner, page, **kwargs)
+    assert len(images.calls) == 1
