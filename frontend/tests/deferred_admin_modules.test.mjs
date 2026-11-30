@@ -1,0 +1,29 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const read=path=>readFileSync(new URL(path,import.meta.url),"utf8");
+const main=read("../src/main.tsx");
+const panel=read("../src/DeferredPanel.tsx");
+test("administrative code uses deferred module imports",()=>{
+ for(const name of ["AdminOverviewPanel","BillingDashboard","BillingSandboxPanel"]){
+   assert.ok(main.includes('React.lazy(()=>import("./'+name+'"))'));
+   assert.ok(!main.includes('from "./'+name+'"'));
+ }
+});
+test("administrative guards and session isolation remain in place",()=>{
+ assert.ok(main.includes('VITE_ENABLE_ADMIN_OVERVIEW==="true"&&privateToken&&API&&<DeferredPanel key={privateToken} lang={lang}><AdminOverviewPanel'));
+ assert.ok(main.includes('import.meta.env.DEV && import.meta.env.VITE_ENABLE_ANALYTICS_LOCAL_SANDBOX==="true" && <DeferredPanel'));
+ assert.ok(main.includes('<main className="admin-page"><DeferredPanel lang={getSavedLanguage()}><BillingDashboardDemo api="" token="" demo/>'));
+});
+test("offline reading and legal text remain synchronous",()=>{
+ assert.ok(main.includes('from "./LegalCenter"'));
+ assert.ok(main.includes('from "./demo"'));
+ assert.ok(main.includes('from "./classic_page_art"'));
+});
+test("deferred panels have local loading and error states",()=>{
+ assert.ok(panel.includes("getDerivedStateFromError"));
+ assert.ok(panel.includes('role="alert"'));
+ assert.ok(panel.includes('role="status"'));
+ assert.ok(panel.includes("<React.Suspense"));
+ assert.ok(!panel.includes("location.reload"));
+});

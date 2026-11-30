@@ -1,7 +1,5 @@
 import CartoonReviewPanel from "./CartoonReviewPanel";
 import PersonalBookStatus from "./PersonalBookStatus";
-import AdminOverviewPanel from "./AdminOverviewPanel";
-import BillingDashboardDemo from "./BillingDashboard";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BookOpen, Sparkles, ArrowLeft, ArrowRight, Plus, Download, Trash2, ImagePlus, Heart, Library, WandSparkles, Home, UserRound, PlayCircle, MoonStar, Crown, CheckCircle2, Trees, Castle, House, Apple, Bird, Music2, Search, SlidersHorizontal, ChevronDown, ChevronRight, ChevronUp, Volume2, PauseCircle, Square, Play, Star } from "lucide-react";
@@ -75,7 +73,6 @@ import { classics, type ClassicId, type Classic } from "./classics";
 import { ClassicCover } from "./ClassicCover";
 import { AccountAction } from "./AccountAction";
 import { PricingPlans } from "./PricingPlans";
-import BillingSandboxPanel from "./BillingSandboxPanel";
 import { ParentAccount } from "./ParentAccount";
 import ParentDashboard from "./ParentDashboard";
 import ChildReadingPanel from "./ChildReadingPanel";
@@ -105,7 +102,13 @@ import {canAutoAdvanceAudio,consumeAudioAdvanceTarget,type AudioAdvanceTarget} f
 import {readerParagraphs} from "./reader_paragraphs";
 import {voicesForStoryLanguage,preferredStoryVoice,parseStoredVoiceChoices,STORY_VOICE_STORAGE_KEY,STORY_SPEECH_LOCALE} from "./reader_voice_choices";
 
+import {DeferredPanel} from "./DeferredPanel";
+
 const CartoonStudio=React.lazy(()=>import("./CartoonStudio"));
+// Online-only administrative panels are never needed for ordinary offline reading.
+const AdminOverviewPanel=React.lazy(()=>import("./AdminOverviewPanel"));
+const BillingDashboardDemo=React.lazy(()=>import("./BillingDashboard"));
+const BillingSandboxPanel=React.lazy(()=>import("./BillingSandboxPanel"));
 
 type Page={number:number;text:string;image_url:string};
 type Book={id:string;created_at:string;name:string;age:number;theme:string;prompt:string;style:string;title:string;pages:Page[];mode:string;language?:Lang;favorite?:boolean;lastPage?:number;savedOnDevice?:boolean;originalEnding?:string;endingChoice?:EndingId};
@@ -1480,7 +1483,7 @@ function App(){
         {import.meta.env.VITE_ENABLE_CHILD_READING_PROGRESS==="true"&&privateToken&&API&&<ChildReadingPanel key={privateToken} api={API} session={privateToken} lang={lang} books={remoteBooks}/>}
         {import.meta.env.VITE_ENABLE_PARENT_PIN==="true"&&privateToken&&API&&<ParentPinPanel key={privateToken} api={API} session={privateToken} lang={lang}/>}
         {timeLimitEnabled&&privateToken&&API&&<FamilyTimePanel key={privateToken} api={API} session={privateToken} lang={lang}/>}
-        {import.meta.env.VITE_ENABLE_ADMIN_OVERVIEW==="true"&&privateToken&&API&&<AdminOverviewPanel key={privateToken} api={API} session={privateToken} lang={lang}/>}
+        {import.meta.env.VITE_ENABLE_ADMIN_OVERVIEW==="true"&&privateToken&&API&&<DeferredPanel key={privateToken} lang={lang}><AdminOverviewPanel api={API} session={privateToken} lang={lang}/></DeferredPanel>}
         {AI_JOBS_ENABLED&&privateToken&&API&&<AiJobsPanel key={privateToken} api={API} session={privateToken} lang={lang} refreshVersion={aiJobsRefresh} onOpenLibrary={(bookId)=>{void openCompletedAiBook(bookId);}}/>}
         {import.meta.env.VITE_ENABLE_AI_ILLUSTRATION_CONSENT==="true"&&privateToken&&API&&
           <IllustrationConsentPanel key={privateToken} api={API} session={privateToken} lang={lang}
@@ -1496,7 +1499,7 @@ function App(){
             <ChevronRight size={19} className="profile-plan-chevron" aria-hidden="true"/>
           </summary>
           <PricingPlans lang={lang} api={API} session={privateToken}/>
-          {import.meta.env.DEV && import.meta.env.VITE_ENABLE_ANALYTICS_LOCAL_SANDBOX==="true" && <BillingSandboxPanel/>}
+          {import.meta.env.DEV && import.meta.env.VITE_ENABLE_ANALYTICS_LOCAL_SANDBOX==="true" && <DeferredPanel lang={lang}><BillingSandboxPanel/></DeferredPanel>}
         </details>
       </section>}
       {tab==="library"&&<section className="library-page library-concept-two">
@@ -1831,6 +1834,6 @@ function BookTile({book,open,lang}:{book:Book;open:()=>void;lang:Lang}){
     </span>
   </button>;
 }
-createRoot(document.getElementById("root")!).render(<React.StrictMode>{window.location.pathname.replace(/\/$/,"")==="/admin" && ((window.location.hostname.startsWith("wondertaleai-preview-") && window.location.hostname.endsWith(".vercel.app")) || window.location.hostname === "deploy-preview-1--wondertal.netlify.app" || /^[a-f0-9]{24}--wondertal\.netlify\.app$/.test(window.location.hostname)) ? <main className="admin-page"><BillingDashboardDemo api="" token="" demo/></main> : <App/>}</React.StrictMode>);
+createRoot(document.getElementById("root")!).render(<React.StrictMode>{window.location.pathname.replace(/\/$/,"")==="/admin" && ((window.location.hostname.startsWith("wondertaleai-preview-") && window.location.hostname.endsWith(".vercel.app")) || window.location.hostname === "deploy-preview-1--wondertal.netlify.app" || /^[a-f0-9]{24}--wondertal\.netlify\.app$/.test(window.location.hostname)) ? <main className="admin-page"><DeferredPanel lang={getSavedLanguage()}><BillingDashboardDemo api="" token="" demo/></DeferredPanel></main> : <App/>}</React.StrictMode>);
 
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(()=>{/* PWA remains usable online */});});}

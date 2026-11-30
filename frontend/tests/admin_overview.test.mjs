@@ -16,7 +16,7 @@ test("overview rejects invalid counts and scope",()=>{
 });
 test("real overview is opt-in, session-bound, uncached and never falls back to demo",()=>{
  const main=read("../src/main.tsx"),panel=read("../src/AdminOverviewPanel.tsx");
- assert.match(main,/VITE_ENABLE_ADMIN_OVERVIEW==="true"&&privateToken&&API&&<AdminOverviewPanel key=\{privateToken\}/);
+ assert.match(main,/VITE_ENABLE_ADMIN_OVERVIEW==="true"&&privateToken&&API&&<DeferredPanel key=\{privateToken\} lang=\{lang\}><AdminOverviewPanel/);
  assert.match(panel,/Authorization:"Bearer "\+session/);
  assert.match(panel,/cache:"no-store",signal:controller.signal/);
  assert.match(panel,/return \(\)=>controller.abort\(\)/);
