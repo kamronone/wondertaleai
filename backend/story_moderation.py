@@ -7,9 +7,9 @@ A moderation pass does not guarantee child safety or literary quality.
 import re
 import unicodedata
 
-_EMAIL=re.compile(r"(?i)\b[^\s@]+@[^\s@]+\.[a-z]{2,}\b")
+_EMAIL=re.compile(r"(?i)\b[^\s@]+@[^\s@]+\.[^\W\d_]{2,63}\b")
 _PHONE=re.compile(r"(?<!\d)\+?\d(?:[\d ().-]*\d){8,}(?!\d)")
-_LINK=re.compile(r"(?i)\b(?:https?://|www\.)\S+")
+_LINK=re.compile(r"(?i)\b(?:https?://|www\.|(?:mailto|tel|sms|tg):|(?:t\.me|wa\.me)/)\S+")
 
 
 class StoryModerationDenied(ValueError):
@@ -22,10 +22,18 @@ def validate_private_text(parts):
     This is only a narrow privacy safeguard, not comprehensive PII detection.
     Fictional character names are allowed.
     """
+    if not isinstance(parts,(list,tuple)) or not 1<=len(parts)<=32:
+        raise StoryModerationDenied("Invalid moderation batch")
     for part in parts:
-        if not isinstance(part,str):
+        if not isinstance(part,str) or len(part)>1200:
             raise StoryModerationDenied("Invalid moderation input")
+        if any(unicodedata.category(ch) in ("Cc","Cs") and ch not in "\t\n\r" for ch in part):
+            raise StoryModerationDenied("Invalid moderation text encoding")
+        # Detection-only normalization: do not rewrite the story itself.
+        # Formatting characters can conceal contact details from a regex.
         value=unicodedata.normalize("NFKC",part)
+        value="".join(" " if ch.isspace() else "-" if unicodedata.category(ch)=="Pd" or ch=="−"
+                      else ch for ch in value if unicodedata.category(ch)!="Cf")
         if _EMAIL.search(value) or _PHONE.search(value) or _LINK.search(value):
             raise StoryModerationDenied("Remove private contact details and links")
 
