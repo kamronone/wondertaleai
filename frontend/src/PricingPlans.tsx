@@ -3,6 +3,7 @@ import type {Lang} from "./i18n";
 import "./pricing-plans.css";
 import PromotionQuote from "./PromotionQuote";
 import GiftSubscriptions from "./GiftSubscriptions";
+import {parseProposedBillingStatus,type BillingStatus} from "./billing_status_contract";
 
 type Plan={id:"free"|"plus"|"family";price:number;stories:number;description:Record<Lang,string>;features:Record<Lang,string[]>};
 const plans:Plan[]=[
@@ -15,19 +16,24 @@ const copy={
  uz:{title:"WonderTale tariflari",subtitle:"Dastlabki tariflar. Tölov hali ulanmagan, körsatilgan limitlar amalda emas.",month:"söm / oy",free:"Bepul",planned:"Tez kunda",names:{free:"Free",plus:"Plus",family:"Family"},note:"Obuna yoq, pul yeçilmaydi. AI imkoniyati hozir alohida başqariladi."},
  en:{title:"WonderTale plans",subtitle:"Proposed pricing. Payments are not enabled and these limits are not active.",month:"UZS / month",free:"Free",planned:"Coming soon",names:{free:"Free",plus:"Plus",family:"Family"},note:"No subscription is created or charged. AI access is currently managed separately."}
 };
-type BillingStatus={plan:string;subscription_status:string;payments_enabled:boolean;ai_pilot_access:boolean;ai_daily_limit:number;ai_used_today:number;ai_remaining_today:number;quota_timezone:string};
 export function PricingPlans({lang,api,session}:{lang:Lang;api:string;session:string|null}){
- const [status,setStatus]=useState<BillingStatus|null>(null);
+ const [snapshot,setSnapshot]=useState<{api:string;session:string;status:BillingStatus|null;failed:boolean}|null>(null);
+ const [retry,setRetry]=useState(0);
+ const current=snapshot?.api===api&&snapshot.session===session?snapshot:null;
+ const status=current?.status??null;
  useEffect(()=>{
-  setStatus(null);
+  setSnapshot(null);
   if(!session||!api)return;
   const controller=new AbortController();
+  let active=true;
+  const timeout=window.setTimeout(()=>controller.abort(),10000);
   fetch(api+"/api/billing/status",{headers:{Authorization:"Bearer "+session},signal:controller.signal,cache:"no-store",credentials:"omit",redirect:"error"})
-   .then(async response=>{if(!response.ok)throw Error("Billing status unavailable");return response.json();})
-   .then((value:BillingStatus)=>{if(!controller.signal.aborted)setStatus(value);})
-   .catch(()=>{});
-  return ()=>controller.abort();
- },[api,session]);
+   .then(async response=>{if(!response.ok)throw Error("Billing status unavailable");return parseProposedBillingStatus(await response.json());})
+   .then(status=>{if(active&&!controller.signal.aborted)setSnapshot({api,session,status,failed:false});})
+   .catch(()=>{if(active)setSnapshot({api,session,status:null,failed:true});})
+   .finally(()=>window.clearTimeout(timeout));
+  return ()=>{active=false;window.clearTimeout(timeout);controller.abort();};
+ },[api,session,retry]);
  const t=copy[lang];
  const [selected,setSelected]=useState<Plan["id"]>("plus");
  const [expanded,setExpanded]=useState(false);
@@ -48,8 +54,10 @@ export function PricingPlans({lang,api,session}:{lang:Lang;api:string;session:st
    <button type="button" className="pricing-compare" aria-pressed={selected===plan.id} onClick={()=>setSelected(plan.id)}>{selected===plan.id?previewCopy.selected:previewCopy.choose}</button>
   </article>)}</div>
   <div className="pricing-estimate" aria-live="polite"><h3>{previewCopy.summary}: {t.names[selected]}</h3><p>{previewCopy.year}: <strong>{(chosen.price*12).toLocaleString("ru-RU")} {lang==="en"?"UZS":lang==="uz"?"söm":"сум"}</strong></p>{chosen.stories>0&&<p>{previewCopy.perStory}: <strong>{Math.round(chosen.price/chosen.stories).toLocaleString("ru-RU")} {lang==="en"?"UZS":lang==="uz"?"söm":"сум"}</strong></p>}<button type="button" className="pricing-compare" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{previewCopy.details}</button>{expanded&&<p>{previewCopy.terms}</p>}</div>
-  {import.meta.env.VITE_ENABLE_BILLING_PROMO_PREVIEW==="true" && session && api && selected!=="free" && <div className="pricing-estimate"><PromotionQuote key={selected+":"+session+":"+api} language={lang} planId={selected} requestQuote={async (planId,code)=>{const response=await fetch(api+"/api/billing/promotions/quote",{method:"POST",headers:{Authorization:"Bearer "+session,"Content-Type":"application/json"},body:JSON.stringify({plan_id:planId,code}),cache:"no-store"});if(!response.ok)throw new Error("Promotion unavailable");return response.json();}}/></div>}
+  {import.meta.env.VITE_ENABLE_BILLING_PROMO_PREVIEW==="true" && session && api && selected!=="free" && <div className="pricing-estimate"><PromotionQuote key={selected+":"+session+":"+api} language={lang} planId={selected} requestQuote={async (planId,code)=>{const response=await fetch(api+"/api/billing/promotions/quote",{method:"POST",headers:{Authorization:"Bearer "+session,"Content-Type":"application/json"},body:JSON.stringify({plan_id:planId,code}),cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(10000)});if(!response.ok)throw new Error("Promotion unavailable");return response.json();}}/></div>}
   {giftPreview&&session&&<div className="pricing-estimate"><button type="button" className="pricing-compare" aria-expanded={giftsOpen} onClick={()=>setGiftsOpen(v=>!v)}>{({ru:"Подарочные подписки",uz:"Sovğa obunalari",en:"Gift subscriptions"})[lang]}</button>{giftsOpen&&<GiftSubscriptions key={session+":"+api} lang={lang} api={api} token={session}/>}</div>}
+  {session&&api&&!current&&<p className="pricing-note" role="status">{({ru:"Проверяем статус тарифа…",uz:"Tarif holati tekşirilmoqda…",en:"Checking plan status…"} as const)[lang]}</p>}
+  {current?.failed&&<div className="pricing-estimate"><p role="status">{({ru:"Статус тарифа недоступен. Доступ к AI не подтверждён.",uz:"Tarif holati mavjud emas. AI ruxsati tasdiqlanmadi.",en:"Plan status unavailable. AI access is not confirmed."} as const)[lang]}</p><button type="button" className="pricing-compare" onClick={()=>{setSnapshot(null);setRetry(n=>n+1);}}>{({ru:"Повторить",uz:"Qayta uriniş",en:"Retry"} as const)[lang]}</button></div>}
   {status&&<p className="pricing-note" role="status">{billingSummary+": "+activePlan} · {status.ai_pilot_access?({ru:"Пилотный AI-доступ",uz:"Sinov AI ruxsati",en:"Pilot AI access"} as const)[lang]+": "+status.ai_used_today+"/"+status.ai_daily_limit+" · "+({ru:"Осталось сегодня",uz:"Bugun qolgan",en:"Remaining today"} as const)[lang]+": "+Math.max(0,status.ai_remaining_today)+" (UTC)":({ru:"AI-доступ пока не активирован",uz:"AI ruxsati hali faol emas",en:"AI access is not active yet"} as const)[lang]}</p>}
   <p className="pricing-note">{t.note}</p>
  </section>;
