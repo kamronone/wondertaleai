@@ -1,11 +1,12 @@
 import {useEffect,useState} from "react";
+import {advanceAnsweredRound} from "./story_game_progress";
 import type {GameId} from "./story_game_rewards";
 import {HEROES,heroRounds,type HeroId} from "./story_hero_game";
 import type {GameLang} from "./story_mini_games";
 const copy={
- ru:{title:"Угадай героя классической сказки",question:"Вопрос",hint:"Подсказка",correct:"Верно!",wrong:"Попробуй ещё раз!",next:"Дальше",done:"Все герои угаданы!",again:"Новая игра"},
- uz:{title:"Klassik ertak qahramonini top",question:"Savol",hint:"Yordam",correct:"Toğri!",wrong:"Yana urinib kör!",next:"Keyingi",done:"Barça qahramonlar topildi!",again:"Yangi öyin"},
- en:{title:"Guess the classic story character",question:"Question",hint:"Hint",correct:"Correct!",wrong:"Try again!",next:"Next",done:"All characters found!",again:"New game"}
+ ru:{title:"Угадай героя классической сказки",question:"Вопрос",hint:"Подсказка",correct:"Верно!",wrong:"Попробуй ещё раз!",next:"Дальше",finish:"Завершить",done:"Все герои угаданы!",again:"Новая игра"},
+ uz:{title:"Klassik ertak qahramonini top",question:"Savol",hint:"Yordam",correct:"Toğri!",wrong:"Yana urinib kör!",next:"Keyingi",finish:"Yakunlaş",done:"Barça qahramonlar topildi!",again:"Yangi öyin"},
+ en:{title:"Guess the classic story character",question:"Question",hint:"Hint",correct:"Correct!",wrong:"Try again!",next:"Next",finish:"Finish",done:"All characters found!",again:"New game"}
 } as const;
 export default function StoryHeroGame({lang,onComplete}:{lang:GameLang;onComplete:(game:GameId)=>void}){
  const t=copy[lang];
@@ -32,7 +33,7 @@ export default function StoryHeroGame({lang,onComplete}:{lang:GameLang;onComplet
  </button>)}</div>
  <p role="status">{solved?t.correct:wrong.length?t.wrong:""}</p>
  {hint&&!solved&&<p>{HEROES[round.answer].hint[lang]}</p>}
- <div className="story-memory-actions">{solved?<button type="button" onClick={()=>{setIndex(i=>i+1);setWrong([]);setSolved(false);setHint(false);}}>{t.next}</button>:<button type="button" aria-expanded={hint} onClick={()=>setHint(v=>!v)}>{t.hint}</button>}</div>
+ <div className="story-memory-actions">{solved?<button type="button" onClick={()=>{setIndex(i=>advanceAnsweredRound(i,index,rounds.length,solved));setWrong([]);setSolved(false);setHint(false);}}>{index===rounds.length-1?t.finish:t.next}</button>:<button type="button" aria-expanded={hint} onClick={()=>setHint(v=>!v)}>{t.hint}</button>}</div>
  </>}
  </div>;
 }

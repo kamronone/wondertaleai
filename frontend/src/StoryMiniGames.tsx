@@ -1,13 +1,14 @@
 import {useCallback,useMemo,useState} from "react";
+import {advanceAnsweredRound} from "./story_game_progress";
 import {availableGames,recordCompletion,gameRewards,type GameId} from "./story_game_rewards";
 import {wordRounds,orderRounds,type GameLang} from "./story_mini_games";
 import StoryMemoryGame from "./StoryMemoryGame";
 import StoryPuzzleGame from "./StoryPuzzleGame";
 import StoryHeroGame from "./StoryHeroGame";
 const copy={
- ru:{title:"Игры после сказки",word:"Найди слово",memory:"Найди пару",puzzle:"Собери пазл",hero:"Угадай героя",order:"Что было раньше?",wordPrompt:"Какое слово встречалось в сказке?",orderPrompt:"Какой отрывок был раньше в книге?",good:"Верно!",tryAgain:"Попробуй ещё раз.",next:"Дальше",done:"Все задания выполнены!",restart:"Играть снова",empty:"Для этой сказки пока нет заданий.",progress:"Задание",hint:"Вспомни начало истории."},
- uz:{title:"Ertakdan keyingi öyinlar",word:"Sözni top",memory:"Juftlikni top",puzzle:"Pazl yiğ",hero:"Qahramonni top",order:"Qaysi biri oldin?",wordPrompt:"Ertakda qaysi söz uçradi?",orderPrompt:"Kitobda qaysi parça oldin kelgan?",good:"Toğri!",tryAgain:"Yana urinib kör.",next:"Keyingi",done:"Barça vazifalar bajarildi!",restart:"Qayta öynaş",empty:"Bu ertak uçun hali vazifa yöq.",progress:"Vazifa",hint:"Hikoyaning boşini esla."},
- en:{title:"After-story games",word:"Find the word",memory:"Find a pair",puzzle:"Picture puzzle",hero:"Guess the hero",order:"Which came first?",wordPrompt:"Which word appeared in the story?",orderPrompt:"Which excerpt appeared earlier in the book?",good:"Correct!",tryAgain:"Try again.",next:"Next",done:"All challenges completed!",restart:"Play again",empty:"No challenges for this story yet.",progress:"Challenge",hint:"Remember the beginning of the story."}
+ ru:{title:"Игры после сказки",word:"Найди слово",memory:"Найди пару",puzzle:"Собери пазл",hero:"Угадай героя",order:"Что было раньше?",wordPrompt:"Какое слово встречалось в сказке?",orderPrompt:"Какой отрывок был раньше в книге?",good:"Верно!",tryAgain:"Попробуй ещё раз.",next:"Дальше",finish:"Завершить",done:"Все задания выполнены!",restart:"Играть снова",empty:"Для этой сказки пока нет заданий.",progress:"Задание",hint:"Вспомни начало истории."},
+ uz:{title:"Ertakdan keyingi öyinlar",word:"Sözni top",memory:"Juftlikni top",puzzle:"Pazl yiğ",hero:"Qahramonni top",order:"Qaysi biri oldin?",wordPrompt:"Ertakda qaysi söz uçradi?",orderPrompt:"Kitobda qaysi parça oldin kelgan?",good:"Toğri!",tryAgain:"Yana urinib kör.",next:"Keyingi",finish:"Yakunlaş",done:"Barça vazifalar bajarildi!",restart:"Qayta öynaş",empty:"Bu ertak uçun hali vazifa yöq.",progress:"Vazifa",hint:"Hikoyaning boşini esla."},
+ en:{title:"After-story games",word:"Find the word",memory:"Find a pair",puzzle:"Picture puzzle",hero:"Guess the hero",order:"Which came first?",wordPrompt:"Which word appeared in the story?",orderPrompt:"Which excerpt appeared earlier in the book?",good:"Correct!",tryAgain:"Try again.",next:"Next",finish:"Finish",done:"All challenges completed!",restart:"Play again",empty:"No challenges for this story yet.",progress:"Challenge",hint:"Remember the beginning of the story."}
 } as const;
 export default function StoryMiniGames({pages,lang,storyLang}:{pages:readonly {text:string}[];lang:GameLang;storyLang:GameLang}){
  const t=copy[lang],words=useMemo(()=>wordRounds(pages,storyLang),[pages,storyLang]),orders=useMemo(()=>orderRounds(pages),[pages]);
@@ -41,7 +42,7 @@ export default function StoryMiniGames({pages,lang,storyLang}:{pages:readonly {t
  <p>{mode==="word"?t.wordPrompt:t.orderPrompt}</p>
  <div className={mode==="word"?"reading-word-choices":"mini-game-order"}>{choices.map(value=><button type="button" key={value} disabled={solved||wrong.includes(value)} aria-pressed={solved&&value===answer} onClick={()=>choose(value)}>{value}{mode==="order"?"…":""}</button>)}</div>
  <p role="status">{solved?t.good:wrong.length?t.tryAgain:mode==="order"?t.hint:""}</p>
- {solved&&<button type="button" onClick={()=>{setIndex(i=>i+1);setWrong([]);setSolved(false);}}>{t.next}</button>}
+ {solved&&<button type="button" onClick={()=>{setIndex(i=>advanceAnsweredRound(i,index,total,solved));setWrong([]);setSolved(false);}}>{index===total-1?t.finish:t.next}</button>}
  </>}
  <div className="story-game-rewards">
  <div className="story-game-reward-heading"><strong>{rewardCopy.title}</strong><span role="status">{rewards.count}/{rewards.total}</span></div>
