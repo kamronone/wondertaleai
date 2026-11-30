@@ -38,10 +38,24 @@ test("iOS voice availability changes refresh the selector",()=>{
 });
 test("voice selector is native and does not change story language",()=>{
  assert.match(app,/id="reader-voice-select"/);
- assert.match(app,/voicesForStoryLanguage\(deviceVoices,narrationLanguage\)/);
- assert.match(app,/preferredStoryVoice\(availableVoices,narrationLanguage,voiceChoices\[narrationLanguage\]\)/);
- assert.match(app,/if\(!voice\)\{\s*setError\(t\.noVoice\);\s*return;/);
+ assert.match(app,/voicesForStoryLanguage\(deviceVoices,narrationLanguage,localOnly\)/);
+ assert.match(app,/preferredStoryVoice\(availableVoices,narrationLanguage,voiceChoices\[narrationLanguage\],active\.mode==="private-account"\)/);
+ assert.match(app,/if\(!voice\)\{\s*setError\(active\.mode==="private-account"\?/);
  assert.match(css,/\.reader-voice-choice select\{/);
  assert.match(css,/min-height:44px/);
  assert.doesNotMatch(source,/fetch\(|Authorization|privateToken/);
+});
+
+test("private books only select explicitly local matching voices",()=>{
+ const choices=[
+  {name:"Cloud",lang:"ru-RU",voiceURI:"cloud",localService:false},
+  {name:"Unknown",lang:"ru-RU",voiceURI:"unknown"},
+  {name:"Device",lang:"ru-RU",voiceURI:"device",localService:true},
+  {name:"Other language",lang:"en-US",voiceURI:"other",localService:true}
+ ];
+ assert.deepEqual(voicesForStoryLanguage(choices,"ru",true).map(v=>v.voiceURI),["device"]);
+ assert.equal(preferredStoryVoice(choices,"ru","cloud",true)?.voiceURI,"device");
+ assert.equal(preferredStoryVoice(choices,"ru","unknown",true)?.voiceURI,"device");
+ assert.equal(preferredStoryVoice(choices.filter(v=>v.voiceURI!=="device"),"ru",null,true),null);
+ assert.equal(preferredStoryVoice(choices,"ru","cloud",false)?.voiceURI,"cloud");
 });

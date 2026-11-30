@@ -4,9 +4,10 @@ export type StoryLanguage="ru"|"uz"|"en";
 export const STORY_SPEECH_LOCALE:Record<StoryLanguage,string>={ru:"ru-RU",uz:"uz-UZ",en:"en-US"};
 export const STORY_VOICE_STORAGE_KEY="wondertale_reader_voice_v1";
 
-export function voicesForStoryLanguage<T extends StoryVoice>(voices:readonly T[],language:StoryLanguage):T[]{
+export function voicesForStoryLanguage<T extends StoryVoice>(voices:readonly T[],language:StoryLanguage,localOnly=false):T[]{
   const prefix=language.toLowerCase()+"-";
   return voices.filter(voice=>{
+    if(localOnly&&voice.localService!==true)return false;
     const lang=(voice.lang||"").toLowerCase().replace(/_/g,"-");
     return lang===language||lang.startsWith(prefix);
   }).sort((a,b)=>{
@@ -16,8 +17,8 @@ export function voicesForStoryLanguage<T extends StoryVoice>(voices:readonly T[]
   });
 }
 
-export function preferredStoryVoice<T extends StoryVoice>(voices:readonly T[],language:StoryLanguage,selectedUri:string|null):T|null{
-  const choices=voicesForStoryLanguage(voices,language);
+export function preferredStoryVoice<T extends StoryVoice>(voices:readonly T[],language:StoryLanguage,selectedUri:string|null,localOnly=false):T|null{
+  const choices=voicesForStoryLanguage(voices,language,localOnly);
   if(!choices.length)return null;
   return (selectedUri?choices.find(v=>v.voiceURI===selectedUri):undefined)??choices[0];
 }

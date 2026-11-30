@@ -980,9 +980,9 @@ function App(){
     // iOS may load voices asynchronously, including after the first tap.
     // A voice from a different language must never be assigned.
     const availableVoices=engine.getVoices();
-    const voice=preferredStoryVoice(availableVoices,narrationLanguage,voiceChoices[narrationLanguage]);
+    const voice=preferredStoryVoice(availableVoices,narrationLanguage,voiceChoices[narrationLanguage],active.mode==="private-account");
     if(!voice){
-      setError(t.noVoice);
+      setError(active.mode==="private-account"?({ru:"Для приватной сказки нужен локальный голос устройства.",uz:"Shaxsiy ertak uchun qurilmadagi mahalliy ovoz kerak.",en:"A private story requires an on-device voice."} as const)[lang]:t.noVoice);
       return;
     }
     utterance.voice=voice;
@@ -1613,7 +1613,8 @@ function App(){
             <label htmlFor="reader-voice-select">{({ru:"Голос сказки",uz:"Ertak ovozi",en:"Story narrator voice"} as const)[lang]}</label>
             {(()=>{
               const narrationLanguage=active.language||storyLang;
-              const matching=voicesForStoryLanguage(deviceVoices,narrationLanguage);
+              const localOnly=active.mode==="private-account";
+              const matching=voicesForStoryLanguage(deviceVoices,narrationLanguage,localOnly);
               return matching.length
                 ?<select id="reader-voice-select" value={matching.some(voice=>voice.voiceURI===voiceChoices[narrationLanguage])?voiceChoices[narrationLanguage]:""} onChange={event=>{
                   speechRun.current++;
@@ -1625,7 +1626,7 @@ function App(){
                   <option value="">{({ru:"Автоматически",uz:"Avtomatik",en:"Automatic"} as const)[lang]}</option>
                   {matching.map(voice=><option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} ({voice.lang})</option>)}
                 </select>
-                :<p role="status">{({ru:"На устройстве пока нет голоса для языка этой сказки. Проверьте установленные голоса iPhone.",uz:"Bu ertak tili uchun ovoz topilmadi. iPhone ovoz sozlamalarini tekshiring.",en:"No voice is available for this story's language. Check installed iPhone voices."} as const)[lang]}</p>;
+                :<p role="status">{localOnly?({ru:"Установите локальный голос для языка этой сказки. Облачная озвучка приватных книг отключена.",uz:"Ertak tiliga mos mahalliy ovozni o‘rnating. Shaxsiy kitoblar uchun bulutli ovoz o‘chirilgan.",en:"Install an on-device voice for this language. Cloud voices are disabled for private books."} as const)[lang]:({ru:"На устройстве пока нет голоса для языка этой сказки. Проверьте установленные голоса iPhone.",uz:"Bu ertak tili uchun ovoz topilmadi. iPhone ovoz sozlamalarini tekshiring.",en:"No voice is available for this story's language. Check installed iPhone voices."} as const)[lang]}</p>;
             })()}
             <small>{({ru:"Доступны только голоса на языке сказки. Список зависит от устройства и Safari.",uz:"Faqat ertak tilidagi ovozlar ko'rsatiladi. Ro'yxat qurilma va Safari'ga bog'liq.",en:"Only voices matching the story language are shown. Availability depends on your device and Safari."} as const)[lang]}</small>
           </div>
