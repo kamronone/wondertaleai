@@ -1,5 +1,5 @@
 // Public application shell only. Never cache accounts, generated stories or API data.
-const CACHE = "wondertale-public-v22";
+const CACHE = "wondertale-public-v23";
 const STORY_OFFLINE_CACHE = "wondertale-offline-stories-v1";
 const FILM_OFFLINE_CACHE = "wondertale-offline-films-v1";
 const CORE = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
@@ -58,21 +58,36 @@ self.addEventListener("activate", event => {
 });
 
 async function serveSavedFilm(request) {
-  const cache = await caches.open(FILM_OFFLINE_CACHE);
-  const saved = await cache.match(request, {ignoreVary: true});
-  if (!saved) return fetch(request);
-
+  const url = new URL(request.url);
+  // Conditional ranges need the network's current validator. Never synthesize
+  // a partial response for a subtitle, an explicit refresh, or a query variant.
+  if (url.search || request.headers.has("If-Range") || request.cache === "reload" || request.cache === "no-store") return fetch(request);
+  const video = url.pathname.endsWith(".mp4");
+  const expected = video ? "video/mp4" : "text/vtt";
   const range = request.headers.get("Range");
+  if (range && !video) return fetch(request);
+  let saved;
+  try {
+    const cache = await caches.open(FILM_OFFLINE_CACHE);
+    saved = await cache.match(request);
+  } catch { return fetch(request); }
+  const type = (saved?.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+  const policy = saved?.headers.get("Cache-Control") || "";
+  if (!saved || saved.status !== 200 || saved.redirected || saved.headers.has("Content-Range") || type !== expected || /(?:^|,)\s*(?:private|no-store)(?:\s|=|,|$)/i.test(policy)) return fetch(request);
   if (!range) return saved;
   const match = /^bytes=(\d*)-(\d*)$/.exec(range);
-  const body = await saved.blob();
+  let body;
+  try { body = await saved.blob(); } catch { return fetch(request); }
   const size = body.size;
-  const start = match?.[1] ? Number(match[1]) : Math.max(0, size - Number(match?.[2]));
-  const end = match?.[1] && match[2] ? Math.min(size - 1, Number(match[2])) : size - 1;
-  if (!match || (!match[1] && !match[2]) || !(start <= end && start < size)) {
-    return new Response(null, {status: 416, headers: {"Content-Range": `bytes */${size}`}});
-  }
-  return new Response(body.slice(start, end + 1), {
+  const invalid = () => new Response(null, {status: 416, headers: {"Content-Range": `bytes */${size}`}});
+  if (!match || (!match[1] && !match[2])) return invalid();
+  const first = match[1] ? Number(match[1]) : null;
+  const last = match[2] ? Number(match[2]) : null;
+  if ([first, last].some(n => n !== null && !Number.isSafeInteger(n))) return invalid();
+  const start = first === null ? Math.max(0, size - last) : first;
+  const end = first === null || last === null ? size - 1 : Math.min(size - 1, last);
+  if (!(start <= end && start < size)) return invalid();
+  return new Response(body.slice(start, end + 1, "video/mp4"), {
     status: 206,
     headers: {
       "Content-Type": "video/mp4",

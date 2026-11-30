@@ -48,5 +48,5 @@ test("query variants, ranges, authenticated and non-GET requests bypass runtime 
   const h=harness();assert.equal(h.dispatch(path+"?token=synthetic"),undefined);assert.equal(h.dispatch(path,{Range:"bytes=0-5"}),undefined);assert.equal(h.dispatch(path,{Authorization:"Bearer synthetic"}),undefined);assert.equal(h.dispatch(path,{},"POST"),undefined);assert.equal(h.dispatch("/api/books"),undefined);
 });
 test("activation preserves explicit downloads and unrelated caches",async()=>{
-  const h=harness({keys:["wondertale-public-v21","wondertale-public-v22","wondertale-offline-stories-v1","wondertale-offline-films-v1","unrelated"]});await h.activate();assert.deepEqual(h.deletes,["wondertale-public-v21"]);
+  const h=harness({keys:["wondertale-public-v21","wondertale-public-v23","wondertale-offline-stories-v1","wondertale-offline-films-v1","unrelated"]});await h.activate();assert.deepEqual(h.deletes,["wondertale-public-v21"]);
 });
