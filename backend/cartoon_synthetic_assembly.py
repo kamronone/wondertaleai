@@ -106,7 +106,7 @@ def _assemble(clips,seconds):
             if not 12<=output.stat().st_size<=MAX_OUTPUT_BYTES:
                 raise storage.SyntheticAssetDenied("Film size exceeded")
             meta=run([probe,"-v","error","-protocol_whitelist","file","-f","mov",
-                "-show_entries","stream=codec_type,codec_name,pix_fmt,width,height:format=format_name,duration",
+                "-show_entries","stream=codec_type,codec_name,pix_fmt,width,height,avg_frame_rate,r_frame_rate,duration:format=format_name,duration",
                 "-of","json",str(output)],capture=True)
             if len(meta.stdout)>65536:
                 raise storage.SyntheticAssetDenied("Invalid film metadata")

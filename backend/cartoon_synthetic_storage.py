@@ -7,7 +7,6 @@ Expired assets are inaccessible and purged by the explicit maintenance helper.
 import hashlib
 import hmac
 import json
-import math
 import os
 from pathlib import Path
 import shutil
@@ -67,23 +66,10 @@ def _context(c,owner,job_id,page):
     return tuple(row)
 
 def validate_mp4_metadata(metadata,seconds):
+    from cartoon_video_metadata import validate_video_metadata
     try:
-        streams=metadata["streams"]
-        if not isinstance(streams,list) or len(streams)!=1:
-            raise ValueError
-        v=streams[0]
-        if v["codec_type"]!="video" or v["codec_name"]!="h264" or v["pix_fmt"]!="yuv420p":
-            raise ValueError
-        width,height=int(v["width"]),int(v["height"])
-        if not (1<=min(width,height)<=720 and max(width,height)<=1280):
-            raise ValueError
-        fmt=metadata["format"]
-        if "mp4" not in fmt["format_name"].split(","):
-            raise ValueError
-        duration=float(fmt["duration"])
-        if not math.isfinite(duration) or abs(duration-seconds)>0.5:
-            raise ValueError
-    except (ValueError,TypeError,KeyError,IndexError,OverflowError):
+        validate_video_metadata(metadata,seconds)
+    except ValueError:
         raise SyntheticAssetDenied("Unsupported silent MP4") from None
 
 def validate_mp4(data,seconds):
@@ -97,7 +83,7 @@ def validate_mp4(data,seconds):
             path=Path(directory)/"clip.mp4"
             path.write_bytes(data)
             result=subprocess.run([probe,"-v","error","-protocol_whitelist","file","-f","mov",
-                "-show_entries","stream=codec_type,codec_name,pix_fmt,width,height:format=format_name,duration",
+                "-show_entries","stream=codec_type,codec_name,pix_fmt,width,height,avg_frame_rate,r_frame_rate,duration:format=format_name,duration",
                 "-of","json",str(path)],capture_output=True,timeout=10,check=True)
             if len(result.stdout)>65536:
                 raise ValueError

@@ -5,7 +5,7 @@ from test_cartoon_synthetic_adapter import context
 
 def test_mp4_metadata_validation():
     from cartoon_synthetic_storage import validate_mp4_metadata,SyntheticAssetDenied
-    valid={"streams":[{"codec_type":"video","codec_name":"h264","pix_fmt":"yuv420p","width":640,"height":360}],"format":{"format_name":"mov,mp4","duration":"6"}}
+    valid={"streams":[{"codec_type":"video","codec_name":"h264","pix_fmt":"yuv420p","width":640,"height":360,"avg_frame_rate":"24/1","r_frame_rate":"24/1","duration":"6"}],"format":{"format_name":"mov,mp4","duration":"6"}}
     validate_mp4_metadata(valid,6)
     for invalid in ({**valid,"streams":[]},{**valid,"streams":valid["streams"]*2},{**valid,"format":{"format_name":"mp4","duration":"nan"}},{**valid,"format":{"format_name":"mp4","duration":"12"}}):
         with pytest.raises(SyntheticAssetDenied):
