@@ -9,6 +9,7 @@ import type {CartoonScene} from "./cartoon_storyboard";
 import {preferredStoryVoice,voicesForStoryLanguage,STORY_SPEECH_LOCALE} from "./reader_voice_choices";
 import {CARTOON_RATES,validCartoonRate,shouldAdvanceCartoon,type CartoonRate} from "./cartoon_voice_settings";
 import {montageFrame,type MontageMotion} from "./montage_motion";
+import {createMontageBuffer} from "./montage_recording_buffer";
 import {initialSceneEdits,moveScene,setSceneDuration,applySceneEdits,editedSceneSeconds,type ExportScene} from "./cartoon_scene_editor";
 import "./cartoon-scene-editor.css";
 import CartoonNarration from "./CartoonNarration";
@@ -156,12 +157,20 @@ async function recordLocalMontage(scenes:ExportScene[],duration:ExportDuration,c
    if(signal.aborted||document.hidden)throw new Error("Cancelled");
   }
   recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1200000,...(withAudio?{audioBitsPerSecond:96000}:{})});
-  const active=recorder;const chunks:Blob[]=[];
+  const active=recorder;const buffer=createMontageBuffer();
   let recordingError:Error|null=null;
   const output=new Promise<Blob>((resolve,reject)=>{
-   active.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
-   active.onerror=()=>{recordingError=new Error("Recording failed");reject(recordingError);};
-   active.onstop=()=>{const blob=new Blob(chunks,{type:active.mimeType||mime});if(blob.size)resolve(blob);else reject(new Error("Empty video"));};
+   const fail=(error:Error)=>{
+    recordingError=error;buffer.discard();reject(error);
+    try{if(active.state!=="inactive")active.stop();}catch{/* Already stopped. */}
+   };
+   active.ondataavailable=e=>{if(recordingError||signal.aborted)return;try{buffer.append(e.data);}catch{fail(new Error("Recording size exceeded"));}};
+   active.onerror=()=>fail(new Error("Recording failed"));
+   active.onstop=()=>{
+    if(recordingError)return;
+    try{if(signal.aborted)throw new Error("Cancelled");resolve(buffer.finish(active.mimeType||mime));}
+    catch{fail(new Error("Incomplete video"));}
+   };
   });
   void output.catch(()=>{});
   // Decode all frames before recording so network delays do not extend the video.
@@ -214,9 +223,12 @@ async function recordLocalMontage(scenes:ExportScene[],duration:ExportDuration,c
    const refresh=window.setInterval(draw,motion==="cinematic"?42:100);
    try{await waitFrame(seconds*1000,signal);}finally{window.clearInterval(refresh);}
    if(recordingError)throw recordingError;
+   if(active.state!=="recording")throw new Error("Recording stopped early");
    onProgress(Math.min(99,Math.round((i+1)/scenes.length*100)));
   }
-  if(active.state!=="inactive")active.stop();
+  if(signal.aborted||document.hidden||active.state!=="recording")throw new Error("Cancelled");
+  buffer.allowFinish();
+  active.stop();
   const finalize=new AbortController();
   const stopFinalize=()=>finalize.abort();
   signal.addEventListener("abort",stopFinalize,{once:true});
