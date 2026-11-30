@@ -67,7 +67,7 @@ jobs:
           ENABLE_REGISTRATION: 'false'
 
       - name: Test personal illustration continuity and privacy (synthetic media only)
-        run: python -m pytest -q test_private_character_continuity.py test_private_character_sheet_store.py test_private_character_sheet_worker.py test_private_character_page_worker.py test_private_character_reader.py
+        run: python -m pytest -q test_private_character_continuity.py test_private_character_sheet_store.py test_private_character_sheet_worker.py test_private_character_page_worker.py test_private_character_reader.py test_personal_book_status.py test_private_book_step_runner.py test_private_character_sheet_edits.py test_character_review_guard.py
         env:
           APP_ENV: development
           ENABLE_TEXT_AI: 'false'

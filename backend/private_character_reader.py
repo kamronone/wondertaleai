@@ -3,6 +3,8 @@
 No provider call, upload, queue mutation or generation entry point.
 An expired/revoked image is never returned from this bridge.
 """
+import hashlib
+import hmac
 import os
 import time
 
@@ -103,8 +105,10 @@ def personal_book_readiness(owner: str, book_id: str, style: str, hero_mode: str
         if (not story or not db.photo_consent_active(owner, c)
                 or not db.external_photo_transfer_consent_active(owner, c)):
             raise CharacterSheetUnavailable("Private book unavailable")
-        if not db.sql(c, "SELECT 1 FROM photo_reference_temp WHERE owner_id=? AND expires_at>?",
-                      (owner, now)).fetchone():
+        reference = db.sql(c, "SELECT sha256,jpeg_bytes FROM photo_reference_temp "
+                           "WHERE owner_id=? AND expires_at>?", (owner, now)).fetchone()
+        if (not reference or not hmac.compare_digest(
+                hashlib.sha256(bytes(reference[1])).hexdigest(), reference[0])):
             raise CharacterSheetUnavailable("Private reference unavailable")
         try:
             chapters = json.loads(story[0])["pages"]
