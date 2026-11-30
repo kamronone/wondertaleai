@@ -10,6 +10,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 from story_moderation import moderate_story_text, validate_private_text
+from story_json import check_story_output_size, decode_story_json
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 Language=Literal["ru","uz","en"]
@@ -60,15 +61,14 @@ class GeneratedStory(BaseModel):
 
 def validate_generated_story(raw: str,lang:Language,pages_expected:Literal[8,12,20]=8)->GeneratedStory:
     try:
-        if not isinstance(raw,str):
-            raise ValueError("Provider output must be text")
+        check_story_output_size(raw)
         raw=raw.strip()
         if raw.startswith("```"):
             fenced=re.fullmatch(r"```(?:json)?[ \t]*\r?\n(.*?)\r?\n```",raw,flags=re.DOTALL|re.IGNORECASE)
             if fenced is None:
                 raise ValueError("Invalid JSON fence")
             raw=fenced.group(1).strip()
-        parsed=GeneratedStory.model_validate(json.loads(raw))
+        parsed=GeneratedStory.model_validate(decode_story_json(raw))
         if parsed.language!=lang:
             raise ValueError("Language mismatch")
         if len(parsed.pages)!=pages_expected:
