@@ -8,6 +8,7 @@ from uuid import uuid4
 import pytest
 from billing_orders import create_sandbox_order, confirm_sandbox_order
 from billing_ai import reserve_generation, settle_generation
+from billing_test_migrations import load_billing_migrations
 
 @pytest.mark.parametrize("scenario",["quota","payment","promotion","gift"])
 def test_parallel_billing(scenario):
@@ -28,10 +29,9 @@ def test_parallel_billing(scenario):
             conn.execute(sql.SQL("CREATE SCHEMA {}").format(ident))
             conn.execute(sql.SQL("SET LOCAL search_path TO {}").format(ident))
             conn.execute("CREATE TABLE parents(id TEXT PRIMARY KEY)")
-            files=sorted((Path(__file__).resolve().parents[1]/"migrations").glob("00[1-8]_*.sql"))
-            assert len(files)==8
-            for file in files:
-                conn.execute(file.read_text().replace("BEGIN;","",1).rsplit("COMMIT;",1)[0])
+            migrations=load_billing_migrations(Path(__file__).resolve().parents[1]/"migrations")
+            for _, migration in migrations:
+                conn.execute(migration)
             conn.execute("INSERT INTO parents VALUES ('alice'),('bob'),('carol')")
             order=create_sandbox_order(conn,"alice","plus","race-order")
             if scenario=="quota":

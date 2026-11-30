@@ -9,6 +9,7 @@ import pytest
 from billing_orders import create_sandbox_order, confirm_sandbox_order
 from billing_ai import reserve_generation, settle_generation
 from billing_history import list_orders
+from billing_test_migrations import load_billing_migrations
 
 @pytest.fixture
 def db():
@@ -27,10 +28,8 @@ def db():
             conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
             conn.execute(sql.SQL("SET LOCAL search_path TO {}").format(sql.Identifier(schema)))
             conn.execute("CREATE TABLE parents(id TEXT PRIMARY KEY)")
-            migrations = sorted((Path(__file__).resolve().parents[1]/"migrations").glob("00[1-8]_*.sql"))
-            assert [p.name[:3] for p in migrations] == [f"{i:03}" for i in range(1,9)]
-            for file in migrations:
-                migration = file.read_text().replace("BEGIN;","",1).rsplit("COMMIT;",1)[0]
+            migrations = load_billing_migrations(Path(__file__).resolve().parents[1]/"migrations")
+            for _, migration in migrations:
                 conn.execute(migration)
             conn.execute("INSERT INTO parents(id) VALUES ('alice'),('bob')")
             yield conn
