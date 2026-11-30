@@ -141,3 +141,25 @@ cases and decorator rollback on injected failure. The modified billing_gifts
 integration, PostgreSQL locking and concurrent redemption/refund, HTTP
 routes and provider settlement were not executed. No migrations, production
 database, credentials, live payment or deployment changes.
+
+## Paid story quota audit
+The staged quota repository now shares a single read model for subscription
+period/version, committed and reserved stories, remaining allowance and full
+refund exposure. The write path still locks the parent first and requests a
+subscription row lock. Full pending/completed refunds block new reservations,
+including an inconsistent active subscription with a completed full refund.
+Partial refunds retain the existing quota policy; failed refunds do not
+count. Released reservations and earlier periods are excluded. A duplicate
+request still cannot start another generation. A snapshot alone never grants
+permission to call a provider. Use timezone-aware UTC datetimes in PostgreSQL.
+
+Verification: six actual local pytest cases passed in 0.04s for the new
+snapshot helper on synthetic SQLite, with PostgreSQL lock syntax stripped.
+Checked owner/period/version scope, usage, reserved/committed/refund states
+and quota exhaustion. The modified reserve_story integration and PostgreSQL
+locking were not executed. No main API wiring or actual AI generation,
+payment activation, migrations, remote DB or environment changes. Free has
+no paid quota; Plus/Family proposed limits remain 20/60. The existing pilot
+daily limits remain separate. Before wiring live AI, verify job/idempotency
+atomicity, provider spend caps, refund reconciliation, and full PostgreSQL
+tests. This is an internal staged integration, not a paid feature release.
