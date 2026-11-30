@@ -28,3 +28,5 @@
 .child-reading-summary small{font-size:11px}
 
 .family-time-blocked{margin:24px auto;padding:20px;max-width:420px;width:calc(100% - 32px);box-sizing:border-box;border:1px solid #e4d3f6;border-radius:16px;background:#faf5ff;color:#4c3864;display:grid;gap:12px}.family-time-blocked h2,.family-time-blocked p{margin:0}.family-time-blocked button{min-height:44px}
+
+.child-reading-position{width:100%;height:8px;accent-color:var(--profile-purple,#7947bc)}

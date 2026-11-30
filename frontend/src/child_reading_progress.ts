@@ -7,7 +7,7 @@ export function parseChildProgress(value:unknown):ChildProgress[]{
  if(r.source!=="parent_entered"||!Array.isArray(r.children)||r.children.length>5)throw Error("Invalid progress");
  const ids=new Set<string>();
  return r.children.map(child=>{
-  if(!child||typeof child.id!=="string"||!uuid.test(child.id)||ids.has(child.id)||typeof child.nickname!=="string"||child.nickname.length<1||child.nickname.length>45||!Array.isArray(child.books)||child.books.length>100)throw Error("Invalid child");
+  if(!child||typeof child.id!=="string"||!uuid.test(child.id)||ids.has(child.id)||typeof child.nickname!=="string"||!child.nickname.trim()||child.nickname.length>45||!Array.isArray(child.books)||child.books.length>100)throw Error("Invalid child");
   ids.add(child.id);
   const books=new Set<string>();
   const records=child.books.map((book:ChildProgressBook)=>{
@@ -17,4 +17,14 @@ export function parseChildProgress(value:unknown):ChildProgress[]{
   });
   return {id:child.id,nickname:child.nickname,books:records};
  });
+}
+
+/** Reconcile the editor with a fresh server snapshot, never a stale draft. */
+export function readingSelection(rows:readonly ChildProgress[],books:readonly {id:string;pages:readonly unknown[]}[],child:string,book:string){
+ const chosen=rows.find(row=>row.id===child);
+ if(!chosen)return {child:"",book:"",page:1};
+ const selected=books.find(row=>row.id===book&&row.pages.length>=1&&row.pages.length<=30);
+ if(!selected)return {child,book:"",page:1};
+ const entry=chosen.books.find(row=>row.book_id===book);
+ return {child,book,page:entry&&entry.page_count===selected.pages.length?entry.page:1};
 }
