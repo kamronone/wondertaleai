@@ -7,9 +7,11 @@ const sw=readFileSync(new URL("../public/sw.js",import.meta.url),"utf8");
 
 async function simulate(path,{network="offline",shellCached=false,downloaded=true}={}){
  const listeners={};
- const fromOffline={source:"saved-story-art",path};
+ const mime=path.endsWith(".gif")?"image/gif":"image/png";
+ const image=(source)=>({source,path,ok:true,status:200,type:"basic",redirected:false,headers:new Headers({"Content-Type":mime})});
+ const fromOffline=image("saved-story-art");
  const cache={
-   match:async()=>shellCached?{source:"shell-cache",path}:undefined,
+   match:async()=>shellCached?image("shell-cache"):undefined,
    put:async()=>{}
  };
  const offline={
@@ -19,12 +21,12 @@ async function simulate(path,{network="offline",shellCached=false,downloaded=tru
  const caches={
    open:async(name)=>name==="wondertale-offline-stories-v1"?offline:cache
  };
- const networkResponse={source:"network-error",ok:false,type:"basic",headers:{get:()=>"text/html"}};
+ const networkResponse={source:"network-error",ok:true,status:200,type:"basic",redirected:false,headers:new Headers({"Content-Type":"text/html"})};
  const context={
    self:{location:{origin:"https://ertakcha.netlify.app"},addEventListener:(event,callback)=>{listeners[event]=callback;}},
    caches,
    URL,
-   Response:{error:()=>({source:"response-error"})},
+   Response:{error:()=>Object.assign(Response.error(),{source:"response-error"})},
    fetch:async()=>{
      if(network==="offline")throw new Error("Network unavailable");
      return networkResponse;

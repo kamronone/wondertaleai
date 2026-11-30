@@ -57,7 +57,7 @@ test("new public GIF is cached and playable offline after successful fetch",asyn
   const fakeFetch=async()=>{
     if(!online)throw new Error("Offline");
     return {
-      ok:true,type:"basic",
+      ok:true,status:200,type:"basic",redirected:false,
       headers:new Headers({"content-type":"image/gif"}),
       clone(){return this;},
       marker:"GIF89a"
@@ -73,14 +73,14 @@ test("new public GIF is cached and playable offline after successful fetch",asyn
 
 test("HTML rewrite must never replace a cached reaction GIF",async()=>{
   let response={
-    ok:true,type:"basic",headers:new Headers({"content-type":"image/gif"}),
+    ok:true,status:200,type:"basic",redirected:false,headers:new Headers({"content-type":"image/gif"}),
     marker:"original-gif",clone(){return this;}
   };
   const {dispatch}=serviceWorker(async()=>response);
   const path=reactions[1];
   await dispatch(path);
   response={
-    ok:true,type:"basic",headers:new Headers({"content-type":"text/html"}),
+    ok:true,status:200,type:"basic",redirected:false,headers:new Headers({"content-type":"text/html"}),
     marker:"spa-html",clone(){return this;}
   };
   assert.equal((await dispatch(path)).marker,"original-gif");
@@ -95,7 +95,7 @@ test("other origins and bearer-authorized requests never enter a public cache",a
 
 test("PWA rejects a GIF with non-image content type",async()=>{
   const {dispatch,saved}=serviceWorker(async()=>({
-    ok:true,type:"basic",headers:new Headers({"content-type":"text/html"}),
+    ok:true,status:200,type:"basic",redirected:false,headers:new Headers({"content-type":"text/html"}),
     marker:"html-not-gif",clone(){return this;}
   }));
   assert.equal((await dispatch(reactions[2])).marker,"html-not-gif");

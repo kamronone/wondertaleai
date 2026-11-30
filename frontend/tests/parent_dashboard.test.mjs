@@ -14,7 +14,7 @@ test("counts real progress from unique books, not invented minutes",()=>{
 test("dashboard is authenticated and reuses account library and device preferences",()=>{
  const main=read("../src/main.tsx");
  assert.ok(main.includes('{privateToken&&<ParentDashboard key={privateToken}'));
- assert.ok(main.includes('books={remoteBooks} stale={!isOnline||libraryRefreshError||syncBusy} preferences={familyReadingPreferences}'));
+ assert.ok(main.includes('books={remoteBooks} stale={!libraryLoaded||!isOnline||libraryRefreshError||syncBusy} preferences={familyReadingPreferences}'));
  assert.match(main,/onToggle=\{changeFamilyReadingPreference\}/);
  assert.doesNotMatch(read("../src/ParentDashboard.tsx"),/fetch\(|localStorage|sessionStorage|indexedDB/);
 });

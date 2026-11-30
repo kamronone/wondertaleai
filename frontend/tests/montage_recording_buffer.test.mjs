@@ -36,7 +36,7 @@ test("discarded recording cannot be reused",()=>{
 test("studio explicitly permits completion only after all scenes",()=>{
  const studio=read("../src/CartoonStudio.tsx");
  assert.match(studio,/if\(active.state!=="recording"\)throw new Error\("Recording stopped early"\)/);
- assert.match(studio,/buffer\.allowFinish\(\);\s*active\.stop\(\)/);
- assert.match(studio,/buffer\.finish\(active\.mimeType\|\|mime\)/);
+ assert.match(studio,/if\(signal\.aborted\|\|document\.hidden\|\|active\.state!=="recording"\)throw new Error\("Cancelled"\);\s*recordingBuffer\.allowFinish\(\);\s*active\.stop\(\)/);
+ assert.match(studio,/recordingBuffer\.finish\(active\.mimeType\|\|mime\)/);
  assert.match(studio,/if\(recordingError\|\|signal.aborted\)return/);
 });

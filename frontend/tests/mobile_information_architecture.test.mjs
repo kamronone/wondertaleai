@@ -28,8 +28,9 @@ test("character builder is collapsed but preserved with all validation",()=>{
 });
 
 test("account plans are optional, without changing authentication or payments",()=>{
- assert.match(app,/<details className="account-plans-disclosure">/);
- assert.match(app,/<PricingPlans lang=\{lang\} api=\{API\} session=\{privateToken\}\/>/);
+ assert.match(app,/<details className="account-plans-disclosure" open=\{plansOpen\} onToggle=\{event=>setPlansOpen\(event.currentTarget.open\)\}>/);
+ assert.match(app,/const \[plansOpen,setPlansOpen\]=useState\(false\)/);
+ assert.match(app,/plansOpen&&<DeferredPanel[^>]*><PricingPlans lang=\{lang\} api=\{API\} session=\{privateToken\}\/>/);
  assert.match(css,/\.account-plans-disclosure>summary/);
 });
 
