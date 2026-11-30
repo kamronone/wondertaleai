@@ -97,7 +97,7 @@ def next_book_review_step(owner: str, book_id: str, style: str, hero_mode: str) 
     """
     from datetime import datetime, timezone
     from photo_illustration_budget import _gate, _positive_limit
-    from private_character_page_worker import _context, _read_page
+    from private_character_page_worker import _context, _read_page, _page_record_exists
 
     if (os.getenv("APP_ENV", "").lower() != "development"
             or os.getenv("ENABLE_PERSONAL_BOOK_REVIEW", "false").lower() != "true"):
@@ -153,7 +153,7 @@ def next_book_review_step(owner: str, book_id: str, style: str, hero_mode: str) 
                 except CharacterSheetUnavailable:
                     uncertain.append(number)
                     continue
-            if attempted:
+            if attempted or _page_record_exists(c, owner, rid):
                 uncertain.append(number)
             else:
                 pending.append(number)

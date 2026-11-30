@@ -77,3 +77,20 @@ def test_no_page_after_output_rejection(page_context):
         worker.process_character_page_request(owner, page, **kwargs)
     assert worker.load_character_page(owner, page) is None
     assert len(images.calls) == 2
+
+
+def test_expired_stored_page_requires_reconciliation_before_retry(page_context):
+    import time
+    (db, store, owner, _, _, page, _), worker, images, kwargs = page_context
+    worker.process_character_page_request(owner, page, **kwargs)
+    with db.connection() as c:
+        db.sql(c, "UPDATE photo_character_pages SET expires_at=? WHERE request_id=?",
+               (int(time.time()) - 1, page))
+        c.commit()
+    assert worker.load_character_page(owner, page) is None
+    with pytest.raises(store.CharacterSheetUnavailable, match="reconciliation"):
+        worker.process_character_page_request(owner, page, **kwargs)
+    assert len(images.calls) == 2
+    with db.connection() as c:
+        assert db.sql(c, "SELECT COUNT(*) FROM photo_character_pages").fetchone()[0] == 1
+        assert db.sql(c, "SELECT reserved_micro_usd FROM photo_ai_daily_budget").fetchone()[0] == 200000

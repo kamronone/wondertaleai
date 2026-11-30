@@ -74,6 +74,11 @@ def _read_page(c, owner, rid, key):
     return png
 
 
+def _page_record_exists(c, owner, rid):
+    return db.sql(c, "SELECT 1 FROM photo_character_pages WHERE request_id=? AND owner_id=?",
+                  (rid, owner)).fetchone() is not None
+
+
 def load_character_page(owner: str, request_id: str) -> bytes | None:
     """Internal read; active ownership, consent, plan and expiry are required."""
     _gate()
@@ -107,6 +112,8 @@ def process_character_page_request(
         key, sheet = _context(c, owner, rid)
         if _read_page(c, owner, rid, key) is not None:
             return {"state": "ready", "provider_invoked": False}
+        if _page_record_exists(c, owner, rid):
+            raise CharacterSheetUnavailable("Existing page requires reconciliation")
 
     def permission():
         try:
@@ -115,7 +122,8 @@ def process_character_page_request(
                 return False
             with _transaction(owner) as c:
                 budget_gate(c)
-                return _context(c, owner, rid)[0] == key
+                return (_context(c, owner, rid)[0] == key
+                        and not _page_record_exists(c, owner, rid))
         except Exception:
             return False
 
