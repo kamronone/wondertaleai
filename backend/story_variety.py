@@ -5,10 +5,14 @@ import unicodedata
 
 MIN_WORDS = 18
 MIN_SIMILARITY_PERCENT = 88
+MIN_CONTAINMENT_TRIGRAMS = 24
+MIN_CONTAINMENT_PERCENT = 92
+MIN_LARGER_SHARE_PERCENT = 60
 
 
 def _fingerprint(text):
     normalized = unicodedata.normalize("NFKC", text).casefold()
+    normalized = "".join(ch for ch in normalized if unicodedata.category(ch) != "Cf")
     # Ignore numbers, punctuation and formatting; preserve letters and accents.
     words = re.findall(r"[^\W\d_]+", normalized)
     if len(words) < MIN_WORDS:
@@ -19,9 +23,16 @@ def _fingerprint(text):
 def _near_copy(left, right):
     if left is None or right is None:
         return False
-    total = max(left.total(), right.total())
+    larger = max(left.total(), right.total())
+    smaller = min(left.total(), right.total())
     overlap = (left & right).total()
-    return overlap * 100 >= total * MIN_SIMILARITY_PERCENT
+    if overlap * 100 >= larger * MIN_SIMILARITY_PERCENT:
+        return True
+    # Long copied passages must not pass simply because filler was appended.
+    # Require substantial overlap in both chapters to allow short refrains.
+    return (overlap >= MIN_CONTAINMENT_TRIGRAMS
+            and overlap * 100 >= smaller * MIN_CONTAINMENT_PERCENT
+            and overlap * 100 >= larger * MIN_LARGER_SHARE_PERCENT)
 
 
 def validate_chapter_variety(pages, earlier=()):
