@@ -70,3 +70,20 @@ depth validation fixed it). Blob hashes were recorded for comparison.
 The HTTP handler, authentication change, transaction replay change, real
 PostgreSQL and actual provider callback lifecycle were not executed.
 No live payment credentials, database writes, provider calls or deployments.
+
+## Click local sandbox input audit
+The local callback now bounds the body before copying chunks and rejects
+malformed percent escapes, invalid UTF-8, duplicate decoded keys, empty
+forms, control characters, overly long fields and more than 32 fields.
+Original decoded strings are preserved for signature verification. Invalid
+signatures are rejected before opening PostgreSQL, preserving the existing
+prepare/complete error shape. Internal handlers retain signature checks.
+
+Verification: 16 actual local pytest cases passed (0.05s) for the decoder.
+The HTTP adapter and real PostgreSQL payment lifecycle were not executed.
+The provider-specific signature and state transition protocol were not changed
+or certified against current external Click documentation. In particular the
+existing Complete signature does not bind the error field; independently
+verify provider outcome and authenticated transport requirements before any
+live payment activation. Sandbox-only, no external payment requests or live
+credentials, no real database changes.

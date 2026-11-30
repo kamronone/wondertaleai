@@ -1,10 +1,11 @@
 """Standalone local Click test application; never mount in production."""
 import os
 from datetime import datetime, timezone
-from urllib.parse import urlparse, parse_qsl
+from urllib.parse import urlparse
 from fastapi import FastAPI, Request, HTTPException
 from starlette.concurrency import run_in_threadpool
-from billing_click import prepare, complete
+from billing_click import prepare, complete, verify_callback
+from click_sandbox_input import parse_click_form, MAX_REQUEST_BYTES
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -30,16 +31,20 @@ async def callback(operation: str, request: Request):
         raise HTTPException(415)
     data=bytearray()
     async for chunk in request.stream():
-        data.extend(chunk)
-        if len(data)>16384:
+        if len(data)+len(chunk)>MAX_REQUEST_BYTES:
             raise HTTPException(413)
+        data.extend(chunk)
     try:
-        pairs=parse_qsl(data.decode("utf-8"),keep_blank_values=True,strict_parsing=True,max_num_fields=32,errors="strict")
-        params=dict(pairs)
-        if len(params)!=len(pairs):
-            raise ValueError("Duplicate field")
-    except (ValueError,UnicodeError):
-        raise HTTPException(400,"Invalid form")
+        params=parse_click_form(data)
+    except ValueError:
+        raise HTTPException(400,"Invalid form") from None
+    action=0 if operation=="prepare" else 1
+    # Preserve the existing RPC response and reject invalid signatures before DB I/O.
+    if not verify_callback(params,service,secret,action):
+        id_key="merchant_prepare_id" if action==0 else "merchant_confirm_id"
+        return {"click_trans_id":params.get("click_trans_id"),
+                "merchant_trans_id":params.get("merchant_trans_id"),
+                id_key:None,"error":-1,"error_note":"Invalid signature"}
     def execute():
         import psycopg
         try:
