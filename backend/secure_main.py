@@ -16,6 +16,7 @@ import time
 import uuid
 from contextlib import contextmanager, closing
 from schema_integrity import begin_schema, ensure_reading_owner_integrity
+from api_query_optimization import ensure_query_indexes, active_session_owner
 from auth_transactions import lock_parent, lock_current_credentials, invalidate_credentials
 from datetime import datetime, timezone
 from pathlib import Path
@@ -222,6 +223,8 @@ def init_schema():
         sql(c, "CREATE TABLE IF NOT EXISTS reading_progress (owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, book_id TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE, page INTEGER NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY(owner_id,book_id))")
         if APP_ENV in ("development","preview") and os.getenv("ENABLE_READING_OWNER_INTEGRITY","false").lower()=="true":
             ensure_reading_owner_integrity(c,sql,IS_PG)
+        if APP_ENV in ("development","preview") and os.getenv("ENABLE_API_QUERY_INDEXES","false").lower()=="true":
+            ensure_query_indexes(c,sql)
         c.commit()
 
 init_schema()
@@ -291,14 +294,10 @@ def current_parent(authorization: str | None=Header(default=None)):
         if int(data["exp"])<=int(time.time()) or not re.fullmatch(r"[0-9a-f-]{36}",data["sub"]) or not re.fullmatch(r"[0-9a-f-]{36}",data["sid"]):
             raise ValueError("expired or invalid session")
         with connection() as c:
-            row=sql(c,"SELECT owner_id FROM sessions WHERE id=? AND owner_id=? AND revoked=0 AND expires_at>?",(data["sid"],data["sub"],int(time.time()))).fetchone()
-        if row is None:raise ValueError("session revoked or not found")
-        if verification_required():
-            with connection() as c:
-                verified=sql(c,"SELECT verified_at FROM parent_email_status WHERE owner_id=?",(row[0],)).fetchone()
-            if not verified or not verified[0]:
-                raise ValueError("email verification required")
-        return row[0]
+            owner=active_session_owner(c,sql,data["sub"],data["sid"],int(time.time()),verification_required())
+        if owner is None:
+            raise ValueError("session revoked, expired or unverified")
+        return owner
     except (ValueError,TypeError,KeyError,OverflowError,UnicodeDecodeError,binascii.Error,json.JSONDecodeError):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED,"Invalid or expired token")
 
