@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const source = readFileSync(new URL("../src/reader_offline_art.ts", import.meta.url), "utf8");
 
 test("offline download keeps its requests public and unauthenticated", () => {
-  assert.match(source, /fetch\(url,\{credentials:"omit",cache:"no-cache"\}\)/);
+  assert.match(source, /fetch\(url,\{credentials:"omit",cache:"no-cache",redirect:"error"\}\)/);
   assert.match(source, /const supported=new Set\(\["red-hood","cinderella","three-pigs","rapunzel"\]\)/);
 });
 

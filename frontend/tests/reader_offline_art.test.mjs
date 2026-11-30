@@ -25,7 +25,7 @@ test("only three installed public classics can be downloaded",()=>{
 });
 test("download validates public PNG or GIF responses before writing cache",()=>{
  assert.match(source,/credentials:"omit"/);
- assert.match(source,/response\.ok/);
+ assert.match(source,/response\.status!==200/);
  assert.match(source,/image\/gif/);
  assert.match(source,/image\/png/);
  assert.match(source,/cache\.put\(url,response\)/);
