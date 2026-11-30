@@ -31,3 +31,13 @@ test("only signed-in private active pages load protected images",()=>{
   assert.match(app,/<PrivateReaderIllustration api=\{API\} session=\{privateToken\}/);
   assert.match(app,/fallback=\{<StoryIllustration/);
 });
+
+
+test("private reader bounds network waiting and never shows generic fallback for a changed page",()=>{
+  assert.match(view,/const requestTimer=window\.setTimeout\(\(\)=>\{\s*controller\.abort\(\);\s*setStatus\("error"\);\s*\},20000\)/);
+  assert.match(view,/finally\(\(\)=>window\.clearTimeout\(requestTimer\)\)/);
+  assert.match(view,/return \(\)=>\{\s*window\.clearTimeout\(requestTimer\);\s*controller\.abort\(\)/);
+  assert.match(view,/statusKey!==key\|\|status==="loading"\|\|status==="available"/);
+  assert.doesNotMatch(view,/fallback\?\?null/);
+  assert.match(view,/document\.visibilityState==="visible"\)\{\s*clearImage\(\);\s*setRefresh/);
+});

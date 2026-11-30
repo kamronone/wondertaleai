@@ -12,22 +12,28 @@ export default function PersonalBookStatus({api,session,lang,books}:{api:string;
  const [result,setResult]=useState<BookReadiness|null>(null),[error,setError]=useState(false),[busy,setBusy]=useState(false);
  const request=useRef<AbortController|null>(null);
  function clear(){request.current?.abort();request.current=null;setResult(null);setError(false);setBusy(false);}
- useEffect(()=>()=>{request.current?.abort();request.current=null;},[api,session]);
- const selected=eligible.some(b=>b.id===book);
+ const selectedBook=eligible.find(b=>b.id===book);
+ const selected=!!selectedBook;
+ const selectedPageCount=selectedBook?.pages.length;
+ useEffect(()=>{clear();return ()=>{request.current?.abort();request.current=null;};},[api,session,book,selectedPageCount]);
  async function check(){
   if(!selected||request.current)return;
   setResult(null);setError(false);setBusy(true);
   const c=new AbortController();request.current=c;
+  const timer=window.setTimeout(()=>{
+   if(request.current===c){c.abort();request.current=null;setBusy(false);setError(true);}
+  },20000);
   try{
    const url=new URL(api);
-   if(!["localhost","127.0.0.1","[::1]"].includes(url.hostname)||url.username||url.password||!["http:","https:"].includes(url.protocol))throw Error("Local API required");
+   if(!["localhost","127.0.0.1","[::1]"].includes(url.hostname)||url.username||url.password||url.pathname!=="/"||url.search||url.hash||!["http:","https:"].includes(url.protocol)||api.replace(/\/$/,"")!==url.origin)throw Error("Local API required");
    const query=new URLSearchParams({style,hero_mode:hero});
    const r=await fetch(api.replace(/\/$/,"")+"/api/photos/books/"+encodeURIComponent(book)+"/readiness?"+query,{headers:{Authorization:"Bearer "+session},cache:"no-store",redirect:"error",credentials:"omit",signal:c.signal});
    if(!r.ok)throw Error("Unavailable");
    const v=parseBookReadiness(await r.json());
+   if(v.total_pages!==selectedPageCount)throw Error("Book page count changed");
    if(!c.signal.aborted)setResult(v);
   }catch{if(!c.signal.aborted)setError(true);}
-  finally{if(request.current===c){request.current=null;setBusy(false);}}
+  finally{window.clearTimeout(timer);if(request.current===c){request.current=null;setBusy(false);}}
  }
  return <section className="personal-book-status">
   <h3>{t.title}</h3><p>{t.note}</p>

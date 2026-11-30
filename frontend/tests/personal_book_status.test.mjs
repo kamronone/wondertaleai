@@ -18,3 +18,13 @@ test("local interface does not upload photos or start generation",()=>{
  assert.doesNotMatch(s,/type="file"|method:"POST"|localStorage|sessionStorage/);
  assert.match(read("../src/main.tsx"),/import.meta.env.DEV&&import.meta.env.VITE_ENABLE_PERSONAL_BOOK_STATUS==="true"/);
 });
+
+
+test("local readiness rejects changed book counts and non-origin URLs and times out",()=>{
+ const s=read("../src/PersonalBookStatus.tsx");
+ assert.match(s,/url\.pathname!=="\/"\|\|url\.search\|\|url\.hash/);
+ assert.match(s,/v\.total_pages!==selectedPageCount/);
+ assert.match(s,/\[api,session,book,selectedPageCount\]/);
+ assert.match(s,/if\(request\.current===c\)\{c\.abort\(\);request\.current=null;setBusy\(false\);setError\(true\);\}/);
+ assert.match(s,/window\.clearTimeout\(timer\)/);
+});
