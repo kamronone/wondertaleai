@@ -72,7 +72,6 @@ import { labels, languages, getSavedLanguage, saveLanguage, type Lang } from "./
 import { classics, type ClassicId, type Classic } from "./classics";
 import { ClassicCover } from "./ClassicCover";
 import { AccountAction } from "./AccountAction";
-import { PricingPlans } from "./PricingPlans";
 import { ParentAccount } from "./ParentAccount";
 import ParentDashboard from "./ParentDashboard";
 import ChildReadingPanel from "./ChildReadingPanel";
@@ -105,6 +104,7 @@ import {voicesForStoryLanguage,preferredStoryVoice,parseStoredVoiceChoices,STORY
 import {DeferredPanel} from "./DeferredPanel";
 
 const CartoonStudio=React.lazy(()=>import("./CartoonStudio"));
+const PricingPlans=React.lazy(()=>import("./PricingPlans").then(module=>({default:module.PricingPlans})));
 // Online-only administrative panels are never needed for ordinary offline reading.
 const AdminOverviewPanel=React.lazy(()=>import("./AdminOverviewPanel"));
 const BillingDashboardDemo=React.lazy(()=>import("./BillingDashboard"));
@@ -137,6 +137,8 @@ function App(){
   const [tab,setTab]=useState<"home"|"create"|"library"|"reader"|"account"|"cartoons"|"legal">(()=>readLegalHash()?"legal":"home");
   const [legalDocument,setLegalDocument]=useState<LegalDocument>(()=>readLegalHash()||"terms");
   const [legalReturnTab,setLegalReturnTab]=useState<"home"|"create"|"library"|"reader"|"account"|"cartoons">("home");
+  const [plansOpen,setPlansOpen]=useState(false);
+  useEffect(()=>{if(tab!=="account")setPlansOpen(false);},[tab]);
   const openLegal=(document:LegalDocument)=>{
     if(tab!=="legal")setLegalReturnTab(tab);
     setLegalDocument(document);setTab("legal");
@@ -1492,14 +1494,14 @@ function App(){
         {import.meta.env.DEV&&import.meta.env.VITE_ENABLE_PERSONAL_BOOK_STATUS==="true"&&privateToken&&API&&["localhost","127.0.0.1","[::1]"].includes(window.location.hostname)&&<PersonalBookStatus key={privateToken} api={API} session={privateToken} lang={lang} books={remoteBooks}/>}
         <ProfileLegalMenu lang={lang} onOpen={openLegal}/>
         {syncMessage&&<p className="parent-account-result" role="status">{syncMessage}</p>}
-        <details className="account-plans-disclosure">
+        <details className="account-plans-disclosure" open={plansOpen} onToggle={event=>setPlansOpen(event.currentTarget.open)}>
           <summary>
             <span className="profile-plan-icon"><Crown size={22} aria-hidden="true"/></span>
             <span className="profile-plan-copy"><strong>{({ru:"Тарифы и возможности",uz:"Tariflar va imkoniyatlar",en:"Plans and features"} as const)[lang]}</strong><small>{({ru:"Дополнительные возможности сервиса",uz:"Qoshimcha imkoniyatlar va tariflar",en:"Available plans and extra features"} as const)[lang]}</small></span>
             <ChevronRight size={19} className="profile-plan-chevron" aria-hidden="true"/>
           </summary>
-          <PricingPlans lang={lang} api={API} session={privateToken}/>
-          {import.meta.env.DEV && import.meta.env.VITE_ENABLE_ANALYTICS_LOCAL_SANDBOX==="true" && <DeferredPanel lang={lang}><BillingSandboxPanel/></DeferredPanel>}
+          {plansOpen&&<DeferredPanel key={privateToken??"guest"} lang={lang}><PricingPlans lang={lang} api={API} session={privateToken}/></DeferredPanel>}
+          {plansOpen&&import.meta.env.DEV && import.meta.env.VITE_ENABLE_ANALYTICS_LOCAL_SANDBOX==="true" && <DeferredPanel lang={lang}><BillingSandboxPanel/></DeferredPanel>}
         </details>
       </section>}
       {tab==="library"&&<section className="library-page library-concept-two">

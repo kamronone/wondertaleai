@@ -12,7 +12,7 @@ test("administrative code uses deferred module imports",()=>{
 });
 test("administrative guards and session isolation remain in place",()=>{
  assert.ok(main.includes('VITE_ENABLE_ADMIN_OVERVIEW==="true"&&privateToken&&API&&<DeferredPanel key={privateToken} lang={lang}><AdminOverviewPanel'));
- assert.ok(main.includes('import.meta.env.DEV && import.meta.env.VITE_ENABLE_ANALYTICS_LOCAL_SANDBOX==="true" && <DeferredPanel'));
+ assert.ok(main.includes('plansOpen&&import.meta.env.DEV && import.meta.env.VITE_ENABLE_ANALYTICS_LOCAL_SANDBOX==="true" && <DeferredPanel'));
  assert.ok(main.includes('<main className="admin-page"><DeferredPanel lang={getSavedLanguage()}><BillingDashboardDemo api="" token="" demo/>'));
 });
 test("offline reading and legal text remain synchronous",()=>{
@@ -26,4 +26,12 @@ test("deferred panels have local loading and error states",()=>{
  assert.ok(panel.includes('role="status"'));
  assert.ok(panel.includes("<React.Suspense"));
  assert.ok(!panel.includes("location.reload"));
+});
+
+test("pricing is loaded only when the plans disclosure is opened",()=>{
+ assert.ok(main.includes('React.lazy(()=>import("./PricingPlans").then(module=>({default:module.PricingPlans})))'));
+ assert.ok(!main.includes('from "./PricingPlans"'));
+ assert.ok(main.includes('open={plansOpen} onToggle={event=>setPlansOpen(event.currentTarget.open)}'));
+ assert.ok(main.includes('{plansOpen&&<DeferredPanel key={privateToken??"guest"} lang={lang}><PricingPlans'));
+ assert.ok(main.includes('if(tab!=="account")setPlansOpen(false)'));
 });
