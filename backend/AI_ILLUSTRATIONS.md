@@ -284,3 +284,23 @@ notices and legally reviewed terms before any real child-facing pilot.
 
 All existing tests use local databases, and illustration planning tests
 run with no provider network calls.
+
+## Backend audit: temporary photo retention
+Temporary reference and derived photo cleanup now operates under the current
+parent's transaction lock and affects only that parent. Expired references,
+expired mock PNGs, sheets, and pages are removed; requests whose reference
+is missing, replaced, or expired are marked cancelled. Cancelled or expired
+request assets are removed even when their own expiry is later. Budget and
+attempt ledgers remain intact to avoid accidental replay of paid requests.
+The private mock lookup additionally verifies book ownership. Ordinary
+illustration reads require asset, job and book ownership and book ID to agree.
+Revoking ordinary fictional illustration generation consent still retains
+already saved illustrations, as documented above.
+
+Verification: 3 actual isolated pytest tests passed against the exact helper
+and test source on SQLite (expiry/cascade/isolation, independent asset expiry
+and replacement, preservation/rollback). Full API tests, real PostgreSQL and
+browser checks remain unverified. Cleanup is access-triggered; there is no
+scheduled purge while users are inactive or upload routes are disabled.
+Database backups and already delivered images are outside this cleanup.
+No live database or real images were accessed.

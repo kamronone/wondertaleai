@@ -1437,11 +1437,7 @@ def update_external_photo_transfer_consent(body:ExternalPhotoTransferConsentRequ
 PHOTO_REQUEST_POLICY_VERSION="photo-request-review-v1"
 
 
-def expire_photo_illustration_requests(c):
-    """Never leave a pending image request behind after portrait expiry."""
-    sql(c,"UPDATE photo_illustration_requests SET status='cancelled' WHERE status='pending_review' AND expires_at<=?",(int(time.time()),))
-    sql(c,"DELETE FROM photo_character_sheets WHERE expires_at<=?",(int(time.time()),))
-    sql(c,"DELETE FROM photo_character_pages WHERE expires_at<=?",(int(time.time()),))
+from photo_retention import expire_owner_photo_data
 
 
 class PhotoIllustrationRequest(BaseModel):
@@ -1471,8 +1467,7 @@ def create_photo_illustration_request(body:PhotoIllustrationRequest,owner:str=De
                 raise HTTPException(404,"Parent not found")
         else:
             c.execute("BEGIN IMMEDIATE")
-        expire_photo_references(c)
-        expire_photo_illustration_requests(c)
+        expire_photo_references(c,owner)
         book=sql(c,"SELECT story FROM books WHERE id=? AND owner_id=?",(book_id,owner)).fetchone()
         if not book:
             raise HTTPException(404,"Private book not found")
@@ -1520,7 +1515,9 @@ def list_photo_illustration_requests(owner:str=Depends(current_parent)):
     if not photo_reference_upload_enabled():
         raise HTTPException(503,"Private photo illustration requests are disabled")
     with connection() as c:
-        expire_photo_illustration_requests(c)
+        if not lock_parent(c,sql,IS_PG,owner):
+            raise HTTPException(401,"Invalid account")
+        expire_photo_references(c,owner)
         rows=sql(c,"SELECT id,book_id,page_number,status,expires_at FROM photo_illustration_requests "
                    "WHERE owner_id=? ORDER BY created_at DESC,id DESC LIMIT 20",(owner,)).fetchall()
         c.commit()
@@ -1541,6 +1538,7 @@ def read_photo_mock_image(request_id:str,owner:str=Depends(current_family_conten
         now=int(time.time())
         row=sql(c,"SELECT a.png_bytes,a.sha256 FROM photo_mock_assets a "
                   "JOIN photo_illustration_requests r ON r.id=a.request_id "
+                  "JOIN books b ON b.id=r.book_id AND b.owner_id=r.owner_id "
                   "JOIN photo_reference_temp p ON p.owner_id=r.owner_id "
                   "WHERE a.request_id=? AND a.owner_id=? AND r.owner_id=? "
                   "AND r.status='pending_review' AND r.expires_at>? "
@@ -1585,10 +1583,9 @@ def photo_reference_upload_enabled()->bool:
             os.getenv("ENABLE_DEV_PHOTO_UPLOAD","false").lower()=="true")
 
 
-def expire_photo_references(c):
-    """Delete expired portraits whenever the preview-only route is accessed."""
-    sql(c,"DELETE FROM photo_reference_temp WHERE expires_at<=?",(int(time.time()),))
-    expire_photo_illustration_requests(c)
+def expire_photo_references(c,owner):
+    """Caller holds the owner lock. Cleanup is independent of other accounts."""
+    expire_owner_photo_data(c,sql,owner,int(time.time()))
 
 
 @app.post("/api/photos/reference",status_code=201)
@@ -1629,7 +1626,7 @@ async def upload_photo_reference(request:Request,owner:str=Depends(current_paren
             sql(c,"SELECT id FROM parents WHERE id=? FOR UPDATE",(owner,)).fetchone()
         else:
             c.execute("BEGIN IMMEDIATE")
-        expire_photo_references(c)
+        expire_photo_references(c,owner)
         if not photo_consent_active(owner,c):
             raise HTTPException(403,"Photo-specific parental consent is required")
         digest=hashlib.sha256(clean).hexdigest()
@@ -1650,7 +1647,9 @@ def photo_reference_status(owner:str=Depends(current_parent)):
     if not photo_reference_upload_enabled():
         raise HTTPException(503,"Photo uploads are unavailable")
     with connection() as c:
-        expire_photo_references(c)
+        if not lock_parent(c,sql,IS_PG,owner):
+            raise HTTPException(401,"Invalid account")
+        expire_photo_references(c,owner)
         row=sql(c,"SELECT expires_at FROM photo_reference_temp WHERE owner_id=?",(owner,)).fetchone()
         c.commit()
     return {"stored":bool(row),"expires_at":row[0] if row else None,
@@ -1668,9 +1667,9 @@ def private_photo_visual_preview(owner:str=Depends(current_family_content)):
     if not photo_reference_upload_enabled():
         raise HTTPException(503,"Photo preview is unavailable")
     with connection() as c:
-        if not IS_PG:
-            c.execute("BEGIN IMMEDIATE")
-        expire_photo_references(c)
+        if not lock_parent(c,sql,IS_PG,owner):
+            raise HTTPException(401,"Invalid account")
+        expire_photo_references(c,owner)
         if not photo_consent_active(owner,c):
             c.commit()
             raise HTTPException(403,"Photo-specific parental consent is required")
@@ -1704,9 +1703,9 @@ def private_photo_storyboard_page(page_number:int,page_count:int=8,
     if page_count not in (8,12,20) or not 1<=page_number<=page_count:
         raise HTTPException(422,"Unsupported storyboard page")
     with connection() as c:
-        if not IS_PG:
-            c.execute("BEGIN IMMEDIATE")
-        expire_photo_references(c)
+        if not lock_parent(c,sql,IS_PG,owner):
+            raise HTTPException(401,"Invalid account")
+        expire_photo_references(c,owner)
         if not photo_consent_active(owner,c):
             c.commit()
             raise HTTPException(403,"Photo-specific parental consent is required")
@@ -1744,9 +1743,9 @@ def private_book_photo_page_preview(book_id:str,page_number:int,
     if not re.fullmatch(r"[0-9a-f-]{36}",book_id) or not 1<=page_number<=20:
         raise HTTPException(404,"Book page not found")
     with connection() as c:
-        if not IS_PG:
-            c.execute("BEGIN IMMEDIATE")
-        expire_photo_references(c)
+        if not lock_parent(c,sql,IS_PG,owner):
+            raise HTTPException(401,"Invalid account")
+        expire_photo_references(c,owner)
         book=sql(c,"SELECT story FROM books WHERE id=? AND owner_id=?",
                  (book_id,owner)).fetchone()
         if not book:
@@ -1993,7 +1992,7 @@ def private_illustration_for_page(book_id:str,page_number:int,owner:str=Depends(
         if personal is not None:
             return personal
     with connection() as c:
-        row=sql(c,"SELECT j.id FROM illustration_jobs j JOIN illustration_assets a ON a.job_id=j.id JOIN books b ON b.id=j.book_id AND b.owner_id=j.owner_id WHERE j.book_id=? AND j.page_number=? AND j.owner_id=? AND j.status='completed' ORDER BY j.completed_at DESC,j.id DESC LIMIT 1",(book_id,page_number,owner)).fetchone()
+        row=sql(c,"SELECT j.id FROM illustration_jobs j JOIN illustration_assets a ON a.job_id=j.id AND a.owner_id=j.owner_id AND a.book_id=j.book_id JOIN books b ON b.id=j.book_id AND b.owner_id=j.owner_id WHERE j.book_id=? AND j.page_number=? AND j.owner_id=? AND j.status='completed' ORDER BY j.completed_at DESC,j.id DESC LIMIT 1",(book_id,page_number,owner)).fetchone()
     if not row:
         raise HTTPException(404,"Illustration not found")
     return {"job_id":row[0]}
@@ -2054,7 +2053,7 @@ def read_private_illustration_media(job_id:str,owner:str=Depends(current_family_
     if not re.fullmatch(r"[0-9a-f-]{36}",job_id):
         raise HTTPException(404,"Illustration not found")
     with connection() as c:
-        row=sql(c,"SELECT a.png_bytes,a.sha256,a.byte_length FROM illustration_assets a JOIN illustration_jobs j ON j.id=a.job_id JOIN books b ON b.id=j.book_id AND b.owner_id=j.owner_id WHERE a.job_id=? AND a.owner_id=? AND j.owner_id=? AND j.status='completed'",(job_id,owner,owner)).fetchone()
+        row=sql(c,"SELECT a.png_bytes,a.sha256,a.byte_length FROM illustration_assets a JOIN illustration_jobs j ON j.id=a.job_id AND a.owner_id=j.owner_id AND a.book_id=j.book_id JOIN books b ON b.id=j.book_id AND b.owner_id=j.owner_id WHERE a.job_id=? AND a.owner_id=? AND j.owner_id=? AND j.status='completed'",(job_id,owner,owner)).fetchone()
     if not row:
         raise HTTPException(404,"Illustration not found")
     data=bytes(row[0])
