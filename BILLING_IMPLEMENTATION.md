@@ -123,3 +123,21 @@ order transition precedes release failure. Replay, owner scope, usage cap,
 expiry boundary and discount arithmetic were checked. Real PostgreSQL
 concurrency, HTTP routes and provider reconciliation remain untested.
 No remote database, migration, payment or environment settings changed.
+
+## Gift subscription audit
+Redeeming a gift now requires an explicitly linked paid order with matching
+purchaser, plan and plan version. The query locks only the gift row; refund
+paths lock the order first and must recheck gift state. Gift order creation,
+redemption and sandbox gift refund reconciliation use a nested transaction
+so partial changes roll back on exceptions. Existing code hashing, expiry
+and same-owner replay rules remain unchanged. A historical standalone gift
+without a matching paid order cannot be redeemed; investigate manually.
+No real payment activation or existing data repair was performed.
+
+Verification: 8 local pytest cases passed (0.04s) for the exact new
+gift_transactions module and its test file, using synthetic SQLite and
+savepoints. The tests exercise the paid-order query, six inconsistent-link
+cases and decorator rollback on injected failure. The modified billing_gifts
+integration, PostgreSQL locking and concurrent redemption/refund, HTTP
+routes and provider settlement were not executed. No migrations, production
+database, credentials, live payment or deployment changes.

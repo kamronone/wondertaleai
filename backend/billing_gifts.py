@@ -9,6 +9,7 @@ from datetime import timedelta
 from uuid import uuid4
 from billing_domain import get_plan, utc, period_end
 from billing_subscriptions import _lock_owner, expire_subscription
+from gift_transactions import atomic_gift_operation, locked_paid_gift
 
 def digest_code(code):
     if not isinstance(code,str) or not re.fullmatch(r"[A-Za-z0-9_-]{43}",code):
@@ -29,12 +30,12 @@ def create_pending_gift(conn,purchaser_id,plan_id,now):
         (gift_id,purchaser_id,plan.id,plan.version,digest_code(code),now,now+timedelta(days=90)))
     return {"gift_id":str(gift_id),"code":code,"state":"pending"}
 
+@atomic_gift_operation
 def redeem_gift(conn,owner_id,code,now):
     now=utc(now)
     digest=digest_code(code)
     _lock_owner(conn,owner_id)
-    row=conn.execute("""SELECT id,plan_id,plan_version,state,expires_at,redeemed_by,subscription_id
-        FROM billing_gift_codes WHERE code_digest=%s FOR UPDATE""",(digest,)).fetchone()
+    row=locked_paid_gift(conn,digest)
     if not row:
         raise ValueError("Gift unavailable")
     if row[3]=="redeemed" and row[5]==owner_id:
@@ -54,6 +55,7 @@ def redeem_gift(conn,owner_id,code,now):
     return {"subscription_id":str(sid),"created":True}
 
 
+@atomic_gift_operation
 def create_gift_order(conn,purchaser_id,plan_id,request_key,now,provider='sandbox'):
     """Create a test gift order. Plaintext code is returned only on creation."""
     if provider not in ("sandbox","payme","click"):
@@ -113,6 +115,7 @@ def rotate_gift_code(conn,purchaser_id,gift_id,now):
     return {"gift_id":str(gift_id),"code":code,"expires_at":gift[1]}
 
 
+@atomic_gift_operation
 def reconcile_gift_refund(conn,purchaser_id,order_id,amount_minor,now):
     """Internal sandbox reconciliation after independently verified full refund.
     Never initiates a provider refund. Caller owns transaction.
