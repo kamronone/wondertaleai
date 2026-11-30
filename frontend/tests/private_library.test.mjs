@@ -177,7 +177,7 @@ test("forbidden account stops transfer rather than treating denial as network ti
   await withFetch(async (url, options) => {
     if (options?.method === "POST") {
       posts++;
-      return json({ detail: "Forbidden" }, 403);
+      return new Response(JSON.stringify({ detail: "Forbidden" }), {status:403,headers:{"Content-Type":"application/json"}});
     }
     return server([])(url);
   }, async () => {

@@ -44,7 +44,7 @@ def test_other_parent_cannot_read_or_generate(page_context):
 def test_page_deletion_cascades_after_reference_removal(page_context):
     (db, store, owner, _, _, page, _), worker, _, kwargs = page_context
     worker.process_character_page_request(owner, page, **kwargs)
-    db.delete_photo_reference(owner)
+    db.delete_photo_reference(owner, authorization="Bearer " + db.make_token(owner))
     with db.connection() as c:
         assert db.sql(c, "SELECT COUNT(*) FROM photo_character_pages").fetchone()[0] == 0
     with pytest.raises(store.CharacterSheetUnavailable):

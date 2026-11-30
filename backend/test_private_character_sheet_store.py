@@ -36,6 +36,7 @@ def fixture(monkeypatch, tmp_path):
         for user in (owner, other):
             db.sql(c, "INSERT INTO parents(id,email,password_hash,created_at) VALUES(?,?,?,?)",
                    (user, user + "@example.test", "unused", "test"))
+            db.sql(c, "INSERT INTO parent_email_status(owner_id,verified_at) VALUES(?,?)", (user, "test"))
         db.sql(c, "INSERT INTO books(id,owner_id,title,child_name,age,story,created_at) VALUES(?,?,?,?,?,?,?)",
                (book, owner, "Test", "Fictional", 7, story, "test"))
         db.sql(c, "INSERT INTO photo_parent_consent(owner_id,policy_version,granted_at) VALUES(?,?,?)",
@@ -67,7 +68,7 @@ def test_reuse_only_by_owner_and_same_book(fixture):
 def test_delete_reference_cascades_to_derived_sheet(fixture):
     db, store, owner, _, source, page, sheet = fixture
     store.store_character_sheet(owner, source, sheet, image_moderator=lambda _: True)
-    db.delete_photo_reference(owner)
+    db.delete_photo_reference(owner, authorization="Bearer " + db.make_token(owner))
     with db.connection() as c:
         assert db.sql(c, "SELECT COUNT(*) FROM photo_character_sheets").fetchone()[0] == 0
     with pytest.raises(store.CharacterSheetUnavailable):
@@ -84,7 +85,7 @@ def test_source_cancellation_removes_sheet(fixture):
 def test_moderator_revocation_prevents_storage(fixture):
     db, store, owner, _, source, _, sheet = fixture
     def revoke(_):
-        db.delete_photo_reference(owner)
+        db.delete_photo_reference(owner, authorization="Bearer " + db.make_token(owner))
         return True
     with pytest.raises(store.CharacterSheetUnavailable):
         store.store_character_sheet(owner, source, sheet, image_moderator=revoke)
@@ -138,7 +139,7 @@ def test_whole_book_review_fails_closed_on_conflict_or_revocation(fixture, monke
         prepare_book_review(owner, book, "storybook", "explorer")
     with db.connection() as c:
         assert db.sql(c, "SELECT COUNT(*) FROM photo_illustration_requests").fetchone()[0] == 2
-    db.delete_photo_reference(owner)
+    db.delete_photo_reference(owner, authorization="Bearer " + db.make_token(owner))
     with pytest.raises(store.CharacterSheetUnavailable):
         prepare_book_review(owner, book, "storybook", "explorer")
 

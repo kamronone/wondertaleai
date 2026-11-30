@@ -39,12 +39,18 @@ test("successful enqueue uses parent-only auth, no-store and stable idempotency 
 });
 
 test("known HTTP failure statuses become specific typed errors",async()=>{
- const cases=[[401,"login"],[403,"not-allowed"],[429,"limit"],[409,"library-full"],[503,"unavailable"],[502,"unavailable"],[422,"invalid-response"]];
+ const cases=[[401,"login"],[403,"not-allowed"],[429,"limit"],[409,"request-conflict"],[503,"unavailable"],[502,"unavailable"],[422,"invalid-response"]];
  for(const [status,reason] of cases){
   await mockQueue({status,json:async()=>({detail:"server"})},async()=>{
    await assert.rejects(enqueueAiJob(api,token,{idea:"story"},key),e=>e instanceof AiQueueError&&e.reason===reason);
   });
  }
+});
+
+test("409 library capacity is distinct from an idempotency conflict",async()=>{
+ await mockQueue({status:409,json:async()=>({detail:"Library limit reached"})},async()=>{
+  await assert.rejects(enqueueAiJob(api,token,{},key),e=>e instanceof AiQueueError&&e.reason==="library-full");
+ });
 });
 
 test("malformed successful response is treated as ambiguous, never as permission to regenerate",async()=>{

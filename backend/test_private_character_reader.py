@@ -41,7 +41,7 @@ def test_metadata_and_private_png(reader_context):
 def test_revocation_hides_existing_image(reader_context):
     (db, _, owner, _, _, page, _), worker, _, kwargs, book = reader_context
     worker.process_character_page_request(owner, page, **kwargs)
-    db.delete_photo_reference(owner)
+    db.delete_photo_reference(owner, authorization="Bearer " + db.make_token(owner))
     for call in (lambda: db.read_private_character_page(page, owner),
                  lambda: db.private_illustration_for_page(book, 2, owner)):
         with pytest.raises(HTTPException) as denied:
@@ -78,7 +78,7 @@ def test_whole_book_report_is_read_only_and_does_not_invoke_provider(reader_cont
     assert owner not in repr(report) and page not in repr(report)
     with pytest.raises(CharacterSheetUnavailable):
         personal_book_readiness(other, book, "storybook", "explorer")
-    db.delete_photo_reference(owner)
+    db.delete_photo_reference(owner, authorization="Bearer " + db.make_token(owner))
     with pytest.raises(CharacterSheetUnavailable):
         personal_book_readiness(owner, book, "storybook", "explorer")
 
@@ -191,7 +191,7 @@ def test_full_personal_book_pipeline(worker_context, monkeypatch, count):
     with db.connection() as c:
         assert db.sql(c, "SELECT COUNT(*) FROM photo_character_pages").fetchone()[0] == count
         assert db.sql(c, "SELECT reserved_micro_usd FROM photo_ai_daily_budget").fetchone()[0] == (count+1)*100000
-    db.delete_photo_reference(owner)
+    db.delete_photo_reference(owner, authorization="Bearer " + db.make_token(owner))
     with db.connection() as c:
         assert db.sql(c, "SELECT COUNT(*) FROM photo_character_pages").fetchone()[0] == 0
         assert db.sql(c, "SELECT COUNT(*) FROM photo_character_sheets").fetchone()[0] == 0
