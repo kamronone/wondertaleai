@@ -10,6 +10,7 @@ import {preferredStoryVoice,voicesForStoryLanguage,STORY_SPEECH_LOCALE} from "./
 import {CARTOON_RATES,validCartoonRate,shouldAdvanceCartoon,type CartoonRate} from "./cartoon_voice_settings";
 import {montageFrame,type MontageMotion} from "./montage_motion";
 import {createMontageBuffer} from "./montage_recording_buffer";
+import SessionMontageLibrary,{montageLibraryCopy,addSessionMontage,type SessionMontage} from "./SessionMontageLibrary";
 import {initialSceneEdits,moveScene,setSceneDuration,applySceneEdits,editedSceneSeconds,type ExportScene} from "./cartoon_scene_editor";
 import "./cartoon-scene-editor.css";
 import CartoonNarration from "./CartoonNarration";
@@ -253,14 +254,14 @@ const sceneEditorCopy={
  uz:{title:"Sahna muharriri",note:"Özgarişlar faqat eksport qilinadigan videoga ta’sir qiladi.",reset:"Tiklaş",up:"Yuqoriga",down:"Pastga",scene:"Sahna",default:"Umumiy davomiylik"},
  en:{title:"Scene editor",note:"Changes apply only to the exported video.",reset:"Reset",up:"Move up",down:"Move down",scene:"Scene",default:"Global duration"}
 } as const;
-function StoryboardVideoExport({scenes,lang,onStart}:{scenes:CartoonScene[];lang:Lang;onStart:()=>void}){
+function StoryboardVideoExport({scenes,lang,onStart,onSaveFilm,films}:{scenes:CartoonScene[];lang:Lang;onStart:()=>void;onSaveFilm:(blob:Blob)=>void;films:readonly SessionMontage[]}){
  const t=exportCopy[lang];
  const controller=useRef<AbortController|null>(null);
  const objectUrl=useRef<string|null>(null);
  const [busy,setBusy]=useState(false);
  const [progress,setProgress]=useState(0);
  const [error,setError]=useState(false);
- const [result,setResult]=useState<{url:string;ext:string}|null>(null);
+ const [result,setResult]=useState<{url:string;ext:string;blob:Blob}|null>(null);
  const supported=Boolean(localVideoFormat());
  const settings=exportSettings[lang];
  const [duration,setDuration]=useState<ExportDuration>(6);
@@ -302,7 +303,7 @@ function StoryboardVideoExport({scenes,lang,onStart}:{scenes:CartoonScene[];lang
   try{
    const blob=await recordLocalMontage(edited,duration,captions,music,job.signal,n=>{if(controller.current===job)setProgress(n);},motion,activeNarration,activeClips);
    if(controller.current!==job||job.signal.aborted)return;
-   const url=URL.createObjectURL(blob);objectUrl.current=url;setResult({url,ext:blob.type.startsWith("video/mp4")?"mp4":"webm"});
+   const url=URL.createObjectURL(blob);objectUrl.current=url;setResult({url,ext:blob.type.startsWith("video/mp4")?"mp4":"webm",blob});
   }catch{if(controller.current===job&&!job.signal.aborted)setError(true);}
   finally{if(controller.current===job){controller.current=null;setBusy(false);}}
  }
@@ -369,13 +370,18 @@ function StoryboardVideoExport({scenes,lang,onStart}:{scenes:CartoonScene[];lang
   {supported&&<button type="button" className="secondary-button cartoon-offline-button cartoon-export-action" disabled={recording} onClick={()=>busy?controller.current?.abort():void save()}>{busy?t.cancel:t.save}</button>}
   {busy&&<div className="cartoon-export-progress"><progress max={100} value={progress} aria-label={t.save}/><span aria-hidden="true">{progress}%</span></div>}
   {error&&<p className="cartoon-notice" role="alert">{t.error}</p>}
-  {result&&<div className="cartoon-export-result"><p className="cartoon-notice" role="status">{t.ready}</p><video aria-label={settings.preview} src={result.url} controls playsInline preload="metadata"/><a className="secondary-button cartoon-offline-button cartoon-export-action" href={result.url} download={"ertakcha-story."+result.ext}>{t.download}</a></div>}
+  {result&&<div className="cartoon-export-result"><p className="cartoon-notice" role="status">{t.ready}</p><video aria-label={settings.preview} src={result.url} controls playsInline preload="metadata"/><a className="secondary-button cartoon-offline-button cartoon-export-action" href={result.url} download={"ertakcha-story."+result.ext}>{t.download}</a>
+   <button type="button" className="secondary-button cartoon-offline-button cartoon-export-action" disabled={addSessionMontage(films,{id:"candidate",title:"",blob:result.blob})===films} onClick={()=>onSaveFilm(result.blob)}>{films.some(film=>film.blob===result.blob)?montageLibraryCopy[lang].added:montageLibraryCopy[lang].add}</button>
+   {!films.some(film=>film.blob===result.blob)&&addSessionMontage(films,{id:"candidate",title:"",blob:result.blob})===films&&<p role="status" className="cartoon-notice">{montageLibraryCopy[lang].limit}</p>}
+  </div>}
  </section>;
 }
 
 export default function CartoonStudio({lang,localBooks=[]}:{lang:Lang;localBooks?:readonly LocalCartoonBook[]}){
  const t=copy[lang];
  const [id,setId]=useState("three-pigs");
+ const [sessionFilms,setSessionFilms]=useState<readonly SessionMontage[]>([]);
+ const filmSequence=useRef(0);
  const [downloads,setDownloads]=useState<Set<string>>(()=>new Set());
  const [downloadRevision,setDownloadRevision]=useState(0);
  const canChooseInitialFilm=useRef(true);
@@ -568,8 +574,14 @@ export default function CartoonStudio({lang,localBooks=[]}:{lang:Lang;localBooks
    <p className="cartoon-caption" aria-live="polite">{current.text}</p>
    <div className="cartoon-strip" role="group" aria-label={t.scene}>{scenes.map((scene,i)=><button key={scene.number} type="button" className="icon-button" aria-label={t.scene+" "+scene.number} aria-current={i===index?"step":undefined} onClick={()=>jump(i)}>{scene.number}</button>)}</div>
    <p className="cartoon-notice">{personal?personalCopy[lang].note:t.note}</p>
-   <StoryboardVideoExport key={id+":"+lang+":"+JSON.stringify(scenes.map(scene=>[scene.number,scene.text,scene.image]))} scenes={scenes} lang={lang} onStart={()=>{cancel();setPlaying(false);}}/>
+   <StoryboardVideoExport key={id+":"+lang+":"+JSON.stringify(scenes.map(scene=>[scene.number,scene.text,scene.image]))} scenes={scenes} lang={lang} films={sessionFilms} onSaveFilm={blob=>{
+    const item={id:String(++filmSequence.current),title:selectedTitle,blob};
+    setSessionFilms(previous=>addSessionMontage(previous,item));
+   }} onStart={()=>{cancel();setPlaying(false);}}/>
    {!localBooks.length&&<p className="cartoon-notice">{personalCopy[lang].empty}</p>}
   </div>}
+  {sessionFilms.length>0&&<SessionMontageLibrary films={sessionFilms} lang={lang}
+   onPlay={()=>{cancel();setPlaying(false);}}
+   onRemove={filmId=>setSessionFilms(previous=>previous.filter(film=>film.id!==filmId))}/>}
  </section>;
 }
