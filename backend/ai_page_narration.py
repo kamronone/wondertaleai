@@ -4,6 +4,7 @@ from io import BytesIO
 import wave
 
 from story_moderation import validate_private_text
+from narration_wav_chunks import validate_wav_chunks
 
 LANGUAGES = frozenset(("ru", "uz", "en"))
 VOICES = frozenset(("gentle", "clear"))
@@ -19,6 +20,7 @@ def normalize_narration_wav(data):
     if (data[:4] != b"RIFF" or data[8:12] != b"WAVE"
             or int.from_bytes(data[4:8], "little") != len(data) - 8):
         raise ValueError("Invalid narration container")
+    validate_wav_chunks(data, SAMPLE_RATE)
     try:
         with wave.open(BytesIO(data), "rb") as src:
             if (src.getnchannels(), src.getsampwidth(), src.getframerate(), src.getcomptype()) != (1, 2, SAMPLE_RATE, "NONE"):
