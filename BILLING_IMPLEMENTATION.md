@@ -52,3 +52,21 @@ covers expiry, rollback on early activation, replay, and a new quota
 period on switching Plus to Family. It was added but not executed.
 No live API, prices, migrations, provider credentials, payments or database
 settings were changed. Real PostgreSQL verification remains required.
+
+## Payme local sandbox input audit
+Strict UTF-8 JSON parsing rejects duplicate object members at every depth,
+non-finite numbers, invalid encoding, bodies over 64 KiB and nesting deeper
+than 16. Bad Basic credentials are rejected before the database connection;
+the dispatcher retains its own authentication check. The auth header is
+limited to 4096 characters. An existing pending CreateTransaction reservation
+cannot be replayed against a non-pending order or a provider timestamp beyond
+the existing future-time tolerance. No payment activation policy or prices
+were changed. This is internal sandbox hardening, not certification of the
+current external Payme protocol.
+
+Actual local verification: 14 pytest cases passed in 0.04s for the input
+helper (initial depth test exposed a Python 3.13 behavior difference; explicit
+depth validation fixed it). Blob hashes were recorded for comparison.
+The HTTP handler, authentication change, transaction replay change, real
+PostgreSQL and actual provider callback lifecycle were not executed.
+No live payment credentials, database writes, provider calls or deployments.

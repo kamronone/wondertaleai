@@ -10,6 +10,8 @@ class PaymeError(Exception):
 
 def authenticate(header: str, login: str, secret: str):
     try:
+        if not isinstance(header,str) or len(header)>4096:
+            raise ValueError()
         scheme, token = header.split(" ",1)
         if scheme.lower() != "basic" or not login or not secret:
             raise ValueError()
@@ -73,7 +75,7 @@ def create_transaction(conn, params, now_ms):
         raise PaymeError(-31001,"Invalid amount")
     existing = conn.execute("SELECT provider_id,provider_time,create_time,state FROM payme_transactions WHERE order_id=%s FOR UPDATE",(order,)).fetchone()
     if existing:
-        if existing[0]!=pid or existing[1]!=stamp or existing[3]!=1 or now_ms-stamp>=43200000:
+        if row[1]!="pending" or existing[0]!=pid or existing[1]!=stamp or existing[3]!=1 or now_ms-stamp>=43200000 or stamp>now_ms+60000:
             raise PaymeError(-31008,"Transaction unavailable")
         return {"transaction":str(order),"create_time":existing[2],"state":1}
     if row[1]!="pending" or now_ms-stamp>=43200000 or stamp>now_ms+60000:

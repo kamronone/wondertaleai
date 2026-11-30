@@ -4,7 +4,8 @@ Requires disposable local PostgreSQL and manually applied billing migrations.
 import os
 from urllib.parse import urlparse
 from fastapi import FastAPI, Request, HTTPException
-from billing_payme import dispatch_sandbox
+from billing_payme import dispatch_sandbox, authenticate, PaymeError
+from payme_sandbox_input import parse_payme_payload, rpc_id, MAX_REQUEST_BYTES
 
 app = FastAPI(title="WonderTale Payme local sandbox", docs_url=None,
               redoc_url=None, openapi_url=None)
@@ -25,19 +26,23 @@ def config():
 
 @app.post("/api/billing/payme/sandbox")
 async def callback(request: Request):
-    import json
     from starlette.concurrency import run_in_threadpool
     dsn,secret = config()
     data = bytearray()
     async for chunk in request.stream():
-        data.extend(chunk)
-        if len(data)>65536:
+        if len(data)+len(chunk)>MAX_REQUEST_BYTES:
             raise HTTPException(413,"Request too large")
+        data.extend(chunk)
     try:
-        payload=json.loads(data)
-    except (ValueError,UnicodeError):
+        payload=parse_payme_payload(data)
+    except ValueError:
         return {"id":None,"error":{"code":-32700,"message":"Parse error","data":None}}
     header=request.headers.get("authorization","")
+    # Reject bad credentials before opening a database connection.
+    try:
+        authenticate(header,"Paycom",secret)
+    except PaymeError as exc:
+        return {"id":rpc_id(payload),"error":{"code":exc.code,"message":exc.message,"data":exc.data}}
     def execute():
         import psycopg
         try:
