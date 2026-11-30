@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+MAX_BOOKS_PER_CHILD=100
+
 SCHEMA=(
     "CREATE UNIQUE INDEX IF NOT EXISTS children_owner_id_unique ON children(owner_id,id)",
     "CREATE UNIQUE INDEX IF NOT EXISTS books_owner_id_unique ON books(owner_id,id)",
@@ -61,6 +63,8 @@ def build_child_progress_router(parent_dependency,connection,sql,is_pg):
             count=_page_count(story)
             if count is not None and type(page) is int and 1<=page<=count:
                 result[child]["books"].append({"book_id":book,"page":page,"page_count":count})
+                if len(result[child]["books"])>MAX_BOOKS_PER_CHILD:
+                    raise HTTPException(409,"Reading records exceed supported limit")
         return {"children":list(result.values()),"source":"parent_entered"}
 
     @router.put("/{child_id}/reading-progress/{book_id}")
@@ -77,6 +81,15 @@ def build_child_progress_router(parent_dependency,connection,sql,is_pg):
             count=_page_count(book[0])
             if count is None or body.page>count:
                 raise HTTPException(422,"Page outside valid book")
+            # The child row lock serializes concurrent inserts for this child.
+            # Updates remain possible at the limit; deletion frees a slot.
+            existing=sql(c,"SELECT 1 FROM child_reading_progress WHERE owner_id=? AND child_id=? AND book_id=?",
+                         (owner,child_id,book_id)).fetchone()
+            if not existing:
+                total=sql(c,"SELECT COUNT(*) FROM child_reading_progress WHERE owner_id=? AND child_id=?",
+                          (owner,child_id)).fetchone()[0]
+                if total>=MAX_BOOKS_PER_CHILD:
+                    raise HTTPException(409,"Reading records exceed supported limit")
             now=datetime.now(timezone.utc).isoformat()
             sql(c,"""INSERT INTO child_reading_progress(owner_id,child_id,book_id,page,updated_at)
                 VALUES(?,?,?,?,?) ON CONFLICT(owner_id,child_id,book_id)

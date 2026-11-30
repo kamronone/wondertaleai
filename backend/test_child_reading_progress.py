@@ -36,6 +36,21 @@ def test_independent_progress_and_owner_boundary(tmp_path):
     rows=client.get("/api/children/reading-progress").json()
     assert rows["source"]=="parent_entered"
     assert {r["id"]:r["books"][0]["page"] for r in rows["children"]}=={child:2,second:1}
+    # Fill one child's capacity with fictional books. A second child keeps
+    # an independent allowance, and existing entries remain editable.
+    extra=[str(uuid.uuid4()) for _ in range(100)]
+    with connection() as c:
+        for bid in extra:
+            c.execute("INSERT INTO books VALUES(?,?,?)",(bid,owner,json.dumps({"pages":[{"text":"One"},{"text":"Two"}]})))
+        for bid in extra[:-1]:
+            c.execute("INSERT INTO child_reading_progress(owner_id,child_id,book_id,page,updated_at) VALUES(?,?,?,?,?)",(owner,child,bid,1,"2026"))
+    assert client.put(url(child,extra[-1]),json={"page":1}).status_code==409
+    assert client.put(url(child,book),json={"page":1}).status_code==200
+    assert client.put(url(second,extra[-1]),json={"page":2}).status_code==200
+    assert client.get("/api/children/reading-progress").status_code==200
+    assert client.delete(url(child,extra[0])).status_code==204
+    assert client.put(url(child,extra[-1]),json={"page":1}).status_code==200
+    assert client.delete(url(second,extra[-1])).status_code==204
     with connection() as c:c.execute("DELETE FROM children WHERE id=?",(child,))
     assert all(r["id"]!=child for r in client.get("/api/children/reading-progress").json()["children"])
     assert client.delete(url(second,book)).status_code==204
