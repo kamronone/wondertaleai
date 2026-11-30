@@ -97,19 +97,36 @@ async function serveSavedFilm(request) {
   });
 }
 
+// Explicitly downloaded art may require revalidation online, but must still
+// be a complete public image before it is served offline.
+function validDownloadedArt(response, expected) {
+  if (!response || response.status !== 200 || response.redirected || response.headers.has("Content-Range")) return false;
+  const type = (response.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+  const policy = response.headers.get("Cache-Control") || "";
+  return type === expected && !/(?:^|,)\s*(?:private|no-store)(?:\s|=|,|$)/i.test(policy);
+}
+async function readArtCache(name, request, validate, options) {
+  try {
+    const saved = await (await caches.open(name)).match(request, options);
+    return validate(saved) ? saved : undefined;
+  } catch { return undefined; }
+}
 async function serveClassicPage(request, pathname) {
-  const cache = await caches.open(CACHE);
+  const expected = pathname.endsWith(".gif") ? "image/gif" : "image/png";
   const response = await fetch(request).catch(() => Response.error());
-  const type = response.headers?.get("content-type") || "";
-  if (response.ok && response.type === "basic" && /image\/png/i.test(type)) {
-    await cache.put(request, response.clone()).catch(() => {});
+  if (cacheablePublicAsset(response, pathname)) {
+    try { await (await caches.open(CACHE)).put(request, response.clone()); } catch {}
     return response;
   }
-  // Keep saved illustrations when the server is offline or returns an HTML rewrite.
-  const saved = await cache.match(request) || await (await caches.open(STORY_OFFLINE_CACHE)).match(request);
+  // A valid network image with no-cache is still usable online, but not stored.
+  if (validDownloadedArt(response, expected) && response.type === "basic") return response;
+  // Never substitute cached bytes for a private/no-store or redirected response.
+  if (response.redirected || /(?:^|,)\s*(?:private|no-store)(?:\s|=|,|$)/i.test(response.headers.get("Cache-Control") || "")) return response;
+  const saved = await readArtCache(CACHE, request, value => !!value && cacheablePublicAsset(value, pathname))
+    || await readArtCache(STORY_OFFLINE_CACHE, request, value => validDownloadedArt(value, expected));
   if (saved) return saved;
   if (/^\/images\/classics\/(three-pigs|red-hood)\/pages\/page-1\.png$/.test(pathname)) {
-    const cover = await (await caches.open(FILM_OFFLINE_CACHE)).match(request, {ignoreVary: true});
+    const cover = await readArtCache(FILM_OFFLINE_CACHE, request, value => validDownloadedArt(value, expected), {ignoreVary: true});
     if (cover) return cover;
   }
   return response;
@@ -117,7 +134,7 @@ async function serveClassicPage(request, pathname) {
 
 // Only complete, correctly typed public assets may enter the runtime shell cache.
 function cacheablePublicAsset(response, pathname) {
-  if (!response.ok || response.status !== 200 || response.type !== "basic" || response.redirected) return false;
+  if (!response.ok || response.status !== 200 || response.type !== "basic" || response.redirected || response.headers.has("Content-Range")) return false;
   const headers = response.headers;
   if (/(?:^|,)\s*(?:private|no-store|no-cache)(?:\s|=|,|$)/i.test(headers.get("Cache-Control") || "")) return false;
   const type = (headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
@@ -172,20 +189,8 @@ self.addEventListener("fetch", event => {
   // Animated character GIFs are public book art, cached only on first use.
   // Fetch the latest version; allow offline playback only from a valid cached GIF.
   if (/^\/(?:images\/classics\/[a-z0-9-]+\/animations|images\/interactions\/reactions)\/[a-z0-9-]+\.gif$/.test(url.pathname)) {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE);
-      try {
-        const response = await fetch(request);
-        const type = response.headers?.get("content-type") || "";
-        if (response.ok && response.type === "basic" && /image\/gif/i.test(type)) {
-          await cache.put(request, response.clone()).catch(() => {});
-          return response;
-        }
-        return (await cache.match(request)) || (await (await caches.open(STORY_OFFLINE_CACHE)).match(request)) || response;
-      } catch {
-        return (await cache.match(request)) || (await (await caches.open(STORY_OFFLINE_CACHE)).match(request)) || Response.error();
-      }
-    })());
+    if (url.search || request.headers.has("Range")) return;
+    event.respondWith(serveClassicPage(request, url.pathname));
     return;
   }
 
@@ -193,6 +198,7 @@ self.addEventListener("fetch", event => {
   // Prefer current server bytes. Keep only successful PNGs offline and never
   // cache missing-image responses (404/HTML SPA rewrites) as illustrations.
   if (/^\/images\/classics\/[a-z0-9-]+\/pages\/page-[1-8]\.png$/.test(url.pathname)) {
+    if (url.search || request.headers.has("Range")) return;
     event.respondWith(serveClassicPage(request, url.pathname));
     return;
   }

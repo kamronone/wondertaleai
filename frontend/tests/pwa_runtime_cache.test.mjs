@@ -50,3 +50,25 @@ test("query variants, ranges, authenticated and non-GET requests bypass runtime 
 test("activation preserves explicit downloads and unrelated caches",async()=>{
   const h=harness({keys:["wondertale-public-v21","wondertale-public-v25","wondertale-offline-stories-v1","wondertale-offline-films-v1","unrelated"]});await h.activate();assert.deepEqual(h.deletes,["wondertale-public-v21"]);
 });
+
+const pngPath="/images/classics/red-hood/pages/page-1.png";
+const gifPath="/images/classics/red-hood/animations/red-hood-walk-wave.gif";
+for(const [imagePath,mime] of [[pngPath,"image/png"],[gifPath,"image/gif"]]){
+ test(mime+" network-first paths reject query and range requests",()=>{
+  const h=harness();assert.equal(h.dispatch(imagePath+"?token=synthetic"),undefined);assert.equal(h.dispatch(imagePath,{Range:"bytes=0-5"}),undefined);
+ });
+ test(mime+" valid image survives unavailable Cache Storage",async()=>{
+  const network=response(mime);const h=harness({network,failure:"open"});
+  assert.equal(await h.dispatch(imagePath),network);
+ });
+ test(mime+" private, redirected and partial images never enter cache",async()=>{
+  for(const network of [response(mime,{headers:new Headers({"Content-Type":mime,"Cache-Control":"private"})}),response(mime,{redirected:true}),response(mime,{status:206}),response(mime,{headers:new Headers({"Content-Type":mime,"Content-Range":"bytes 0-3/10"})})]){
+   const h=harness({network});assert.equal(await h.dispatch(imagePath),network);assert.equal(h.writes.length,0);
+  }
+ });
+ test(mime+" invalid cached HTML is ignored and complete cached image is usable",async()=>{
+  const network=response("text/html");
+  assert.equal(await harness({network,cached:response("text/html")}).dispatch(imagePath),network);
+  const cached=response(mime);assert.equal(await harness({network,cached}).dispatch(imagePath),cached);
+ });
+}
