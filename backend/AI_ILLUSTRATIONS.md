@@ -304,3 +304,24 @@ browser checks remain unverified. Cleanup is access-triggered; there is no
 scheduled purge while users are inactive or upload routes are disabled.
 Database backups and already delivered images are outside this cleanup.
 No live database or real images were accessed.
+
+## Manual photo retention maintenance (local SQLite pilot)
+The owner-scoped retention helper can now be invoked without waiting for a
+family to use an API endpoint. Run photo_retention_sweep.py with an explicit
+existing isolated SQLite database path. Default mode opens the file read-only
+and scans a bounded batch of parent IDs; it does not estimate deletions or
+modify the database. --apply explicitly commits expired-reference cleanup
+and dependent asset removal, one owner transaction at a time. Batch size is
+1–100, default 50; pass the returned next_after cursor as --after until null,
+then begin subsequent full sweeps from the start. Earlier owners may already
+be committed if a later owner fails; rerunning is safe. Output includes an
+opaque owner cursor (treat it as private operational metadata), counts, no
+photos or story text. Keep the output internal.
+
+Three isolated pytest cases actually passed on synthetic SQLite fixtures:
+read-only inspection, paginated deletion/cascades and idempotent rerun,
+invalid batch and missing-file rejection. No live database was accessed.
+The command is SQLite-only and has no scheduler, provider calls, PostgreSQL
+integration or production deployment. No automatic deletion from provider
+storage, backups or SQLite free pages is claimed. A verified PostgreSQL
+maintenance runner and approved retention schedule remain release gates.
