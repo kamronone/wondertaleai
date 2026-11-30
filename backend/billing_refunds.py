@@ -29,7 +29,9 @@ def request_refund(conn, owner_id: str, order_id: UUID, amount_minor: int, reque
     if reserved+amount_minor>order[0]:
         raise ValueError("Refund exceeds available balance")
     entitlement=conn.execute("""SELECT s.id FROM billing_order_entitlements e
-        JOIN subscriptions s ON s.id=e.subscription_id
+        JOIN payment_orders o ON o.id=e.order_id
+        JOIN subscriptions s ON s.id=e.subscription_id AND s.owner_id=o.owner_id
+        AND s.plan_id=o.plan_id AND s.plan_version=o.plan_version
         WHERE e.order_id=%s AND s.owner_id=%s FOR UPDATE OF s""",(order_id,owner_id)).fetchone()
     if not entitlement:
         raise ValueError("Manual review required: missing entitlement")
