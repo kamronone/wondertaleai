@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from "react";
-import {LockKeyhole} from "lucide-react";
+import {LockKeyhole,ChevronDown} from "lucide-react";
 import type {Lang} from "./i18n";
 type PinStatus={configured:boolean;unlocked_until:number;retry_after:number};
 function parse(value:unknown):PinStatus{
@@ -45,7 +45,7 @@ export default function ParentPinPanel({api,session,lang}:{api:string;session:st
  const unlocked=!!status&&status.unlocked_until>Date.now()/1000;
  const configuring=!!status&&(!status.configured||editing);
  return <details className="parent-dashboard" onToggle={e=>{if(!e.currentTarget.open){setPassword("");setPin("");setEditing(false);}}}>
- <summary><span className="parent-dashboard-icon"><LockKeyhole size={19}/></span><span className="parent-dashboard-title"><strong>{t.title}</strong></span></summary>
+ <summary><span className="parent-dashboard-icon"><LockKeyhole size={19} aria-hidden="true"/></span><span className="parent-dashboard-title"><strong>{t.title}</strong></span><ChevronDown size={18} aria-hidden="true" className="parent-dashboard-chevron"/></summary>
  <div className="parent-dashboard-content child-reading-panel" aria-busy={busy}>
  <p className="parent-dashboard-note">{t.note}</p>
  {status&&<p role="status">{!status.configured?t.unconfigured:unlocked?t.unlocked:t.locked}</p>}

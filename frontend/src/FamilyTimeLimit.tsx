@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from "react";
 import type {Lang} from "./i18n";
+import {Clock,ChevronDown} from "lucide-react";
 import "./parent-dashboard.css";
 import {remainingLeaseMs,nextLeaseRetryMs,leaseStillValid} from "./family_time_clock";
 type Allowance={daily_minutes:number;used_seconds:number;remaining_seconds:number|null;lease_seconds:number;day_resets_in:number};
@@ -86,7 +87,7 @@ export function FamilyTimePanel({api,session,lang}:{api:string;session:string;la
   finally{if(active.current===c){active.current=null;setBusy(false);}}
  }
  useEffect(()=>{void run();return ()=>{active.current?.abort();active.current=null;};},[api,session]);
- return <details className="parent-dashboard"><summary><strong>{t.title}</strong></summary><div className="parent-dashboard-content child-reading-panel"><p>{t.note}</p><p>{t.unlock}</p>
+ return <details className="parent-dashboard"><summary><span className="parent-dashboard-icon"><Clock size={19} aria-hidden="true"/></span><span className="parent-dashboard-title"><strong>{t.title}</strong></span><ChevronDown size={18} aria-hidden="true" className="parent-dashboard-chevron"/></summary><div className="parent-dashboard-content child-reading-panel"><p>{t.note}</p><p>{t.unlock}</p>
  {status&&<><p>{t.used}: {(status.used_seconds/60).toFixed(1)}</p><label>{t.title}<select disabled={busy} value={minutes} onChange={e=>setMinutes(Number(e.target.value))}>{LIMITS.map(n=><option key={n} value={n}>{n?n+" "+t.minute:t.none}</option>)}</select></label><button type="button" className="parent-account-primary" disabled={busy} onClick={()=>void run(true)}>{t.save}</button></>}
  <button type="button" className="parent-account-secondary" disabled={busy} onClick={()=>void run()}>{t.refresh}</button>{error&&<p role="alert">{t.error}</p>}
  </div></details>;

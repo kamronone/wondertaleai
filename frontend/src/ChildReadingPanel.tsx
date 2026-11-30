@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from "react";
 import type {Lang} from "./i18n";
+import {BookOpen,ChevronDown} from "lucide-react";
 import {parseChildProgress,readingSelection,type ChildProgress} from "./child_reading_progress";
 const copy={
  ru:{title:"Чтение каждого ребёнка",note:"Родитель вручную отмечает страницу. Это не автоматический учёт времени или подтверждение чтения.",child:"Ребёнок",book:"Книга",choose:"Выберите",page:"Страница",save:"Сохранить",remove:"Удалить отметку",refresh:"Обновить",loading:"Загрузка…",error:"Не удалось подтвердить данные. Обновите список перед повтором.",empty:"Сначала создайте детский профиль.",records:"Книг с отметками",final:"Дошли до конца",noRecords:"Отметок пока нет."},
@@ -42,7 +43,7 @@ export default function ChildReadingPanel({api,session,lang,books}:{api:string;s
   setBook(selection.book);setPage(selection.page);
  }
  return <details className="parent-dashboard" onToggle={e=>{if(e.currentTarget.open&&!busy)void run();}}>
- <summary><span className="parent-dashboard-title"><strong>{t.title}</strong></span></summary>
+ <summary><span className="parent-dashboard-icon"><BookOpen size={19} aria-hidden="true"/></span><span className="parent-dashboard-title"><strong>{t.title}</strong></span><ChevronDown size={18} aria-hidden="true" className="parent-dashboard-chevron"/></summary>
  <div className="parent-dashboard-content child-reading-panel" aria-busy={busy}>
  <p className="parent-dashboard-note">{t.note}</p>
  <button type="button" className="parent-account-secondary" disabled={busy} onClick={()=>void run()}>{t.refresh}</button>

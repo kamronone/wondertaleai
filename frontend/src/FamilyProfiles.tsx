@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { Lang } from "./i18n";
+import {Users,ChevronDown} from "lucide-react";
+import "./parent-dashboard.css";
 
 import {parseFamilyProfiles,type Child} from "./family_profiles_contract";
 type Props={api:string;session:string;lang:Lang};
@@ -61,15 +63,17 @@ export function FamilyProfiles({api,session,lang}:Props){
    if(requestEpoch.current===epoch){setChildren(rows);setError(false);}
   }catch{if(requestEpoch.current===epoch)setError(true);}finally{window.clearTimeout(timeout);if(mutation.current===controller)mutation.current=null;if(requestEpoch.current===epoch)setBusy(false);}
  };
- return <div className="parent-account-card" aria-label={t.title}>
-  <h3>{t.title}</h3><p className="parent-account-muted">{t.info}</p>
+ return <details className="parent-dashboard family-profile-disclosure" aria-label={t.title}>
+  <summary><span className="parent-dashboard-icon"><Users size={19} aria-hidden="true"/></span><span className="parent-dashboard-title"><strong>{t.title}</strong><small>{!loading&&!error?children.length+"/5":t.title}</small></span><ChevronDown size={18} aria-hidden="true" className="parent-dashboard-chevron"/></summary>
+  <div className="parent-dashboard-content child-reading-panel" aria-busy={loading||busy}>
+  <p className="parent-dashboard-note">{t.info}</p>
   {loading?<p role="status">{t.loading}</p>:error?<div role="alert"><p className="parent-account-error">{t.error}</p><button type="button" className="parent-account-secondary" onClick={()=>setAttempt(n=>n+1)} disabled={busy}>{t.retry}</button></div>:<>
-   {children.length===0?<p className="parent-account-muted">{t.empty}</p>:<ul>{children.map(child=><li key={child.id}><span>{child.nickname} · {child.age}</span> <button type="button" className="parent-account-secondary" disabled={busy} onClick={()=>void remove(child)}>{t.remove}</button></li>)}</ul>}
-   {children.length<5?<form onSubmit={add}>
-    <label>{t.name}<input value={nickname} onChange={e=>setNickname(e.target.value)} maxLength={45} required autoComplete="off"/></label>
-    <label>{t.age}<input type="number" min={2} max={14} value={age} onChange={e=>setAge(Number(e.target.value))} required/></label>
+   {children.length===0?<p className="parent-account-muted">{t.empty}</p>:<ul className="family-profile-list">{children.map(child=><li key={child.id}><span>{child.nickname} · {child.age}</span> <button type="button" className="parent-account-secondary" disabled={busy} onClick={()=>void remove(child)}>{t.remove}</button></li>)}</ul>}
+   {children.length<5?<form className="family-profile-form" onSubmit={add}>
+    <label>{t.name}<input value={nickname} disabled={busy} onChange={e=>setNickname(e.target.value)} maxLength={45} required autoComplete="off"/></label>
+    <label>{t.age}<input type="number" min={2} max={14} value={age} disabled={busy} onChange={e=>setAge(Number(e.target.value))} required/></label>
     <button type="submit" className="parent-account-primary" disabled={busy||!nickname.trim()}>{busy?t.saving:t.add}</button>
    </form>:<p className="parent-account-muted">{t.limit}</p>}
   </>}
- </div>;
+ </div></details>;
 }
