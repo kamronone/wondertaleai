@@ -1,5 +1,5 @@
 // Public application shell only. Never cache accounts, generated stories or API data.
-const CACHE = "wondertale-public-v23";
+const CACHE = "wondertale-public-v24";
 const STORY_OFFLINE_CACHE = "wondertale-offline-stories-v1";
 const FILM_OFFLINE_CACHE = "wondertale-offline-films-v1";
 const CORE = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
@@ -45,15 +45,14 @@ self.addEventListener("install", event => {
         // Decorative art is optional and cannot block installation.
         await Promise.allSettled(OPTIONAL_ART.map(path => cache.add(path)));
       })
-      .then(() => self.skipWaiting())
+    // Let the browser activate only after old controlled clients close.
   );
 });
 
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key.startsWith("wondertale-") && key !== CACHE && key !== STORY_OFFLINE_CACHE && key !== FILM_OFFLINE_CACHE).map(key => caches.delete(key))))
-      .then(() => self.clients.claim())
+      .then(keys => Promise.all(keys.filter(key => /^wondertale-public-v\d+(?:-[a-f0-9]{64})?$/.test(key) && key !== CACHE && key !== STORY_OFFLINE_CACHE && key !== FILM_OFFLINE_CACHE).map(key => caches.delete(key))))
   );
 });
 
