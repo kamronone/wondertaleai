@@ -141,6 +141,8 @@ async function recordLocalMontage(scenes:ExportScene[],duration:ExportDuration,c
  const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Canvas unavailable");
  const stream=canvas.captureStream(24);
  let recorder:MediaRecorder|null=null;
+ let buffer:ReturnType<typeof createMontageBuffer>|null=null;
+ const frames:HTMLCanvasElement[]=[];
  let audio:AudioContext|null=null;
  let destination:MediaStreamAudioDestinationNode|null=null;
  let narrationBuffer:AudioBuffer|null=null;
@@ -158,36 +160,37 @@ async function recordLocalMontage(scenes:ExportScene[],duration:ExportDuration,c
    if(signal.aborted||document.hidden)throw new Error("Cancelled");
   }
   recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1200000,...(withAudio?{audioBitsPerSecond:96000}:{})});
-  const active=recorder;const buffer=createMontageBuffer();
+  const active=recorder;const recordingBuffer=createMontageBuffer();buffer=recordingBuffer;
   let recordingError:Error|null=null;
   const output=new Promise<Blob>((resolve,reject)=>{
    const fail=(error:Error)=>{
-    recordingError=error;buffer.discard();reject(error);
+    recordingError=error;recordingBuffer.discard();reject(error);
     try{if(active.state!=="inactive")active.stop();}catch{/* Already stopped. */}
    };
-   active.ondataavailable=e=>{if(recordingError||signal.aborted)return;try{buffer.append(e.data);}catch{fail(new Error("Recording size exceeded"));}};
+   active.ondataavailable=e=>{if(recordingError||signal.aborted)return;try{recordingBuffer.append(e.data);}catch{fail(new Error("Recording size exceeded"));}};
    active.onerror=()=>fail(new Error("Recording failed"));
    active.onstop=()=>{
     if(recordingError)return;
-    try{if(signal.aborted)throw new Error("Cancelled");resolve(buffer.finish(active.mimeType||mime));}
+    try{if(signal.aborted)throw new Error("Cancelled");resolve(recordingBuffer.finish(active.mimeType||mime));}
     catch{fail(new Error("Incomplete video"));}
    };
   });
   void output.catch(()=>{});
   // Decode all frames before recording so network delays do not extend the video.
-  const frames:HTMLCanvasElement[]=[];
   for(const scene of scenes){
    if(signal.aborted||document.hidden)throw new Error("Cancelled");
    let image:HTMLImageElement;
    try{image=await localVideoImage(scene.image,signal);}catch{if(signal.aborted)throw new Error("Cancelled");image=await localVideoImage("/images/wondertale-hero.webp",signal);}
-   if(!image.naturalWidth||!image.naturalHeight)throw new Error("Invalid image");
-   const frame=document.createElement("canvas");frame.width=640;frame.height=480;
-   const frameCtx=frame.getContext("2d");if(!frameCtx)throw new Error("Canvas unavailable");
-   const scale=Math.min(640/image.naturalWidth,480/image.naturalHeight);
-   const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
-   frameCtx.fillStyle="#201849";frameCtx.fillRect(0,0,640,480);
-   frameCtx.drawImage(image,(640-w)/2,(480-h)/2,w,h);
-   frames.push(frame);
+   try{
+    if(!image.naturalWidth||!image.naturalHeight)throw new Error("Invalid image");
+    const frame=document.createElement("canvas");frame.width=640;frame.height=480;
+    frames.push(frame);
+    const frameCtx=frame.getContext("2d");if(!frameCtx)throw new Error("Canvas unavailable");
+    const scale=Math.min(640/image.naturalWidth,480/image.naturalHeight);
+    const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
+    frameCtx.fillStyle="#201849";frameCtx.fillRect(0,0,640,480);
+    frameCtx.drawImage(image,(640-w)/2,(480-h)/2,w,h);
+   }finally{image.removeAttribute("src");}
   }
   for(let i=0;i<scenes.length;i++){
    if(signal.aborted||document.hidden)throw new Error("Cancelled");
@@ -225,13 +228,15 @@ async function recordLocalMontage(scenes:ExportScene[],duration:ExportDuration,c
    const refresh=window.setInterval(draw,motion==="cinematic"?42:100);
    try{await waitFrame(seconds*1000,signal);}
    finally{window.clearInterval(refresh);stopSceneNarration?.();}
+   sceneBuffers.delete(scene.number);
+   if(i>0){frames[i-1].width=0;frames[i-1].height=0;}
    if(audio&&audio.state!=="running")throw new Error("Audio interrupted");
    if(recordingError)throw recordingError;
    if(active.state!=="recording")throw new Error("Recording stopped early");
    onProgress(Math.min(99,Math.round((i+1)/scenes.length*100)));
   }
   if(signal.aborted||document.hidden||active.state!=="recording")throw new Error("Cancelled");
-  buffer.allowFinish();
+  recordingBuffer.allowFinish();
   active.stop();
   const finalize=new AbortController();
   const stopFinalize=()=>finalize.abort();
@@ -244,8 +249,13 @@ async function recordLocalMontage(scenes:ExportScene[],duration:ExportDuration,c
    return blob;
   }finally{signal.removeEventListener("abort",stopFinalize);finalize.abort();}
  }finally{
+  if(recorder){recorder.ondataavailable=null;recorder.onerror=null;recorder.onstop=null;}
+  buffer?.discard();
   try{if(recorder&&recorder.state!=="inactive")recorder.stop();}catch{/* Already stopped by the browser. */}
   stream.getTracks().forEach(track=>track.stop());
+  sceneBuffers.clear();narrationBuffer=null;
+  for(const frame of frames){frame.width=0;frame.height=0;}
+  frames.length=0;canvas.width=0;canvas.height=0;
   if(audio)await audio.close().catch(()=>{});
  }
 }
