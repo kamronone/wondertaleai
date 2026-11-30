@@ -17,7 +17,7 @@ import uuid
 from contextlib import contextmanager, closing
 from schema_integrity import begin_schema, ensure_reading_owner_integrity
 from api_query_optimization import ensure_query_indexes, active_session_owner
-from auth_transactions import lock_parent, lock_current_credentials, invalidate_credentials
+from auth_transactions import lock_parent, lock_current_credentials, invalidate_credentials, lock_active_parent_session
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -697,18 +697,16 @@ def list_children(owner:str=Depends(current_parent)):
     return [{"id":r[0],"nickname":r[1],"age":r[2],"created_at":r[3]} for r in rows]
 
 @app.post("/api/children",status_code=201)
-def add_child(body:ChildIn,owner:str=Depends(current_parent)):
+def add_child(body:ChildIn,owner:str=Depends(current_parent),authorization:str|None=Header(default=None)):
+    sid=_authenticated_session(authorization)
     if not body.nickname.strip():
         raise HTTPException(422,"Child nickname cannot be blank")
     now=datetime.now(timezone.utc).isoformat()
     cid=str(uuid.uuid4())
     with connection() as c:
-        # Serialize profile creation per parent: concurrent requests must not
-        # bypass the five-child limit by reading the same previous count.
-        if IS_PG:
-            sql(c,"SELECT id FROM parents WHERE id=? FOR UPDATE",(owner,)).fetchone()
-        else:
-            c.execute("BEGIN IMMEDIATE")
+        # Serialize profile creation and recheck the requesting session.
+        if not lock_active_parent_session(c,sql,IS_PG,owner,sid,int(time.time())):
+            raise HTTPException(401,"Invalid session")
         count=sql(c,"SELECT COUNT(*) FROM children WHERE owner_id=?",(owner,)).fetchone()[0]
         if count>=5:
             raise HTTPException(409,"Maximum five child profiles")
@@ -717,8 +715,11 @@ def add_child(body:ChildIn,owner:str=Depends(current_parent)):
     return {"id":cid,"nickname":body.nickname.strip(),"age":body.age,"created_at":now}
 
 @app.delete("/api/children/{child_id}",status_code=204)
-def remove_child(child_id:str,owner:str=Depends(current_parent)):
+def remove_child(child_id:str,owner:str=Depends(current_parent),authorization:str|None=Header(default=None)):
+    sid=_authenticated_session(authorization)
     with connection() as c:
+        if not lock_active_parent_session(c,sql,IS_PG,owner,sid,int(time.time())):
+            raise HTTPException(401,"Invalid session")
         deleted=sql(c,"DELETE FROM children WHERE id=? AND owner_id=?",(child_id,owner))
         if deleted.rowcount==0:
             raise HTTPException(404,"Child profile not found")
