@@ -6,7 +6,6 @@ an HTTP route. Returned bytes require independent frame and full-clip review.
 import base64
 import hashlib
 import hmac
-import json
 import os
 import re
 import time
@@ -15,6 +14,7 @@ import uuid
 import httpx
 
 import cartoon_veo_pilot as pilot
+from cartoon_provider_json import decode_provider_metadata
 from cartoon_synthetic_storage import validate_mp4, SyntheticAssetDenied, MAX_BYTES
 from cartoon_frame_screening import screen_synthetic_frames, FrameScreeningDenied
 
@@ -81,7 +81,7 @@ def _get(bucket,name,token,params,limit):
 
 def _metadata(raw,bucket,name):
     try:
-        meta=json.loads(raw)
+        meta=decode_provider_metadata(raw,limit=65536)
         if not isinstance(meta,dict) or meta.get("bucket")!=bucket or meta.get("name")!=name or meta.get("contentType")!="video/mp4" or meta.get("contentEncoding") not in (None,"identity"):
             raise ValueError
         size,generation=meta["size"],meta["generation"]

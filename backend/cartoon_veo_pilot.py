@@ -13,6 +13,7 @@ import uuid
 import httpx
 import secure_main as db
 from cartoon_safety import emergency_stop_released
+from cartoon_provider_json import decode_provider_metadata, MAX_METADATA_BYTES
 
 MODEL="veo-3.1-fast-generate-001"
 REGION="us-central1"
@@ -69,10 +70,9 @@ def _post(project,token,method,payload):
                 chunks=bytearray()
                 for chunk in response.iter_bytes():
                     chunks.extend(chunk)
-                    if len(chunks)>256*1024:
+                    if len(chunks)>MAX_METADATA_BYTES:
                         raise VeoPilotDenied("Provider response exceeds metadata limit")
-                import json
-                result=json.loads(chunks)
+                result=decode_provider_metadata(chunks)
     except (httpx.HTTPError,ValueError):
         raise VeoPilotDenied("Provider response requires reconciliation") from None
     if not isinstance(result,dict):

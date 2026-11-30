@@ -56,3 +56,12 @@ def test_reject_untrusted_result(pilot,monkeypatch):
             result._object_name(reply(prefix+"sample_0.mp4",count),operation,bucket,attempt)
     with pytest.raises(pilot.VeoPilotDenied):
         result.retrieve_reviewed_clip(frame_moderator=lambda _:True,clip_moderator=lambda _:True)
+
+
+def test_cloud_metadata_rejects_duplicate_generation(pilot):
+    import cartoon_veo_result as result
+    raw = (b'{"bucket":"test-bucket","name":"sample.mp4","contentType":"video/mp4",'
+           b'"size":"12","generation":"123","generation":"456",'
+           b'"md5Hash":"eHh4eHh4eHh4eHh4eHh4eA=="}')
+    with pytest.raises(pilot.VeoPilotDenied, match="Unverified object metadata"):
+        result._metadata(raw, "test-bucket", "sample.mp4")
