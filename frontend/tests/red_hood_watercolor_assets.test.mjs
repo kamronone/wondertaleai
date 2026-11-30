@@ -20,8 +20,8 @@ test("eight original PNG artworks exist and are distinct, valid, mobile-sized",(
   }
   assert.equal(digests.size,8,"Every page must have a different watercolor illustration");
 });
-test("reader uses a versioned built-in path and preserves user-provided images",()=>{
-  assert.match(code,/\/images\/classics\/red-hood\/watercolor\/page-/);
+test("reader uses the canonical built-in path and preserves user-provided images",()=>{
+  assert.match(code,/\/images\/classics\/red-hood\/pages\/page-/);
   assert.match(code,/classicId!=="red-hood"/);
   assert.match(code,/oldCover\|\|localVector\|\|builtinPage \? redHoodPagePng\(pageIndex\) : imageUrl/);
   assert.match(code,/\(\?:pages\|watercolor\)/);

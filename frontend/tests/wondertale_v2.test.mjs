@@ -84,7 +84,7 @@ test("Honest illustrations copy does not promise unavailable photo-based generat
 });
 
 test("PWA installs essential imagery only and keeps secondary art lazy",()=>{
-  assert.match(worker,/const CACHE = "wondertale-public-v20"/);
+  assert.match(worker,/const CACHE = "wondertale-public-v\d+"/);
   const optional=worker.match(/const OPTIONAL_ART = \[([\s\S]*?)\];/)?.[1]||"";
   assert.match(optional,/\/images\/wondertale-hero\.webp/);
   assert.match(optional,/\/images\/wondertale-welcome\.png/);
@@ -104,8 +104,8 @@ test("Initial viewport art loads first while story covers stay low priority",()=
 
 
 test("Library filters are reset on successful parent switch and logout",()=>{
-  assert.match(app,/clearChildDraft\(\);\s*\/\/ Search and favorites[\s\S]*?setLibraryQuery\(""\);setLibrarySort\("newest"\);setFavoritesOnly\(false\);\s*setPrivateToken\(token\)/);
-  assert.match(app,/setLibraryQuery\(""\);setLibrarySort\("newest"\);setFavoritesOnly\(false\);\s*setPrivateToken\(null\)/);
+  assert.match(app,/clearChildDraft\(\);\s*\/\/ Search and favorites[\s\S]*?setLibraryShelf\("all"\);setLibraryAge\("all"\);\s*setLibraryQuery\(""\);setLibrarySort\("newest"\);setFavoritesOnly\(false\);\s*libraryLoadedRef\.current=!timeLimitEnabled;setLibraryLoaded\(!timeLimitEnabled\);setLibraryRefreshError\(false\);\s*setPrivateToken\(token\)/);
+  assert.match(app,/setLibraryShelf\("all"\);setLibraryAge\("all"\);\s*setLibraryQuery\(""\);setLibrarySort\("newest"\);setFavoritesOnly\(false\);\s*libraryLoadedRef\.current=false;setLibraryLoaded\(false\);setPrivateToken\(null\)/);
 });
 
 test("Reader cover thumbnails expose the book title and completion state",()=>{
