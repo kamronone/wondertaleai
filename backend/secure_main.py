@@ -1393,9 +1393,9 @@ def external_photo_transfer_consent_active(owner:str,c=None)->bool:
 
 
 class ExternalPhotoTransferConsentRequest(BaseModel):
-    agreed: bool
+    agreed: bool=Field(strict=True)
     policy_version: str=Field(min_length=1,max_length=64)
-    acknowledged_provider_transfer: bool=False
+    acknowledged_provider_transfer: bool=Field(default=False,strict=True)
 
 
 @app.get("/api/photos/external-transfer-consent")
@@ -1407,7 +1407,7 @@ def get_external_photo_transfer_consent(owner:str=Depends(current_parent)):
 
 @app.post("/api/photos/external-transfer-consent")
 def update_external_photo_transfer_consent(body:ExternalPhotoTransferConsentRequest,
-                                          owner:str=Depends(current_parent)):
+                                          owner:str=Depends(current_parent),authorization:str|None=Header(default=None)):
     """Parent explicitly opts into potential external processing or revokes it.
 
     Never calls a provider. No upload feature is enabled by giving consent.
@@ -1417,12 +1417,10 @@ def update_external_photo_transfer_consent(body:ExternalPhotoTransferConsentRequ
     if body.agreed and body.acknowledged_provider_transfer is not True:
         raise HTTPException(422,"Explicit external provider acknowledgement required")
     now=datetime.now(timezone.utc).isoformat()
+    sid=_authenticated_session(authorization)
     with connection() as c:
-        if IS_PG:
-            if not sql(c,"SELECT id FROM parents WHERE id=? FOR UPDATE",(owner,)).fetchone():
-                raise HTTPException(404,"Parent not found")
-        else:
-            c.execute("BEGIN IMMEDIATE")
+        if not lock_active_parent_session(c,sql,IS_PG,owner,sid,int(time.time())):
+            raise HTTPException(401,"Invalid session")
         if body.agreed and not photo_consent_active(owner,c):
             raise HTTPException(403,"Photo-specific parental consent is required")
         if body.agreed:
@@ -1599,12 +1597,13 @@ def expire_photo_references(c,owner):
 
 
 @app.post("/api/photos/reference",status_code=201)
-async def upload_photo_reference(request:Request,owner:str=Depends(current_parent)):
+async def upload_photo_reference(request:Request,owner:str=Depends(current_parent),authorization:str|None=Header(default=None)):
     """Temporarily keep one sanitized portrait for one parent, never send to AI.
 
     Raw request streaming avoids multipart spooling raw child photographs to disk.
     This route is disabled by default and impossible in preview/production.
     """
+    sid=_authenticated_session(authorization)
     if not photo_reference_upload_enabled():
         raise HTTPException(503,"Photo uploads are unavailable")
     if (request.headers.get("content-type","").split(";")[0].strip().lower()
@@ -1632,10 +1631,8 @@ async def upload_photo_reference(request:Request,owner:str=Depends(current_paren
     now=int(time.time())
     expires=now+PHOTO_REFERENCE_TTL_SECONDS
     with connection() as c:
-        if IS_PG:
-            sql(c,"SELECT id FROM parents WHERE id=? FOR UPDATE",(owner,)).fetchone()
-        else:
-            c.execute("BEGIN IMMEDIATE")
+        if not lock_active_parent_session(c,sql,IS_PG,owner,sid,int(time.time())):
+            raise HTTPException(401,"Invalid session")
         expire_photo_references(c,owner)
         if not photo_consent_active(owner,c):
             raise HTTPException(403,"Photo-specific parental consent is required")
@@ -1801,13 +1798,12 @@ def private_book_photo_page_preview(book_id:str,page_number:int,
 
 
 @app.delete("/api/photos/reference",status_code=204)
-def delete_photo_reference(owner:str=Depends(current_parent)):
+def delete_photo_reference(owner:str=Depends(current_parent),authorization:str|None=Header(default=None)):
     # Permit deleting already stored data even after disabling the upload feature.
+    sid=_authenticated_session(authorization)
     with connection() as c:
-        if IS_PG:
-            sql(c,"SELECT id FROM parents WHERE id=? FOR UPDATE",(owner,)).fetchone()
-        else:
-            c.execute("BEGIN IMMEDIATE")
+        if not lock_active_parent_session(c,sql,IS_PG,owner,sid,int(time.time())):
+            raise HTTPException(401,"Invalid session")
         sql(c,"DELETE FROM photo_reference_temp WHERE owner_id=?",(owner,))
         sql(c,"DELETE FROM photo_mock_assets WHERE owner_id=?",(owner,))
         sql(c,"UPDATE photo_illustration_requests SET status='cancelled' WHERE owner_id=? AND status='pending_review'",(owner,))
@@ -1816,7 +1812,7 @@ def delete_photo_reference(owner:str=Depends(current_parent)):
 
 
 class PhotoConsentRequest(BaseModel):
-    agreed: bool
+    agreed: bool=Field(strict=True)
     policy_version: str=Field(min_length=1,max_length=64)
 
 
@@ -1828,17 +1824,15 @@ def get_photo_consent(owner:str=Depends(current_parent)):
 
 
 @app.post("/api/photos/consent")
-def update_photo_consent(body:PhotoConsentRequest,owner:str=Depends(current_parent)):
+def update_photo_consent(body:PhotoConsentRequest,owner:str=Depends(current_parent),authorization:str|None=Header(default=None)):
     """Explicit opt-in or revocation. Never triggers uploads or provider calls."""
     if body.policy_version!=PHOTO_CONSENT_VERSION:
         raise HTTPException(422,"Photo consent policy version is outdated")
     now=datetime.now(timezone.utc).isoformat()
+    sid=_authenticated_session(authorization)
     with connection() as c:
-        if IS_PG:
-            if not sql(c,"SELECT id FROM parents WHERE id=? FOR UPDATE",(owner,)).fetchone():
-                raise HTTPException(404,"Parent not found")
-        else:
-            c.execute("BEGIN IMMEDIATE")
+        if not lock_active_parent_session(c,sql,IS_PG,owner,sid,int(time.time())):
+            raise HTTPException(401,"Invalid session")
         if body.agreed:
             sql(c,("INSERT INTO photo_parent_consent(owner_id,policy_version,granted_at,revoked_at) "
                    "VALUES(?,?,?,NULL) ON CONFLICT(owner_id) DO UPDATE SET "
@@ -1878,7 +1872,7 @@ def illustration_consent_active(owner:str,c=None)->bool:
 
 
 class IllustrationConsentRequest(BaseModel):
-    agreed: bool
+    agreed: bool=Field(strict=True)
     policy_version: str=Field(min_length=1,max_length=64)
 
 
@@ -1888,7 +1882,7 @@ def get_illustration_consent(owner:str=Depends(current_parent)):
 
 
 @app.post("/api/illustrations/consent")
-def update_illustration_consent(body:IllustrationConsentRequest,owner:str=Depends(current_parent)):
+def update_illustration_consent(body:IllustrationConsentRequest,owner:str=Depends(current_parent),authorization:str|None=Header(default=None)):
     """Explicit opt-in or revocation by the signed-in parent.
 
     Revocation removes unstarted jobs and quarantines in-flight jobs, without
@@ -1897,12 +1891,10 @@ def update_illustration_consent(body:IllustrationConsentRequest,owner:str=Depend
     if body.policy_version!=ILLUSTRATION_CONSENT_VERSION:
         raise HTTPException(422,"Consent policy version is outdated")
     now=datetime.now(timezone.utc).isoformat()
+    sid=_authenticated_session(authorization)
     with connection() as c:
-        if IS_PG:
-            if not sql(c,"SELECT id FROM parents WHERE id=? FOR UPDATE",(owner,)).fetchone():
-                raise HTTPException(404,"Parent not found")
-        else:
-            c.execute("BEGIN IMMEDIATE")
+        if not lock_active_parent_session(c,sql,IS_PG,owner,sid,int(time.time())):
+            raise HTTPException(401,"Invalid session")
         if body.agreed:
             sql(c,("INSERT INTO illustration_parent_consent(owner_id,policy_version,granted_at,revoked_at) "
                    "VALUES(?,?,?,NULL) ON CONFLICT(owner_id) DO UPDATE SET policy_version=excluded.policy_version,granted_at=excluded.granted_at,revoked_at=NULL"),
@@ -2142,8 +2134,11 @@ def read_private_character_page(request_id:str,owner:str=Depends(current_family_
 
 
 @app.delete("/api/me",status_code=204)
-def delete_account(owner:str=Depends(current_parent)):
+def delete_account(owner:str=Depends(current_parent),authorization:str|None=Header(default=None)):
+    sid=_authenticated_session(authorization)
     with connection() as c:
+        if not lock_active_parent_session(c,sql,IS_PG,owner,sid,int(time.time())):
+            raise HTTPException(401,"Invalid session")
         # Login throttling uses a keyed email digest rather than a foreign key,
         # so ON DELETE CASCADE cannot remove its record automatically.
         row=sql(c,"SELECT email FROM parents WHERE id=?",(owner,)).fetchone()
