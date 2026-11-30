@@ -25,8 +25,22 @@ export function playNarration(audio:AudioContext,destination:MediaStreamAudioDes
  source.buffer=buffer;
  gain.gain.value=.78;
  source.connect(gain).connect(destination);
- source.onended=()=>{source.disconnect();gain.disconnect();};
- source.start(audio.currentTime,0,duration);
+ let closed=false;
+ const release=()=>{
+  if(closed)return;
+  closed=true;
+  source.onended=null;
+  source.disconnect();gain.disconnect();
+ };
+ source.onended=release;
+ try{source.start(audio.currentTime,0,duration);}
+ catch(error){release();throw error;}
+ // Explicit scene-boundary cancellation prevents a lagging audio clock
+ // from leaking narration into the next scene.
+ return ()=>{
+  if(closed)return;
+  try{source.stop();}finally{release();}
+ };
 }
 
 

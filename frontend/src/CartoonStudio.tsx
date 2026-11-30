@@ -190,6 +190,7 @@ async function recordLocalMontage(scenes:ExportScene[],duration:ExportDuration,c
   }
   for(let i=0;i<scenes.length;i++){
    if(signal.aborted||document.hidden)throw new Error("Cancelled");
+   if(audio&&audio.state!=="running")throw new Error("Audio interrupted");
    if(recordingError)throw recordingError;
    const scene=scenes[i],frame=frames[i];
    const seconds=exportSceneSeconds(scene,duration);
@@ -219,9 +220,11 @@ async function recordLocalMontage(scenes:ExportScene[],duration:ExportDuration,c
     if(audio&&destination&&narrationBuffer)playNarration(audio,destination,narrationBuffer,totalSeconds);
    }
    const clip=sceneBuffers.get(scene.number);
-   if(audio&&destination&&clip)playNarration(audio,destination,clip,seconds);
+   const stopSceneNarration=audio&&destination&&clip?playNarration(audio,destination,clip,seconds):undefined;
    const refresh=window.setInterval(draw,motion==="cinematic"?42:100);
-   try{await waitFrame(seconds*1000,signal);}finally{window.clearInterval(refresh);}
+   try{await waitFrame(seconds*1000,signal);}
+   finally{window.clearInterval(refresh);stopSceneNarration?.();}
+   if(audio&&audio.state!=="running")throw new Error("Audio interrupted");
    if(recordingError)throw recordingError;
    if(active.state!=="recording")throw new Error("Recording stopped early");
    onProgress(Math.min(99,Math.round((i+1)/scenes.length*100)));

@@ -80,3 +80,37 @@ test("each voice clip is played for its scene and the two modes are exclusive",(
  assert.ok(studio.includes('narrationMode==="whole"?narration:null'));
  assert.ok(studio.includes("sceneText={selectedScene.text}"));
 });
+
+
+test("scene narration can be stopped once at the video boundary",()=>{
+ let stops=0,disconnects=0;
+ const gain={gain:{value:0},connect:()=>{},disconnect:()=>disconnects++};
+ const source={connect:()=>gain,disconnect:()=>disconnects++,start:()=>{},stop:()=>stops++};
+ const audio={currentTime:4,createBufferSource:()=>source,createGain:()=>gain};
+ const stop=playNarration(audio,{}, {duration:30},10);
+ stop();stop();
+ assert.equal(stops,1);assert.equal(disconnects,2);assert.equal(source.onended,null);
+});
+
+test("naturally completed voice is not stopped or disconnected twice",()=>{
+ let stops=0,disconnects=0;
+ const gain={gain:{value:0},connect:()=>{},disconnect:()=>disconnects++};
+ const source={connect:()=>gain,disconnect:()=>disconnects++,start:()=>{},stop:()=>stops++};
+ const stop=playNarration({currentTime:0,createBufferSource:()=>source,createGain:()=>gain},{},{duration:1},6);
+ source.onended();stop();
+ assert.equal(stops,0);assert.equal(disconnects,2);
+});
+
+test("failed playback start releases connected audio nodes",()=>{
+ let disconnects=0;
+ const gain={gain:{value:0},connect:()=>{},disconnect:()=>disconnects++};
+ const source={connect:()=>gain,disconnect:()=>disconnects++,start:()=>{throw Error("Start failed");}};
+ assert.throws(()=>playNarration({currentTime:0,createBufferSource:()=>source,createGain:()=>gain},{},{duration:1},6),/Start failed/);
+ assert.equal(disconnects,2);
+});
+
+test("export stops scene voice even when the scene wait fails",()=>{
+ const studio=read("../src/CartoonStudio.tsx");
+ assert.ok(studio.includes("finally{window.clearInterval(refresh);stopSceneNarration?.();}"));
+ assert.ok(studio.includes('if(audio&&audio.state!=="running")throw new Error("Audio interrupted")'));
+});
