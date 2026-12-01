@@ -779,6 +779,77 @@ def test_illustration_processing_job_cannot_resume_after_consent_revocation(monk
         assert secure_main.sql(c,"SELECT status FROM illustration_jobs WHERE id=?",(job_id,)).fetchone()[0]=="needs_review"
 
 
+
+def test_openai_illustration_pilot_full_private_lifecycle(monkeypatch):
+    import base64
+    import json
+    import uuid
+    from io import BytesIO
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    from PIL import Image
+    import illustration_worker as worker
+
+    email="image-adapter-"+uuid.uuid4().hex+"@example.com"
+    token=signup(email)
+    outsider=signup("image-outsider-"+uuid.uuid4().hex+"@example.com")
+    monkeypatch.setenv("AI_ALLOWED_EMAILS",email)
+    monkeypatch.setenv("ENABLE_AI_ILLUSTRATIONS","true")
+    monkeypatch.setenv("ENABLE_AI_ILLUSTRATIONS_WORKER","true")
+    monkeypatch.setenv("MAX_ILLUSTRATIONS_PER_DAY","1")
+    monkeypatch.setenv("MAX_PARENT_ILLUSTRATIONS_PER_DAY","1")
+    monkeypatch.setenv("ILLUSTRATION_EMERGENCY_STOP","false")
+    monkeypatch.setattr(worker,"illustration_emergency_paused",lambda connection=None:False)
+    consent=client.post("/api/illustrations/consent",headers=headers(token),
+        json={"agreed":True,"policy_version":"illustration-pilot-v1"})
+    assert consent.status_code==200,consent.text
+    saved=client.post("/api/books",headers=headers(token),json={
+        "title":"Fictional forest","child_name":"PrivateSyntheticName","age":7,
+        "story":json.dumps({"pages":[{"number":1,"text":"PrivateSyntheticChapterMarker"}]})
+    })
+    assert saved.status_code==201,saved.text
+    book_id=saved.json()["id"]
+    queued=client.post("/api/illustrations/jobs",headers=headers(token),json={
+        "book_id":book_id,"page_number":1,"style":"watercolor"})
+    assert queued.status_code==202,queued.text
+    job_id=queued.json()["id"]
+    out=BytesIO()
+    Image.new("RGB",(64,64),"white").save(out,format="PNG")
+    png=out.getvalue()
+    sdk=Mock()
+    sdk.max_retries=0
+    sdk.images.generate.return_value=SimpleNamespace(data=[
+        SimpleNamespace(b64_json=base64.b64encode(png).decode("ascii"))])
+    sdk.moderations.create.return_value=SimpleNamespace(results=[SimpleNamespace(flagged=False)])
+    review=Mock(return_value=True)
+    monkeypatch.setattr(secure_main,"APP_ENV","preview")
+    monkeypatch.delenv("ENABLE_OPENAI_ILLUSTRATION_ADAPTER",raising=False)
+    import pytest
+    with pytest.raises(RuntimeError,match="pilot disabled"):
+        worker.process_one_openai_illustration_job(client=sdk,model="gpt-image-2.5-flare",independent_image_review=review)
+    sdk.images.generate.assert_not_called()
+    monkeypatch.setenv("ENABLE_OPENAI_ILLUSTRATION_ADAPTER","true")
+    with pytest.raises(ValueError,match="review required"):
+        worker.process_one_openai_illustration_job(client=sdk,model="gpt-image-2.5-flare",independent_image_review=None)
+    sdk.images.generate.assert_not_called()
+    assert worker.process_one_openai_illustration_job(client=sdk,model="gpt-image-2.5-flare",independent_image_review=review)==job_id
+    sdk.images.generate.assert_called_once()
+    assert sdk.moderations.create.call_count==2
+    review.assert_called_once_with(png)
+    prompt=sdk.images.generate.call_args.kwargs["prompt"]
+    for private in ("PrivateSyntheticName","PrivateSyntheticChapterMarker",email,book_id):
+        assert private not in prompt
+    media="/api/illustrations/media/"+job_id
+    response=client.get(media,headers=headers(token))
+    assert response.status_code==200,response.text
+    assert response.headers["content-type"]=="image/png"
+    assert response.headers["cache-control"]=="private, no-store"
+    assert client.get(media).status_code==401
+    assert client.get(media,headers=headers(outsider)).status_code==404
+    assert worker.process_one_openai_illustration_job(client=sdk,model="gpt-image-2.5-flare",independent_image_review=review) is None
+    sdk.images.generate.assert_called_once()
+
+
 def test_invalid_private_input_never_echoes_submitted_values():
     # Synthetic sentinels only. No real credentials or child data.
     secret = "synthetic-password-marker"

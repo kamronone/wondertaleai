@@ -1,7 +1,7 @@
 """Experimental one-shot private illustration worker; never starts itself.
 
-No image-provider adapter is shipped. The operator must explicitly inject
-both an independent content moderator and a renderer. A reservation is never
+The operator must explicitly inject the content gates and renderer.
+The optional OpenAI adapter is not started by this module. A reservation is never
 automatically refunded or retried after the renderer can have been called.
 """
 import os
@@ -231,3 +231,25 @@ def process_one_illustration_job(
         # No automatic retry or refund; the provider may have charged.
         _finish(job_id,"needs_review")
     return job_id
+
+
+def process_one_openai_illustration_job(*,client,model:str,independent_image_review:Callable[[bytes],bool])->str|None:
+    """Explicit one-shot pilot integration, never an API route or scheduler.
+
+    The operator must supply an independently reviewed, zero-retry client
+    and a separate image review gate. No default client or model is created.
+    """
+    if db.APP_ENV!="preview" or os.getenv("ENABLE_OPENAI_ILLUSTRATION_ADAPTER","false").lower()!="true":
+        raise RuntimeError("OpenAI illustration pilot disabled")
+    if not callable(independent_image_review):
+        raise ValueError("Independent image review required")
+    if type(getattr(client,"max_retries",None)) is not int or client.max_retries!=0:
+        raise ValueError("Provider retries must be disabled")
+    from openai_illustration_adapter import OpenAIIllustrationAdapter
+    adapter=OpenAIIllustrationAdapter(client,model=model)
+
+    def review(payload:bytes)->bool:
+        return adapter.moderate_image(payload) is True and independent_image_review(payload) is True
+
+    return process_one_illustration_job(
+        renderer=adapter.render,moderator=adapter.moderate_prompt,image_moderator=review)
