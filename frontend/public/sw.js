@@ -167,9 +167,13 @@ async function servePublicAsset(request, pathname) {
 
 self.addEventListener("fetch", event => {
   const request = event.request;
-  if (request.method !== "GET" || request.headers.has("Authorization") || request.cache === "no-store" || request.cache === "reload") return;
+  if (request.method !== "GET" || request.headers.has("Authorization")) return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || PRIVATE_PATH.test(url.pathname)) return;
+
+  // Explicit refreshes bypass all cached content; the film handler also
+  // handles these flags without synthesizing a cached range.
+  if ((request.cache === "no-store" || request.cache === "reload") && !/^\/cartoons\/(three-pigs|red-hood)\/(film-(ru|uz|en)\.mp4|(ru|uz|en)\.vtt)$/.test(url.pathname)) return;
 
   if (request.mode === "navigate") {
     event.respondWith(

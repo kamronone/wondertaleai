@@ -56,7 +56,7 @@ def test_parallel_billing(scenario):
                 barrier.wait()
                 try:
                     if scenario=="quota":
-                        return reserve_generation(conn,"alice",f"race_parallel_{i}",now)["may_start"]
+                        return reserve_generation(conn,"alice",f"race_quota_parallel_{i:04}",now)["may_start"]
                     if scenario=="payment":
                         return confirm_sandbox_order(conn,"alice",order,"race-event","race-tx",3900000,now)
                     owner=("bob","carol")[i]
