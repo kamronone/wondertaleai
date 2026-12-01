@@ -57,6 +57,7 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:4173/ > /dev/null
           node scripts/browser-ui-smoke.mjs http://127.0.0.1:4173
+          node scripts/browser-pwa-offline.mjs http://127.0.0.1:4173
       - name: Keep isolated preview build for troubleshooting
         uses: actions/upload-artifact@v4
         with:

@@ -20,3 +20,17 @@ test, production penetration test, or verification of live AI or payment
 providers. No real accounts or provider calls are needed for these scenarios.
 Public release remains subject to the legal, data protection and real-device
 gates; the working branch must not be promoted automatically.
+
+
+## Extended browser verification
+
+Revision 69539f97ed6d6ef43796649de8895ad41f7800ad passed frontend run
+46579392347 (898 tests plus all four expanded browser scenarios) and all
+four backend jobs in run 46579392389. Fictional story creation, consent,
+storage, page progress, reader settings, reload and deletion passed.
+The new Chromium PWA test allows Service Workers, verifies the stamped
+cache and controlled document, closes the first page, disables the network,
+opens a fresh page, checks the saved demo story and turns a page offline.
+It also rejects private and cross-origin cache entries and checks that an
+offline API request cannot receive a cached shell. Its result is pending.
+This is not a physical-device installation or a browser-process restart.
