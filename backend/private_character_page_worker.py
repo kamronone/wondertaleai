@@ -12,7 +12,7 @@ import time
 from typing import Any, Callable
 
 import secure_main as db
-from photo_illustration_budget import _gate as budget_gate, reserve_photo_attempt_budget
+from photo_illustration_budget import _gate as budget_gate, reserve_photo_attempt_budget, PhotoBudgetDenied
 from private_character_sheet_store import (
     _transaction, _snapshot, _id, CharacterSheetUnavailable,
 )
@@ -122,6 +122,10 @@ def process_character_page_request(
             return {"state": "ready", "provider_invoked": False}
         if _page_record_exists(c, owner, rid):
             raise CharacterSheetUnavailable("Existing page requires reconciliation")
+        # A failed earlier edit must not cause additional external moderation.
+        if db.sql(c, "SELECT 1 FROM photo_ai_attempt_reservations "
+                  "WHERE request_id=? AND owner_id=?", (rid, owner)).fetchone():
+            raise PhotoBudgetDenied("A photo attempt was already reserved")
 
     def permission():
         try:

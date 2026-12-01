@@ -109,6 +109,17 @@ def process_character_sheet_request(
                 raise CharacterSheetUnavailable("Character sheet attempt requires reconciliation")
         return {"state": "ready", "provider_invoked": False}
 
+    # Do not send a portrait to moderation again after an uncertain attempt.
+    with _transaction(owner) as c:
+        budget_gate(c)
+        if _snapshot(c, owner, rid) != expected:
+            raise CharacterSheetUnavailable("Private request changed")
+        book, style, hero, _, _, _ = expected
+        if db.sql(c, "SELECT 1 FROM photo_sheet_attempts WHERE owner_id=? "
+                  "AND book_id=? AND style=? AND hero_mode=?",
+                  (owner, book, style, hero)).fetchone():
+            raise PermissionError("Previous character sheet attempt requires reconciliation")
+
     def permission():
         try:
             _worker_gate()

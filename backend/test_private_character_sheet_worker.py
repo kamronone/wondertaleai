@@ -49,8 +49,12 @@ def test_failed_provider_is_not_retried_on_other_page(worker_context):
     kwargs["client"] = SimpleNamespace(max_retries=0, images=SimpleNamespace(edit=fail))
     with pytest.raises(TimeoutError):
         worker.process_character_sheet_request(owner, source, **kwargs)
-    with pytest.raises(PermissionError):
+    reviews=[]
+    for key in ("source_moderator","prompt_moderator","image_moderator"):
+        kwargs[key]=lambda data: reviews.append(True) or True
+    with pytest.raises(PermissionError,match="requires reconciliation"):
         worker.process_character_sheet_request(owner, page, **kwargs)
+    assert reviews == []
     assert calls == [True]
     with db.connection() as c:
         assert db.sql(c, "SELECT state FROM photo_sheet_attempts").fetchone()[0] == "needs_review"
