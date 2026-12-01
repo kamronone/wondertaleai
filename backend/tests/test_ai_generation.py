@@ -344,3 +344,44 @@ def test_real_sdk_wire_contract_without_provider_network(monkeypatch,scenario):
         "timeout":["/v1/moderations","/v1/responses"],
     }
     assert [path for path,_ in calls]==expected[scenario]
+
+
+@pytest.mark.parametrize("old,new",[
+    ("Shirin choy, o‘rmon, g‘alaba","Şirin çoy, örmon, ğalaba"),
+    ("SH CH Oʻ Gʼ o' g`","Ş Ç Ö Ğ ö ğ"),
+    ("Shahnoza va Chingiz chiroqni yoqdi","Shahnoza va Chingiz çiroqni yoqdi"),
+    ("Shahnozaning chirog‘i","Şahnozaning çiroği"),
+])
+def test_generated_uzbek_letter_conversion(old,new):
+    from ai_generation import normalize_generated_uzbek
+    assert normalize_generated_uzbek(old,["Shahnoza","Chingiz"])==new
+
+
+def test_uzbek_ai_output_uses_selected_alphabet_without_editing_input(monkeypatch):
+    from unittest.mock import Mock
+    monkeypatch.setenv("ENABLE_TEXT_AI","true")
+    monkeypatch.setenv("ENABLE_STORY_MODERATION","false")
+    client=Mock()
+    pages=[f"Shahnoza chiroq bilan o‘rmonda do‘stlariga yordam berdi. Ular g‘alaba haqida gaplashdilar. Sahifa {i}." for i in range(1,9)]
+    client.responses.create.return_value=SimpleNamespace(output_text=json.dumps({
+        "title":"Shahnoza va sehrli chiroq","language":"uz","pages":pages
+    },ensure_ascii=False),status="completed",output=None)
+    request=GenerateStoryInput(name="Shahnoza",age=7,language="uz",idea="O‘rmonda do‘stlar bilan chiroq topish")
+    story=generate_story(request,client=client)
+    assert story.title=="Shahnoza va sehrli çiroq"
+    assert all("Shahnoza çiroq bilan örmonda döstlariga" in page and "ğalaba" in page for page in story.pages)
+    assert json.loads(client.responses.create.call_args.kwargs["input"])["idea"]==request.idea
+
+
+def test_uzbek_conversion_revalidates_duplicate_pages(monkeypatch):
+    from unittest.mock import Mock
+    monkeypatch.setenv("ENABLE_TEXT_AI","true")
+    monkeypatch.setenv("ENABLE_STORY_MODERATION","false")
+    client=Mock()
+    first="Amir chiroq topdi va o‘rmonda do‘stlari bilan yangi sarguzashtga tayyorlandi."
+    pages=[first,first.replace("ch","ç").replace("o‘","ö").replace("sh","ş")]+CHAPTERS[:6]
+    client.responses.create.return_value=SimpleNamespace(output_text=json.dumps({
+        "title":"Amir va chiroq","language":"uz","pages":pages
+    }),status="completed",output=None)
+    with pytest.raises(ValueError,match="valid story"):
+        generate_story(GenerateStoryInput(name="Amir",age=7,language="uz",idea="Sehrli o‘rmonda sarguzasht"),client=client)

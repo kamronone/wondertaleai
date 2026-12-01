@@ -94,6 +94,32 @@ def validate_generated_story(raw: str,lang:Language,pages_expected:Literal[8,12,
     except (ValueError,ValidationError,IndexError,KeyError) as exc:
         raise ValueError("Model did not return a valid story") from exc
 
+
+# WonderTale's selected Uzbek display alphabet, not a legal spelling claim.
+# Only generated Uzbek prose is converted. Names supplied by the parent
+# are preserved, as are the original request and previously saved books.
+_UZBEK_LEGACY_LETTERS = re.compile(r"[OoGg][‘’ʻʼ'`]|sh|ch", re.IGNORECASE)
+_UZBEK_LETTER_MAP = {"o":"ö","g":"ğ","sh":"ş","ch":"ç"}
+
+
+def normalize_generated_uzbek(value: str, names: list[str]) -> str:
+    def convert(match):
+        old=match.group(0)
+        key=old[0].lower() if old[0].lower() in ("o","g") else old.lower()
+        letter=_UZBEK_LETTER_MAP[key]
+        return letter.upper() if old[0].isupper() else letter
+    # Keep exact supplied names and their case variants, including names with
+    # internal punctuation or spaces. Do not protect arbitrary input prose.
+    protected=sorted({name.strip() for name in names if name.strip()},key=lambda name:(-len(name),name))
+    if not protected:
+        return _UZBEK_LEGACY_LETTERS.sub(convert,value)
+    pattern=re.compile(r"(?<!\w)("+ "|".join(re.escape(name) for name in protected)+r")(?!\w)",re.IGNORECASE)
+    parts=pattern.split(value)
+    return "".join(part if index%2 else _UZBEK_LEGACY_LETTERS.sub(convert,part)
+                   for index,part in enumerate(parts))
+
+
+
 _UNFINISHED_ENDINGS = {
     "ru": r"(?:продолжение следует|конец первой части)",
     "uz": r"(?:davomi bor|davomi kutilmoqda|birin[çc]hi qism tugadi|birinçi qism tugadi)",
@@ -204,7 +230,7 @@ def generate_story(data:GenerateStoryInput,client=None,*,continuation:StoryConti
         # whether a story was created, so retry explicitly from the UI instead.
         client=OpenAI(timeout=95,max_retries=0)
 
-    lng={"ru":"Russian","uz":"Uzbek in the reformed 2026 Latin alphabet (Ş ş, Ç ç, Ö ö, Ğ ğ; never write old sh, ch, oʻ, gʻ letter forms)","en":"English"}[data.language]
+    lng={"ru":"Russian","uz":"Uzbek in WonderTale's selected Latin spelling (Ş ş, Ç ç, Ö ö, Ğ ğ instead of sh, ch, oʻ, gʻ; preserve supplied character names exactly)","en":"English"}[data.language]
     other=[name.strip() for name in data.other_heroes if name.strip()]
     if any(len(name)>45 for name in other):
         raise ValueError("Hero names must be 45 characters or shorter")
@@ -268,6 +294,14 @@ def generate_story(data:GenerateStoryInput,client=None,*,continuation:StoryConti
     )
     output=_completed_story_text(response,require_envelope=require_envelope)
     story=validate_generated_story(output,data.language,data.pages_count)
+    if data.language=="uz":
+        # Revalidate after conversion: previously different pages may become
+        # identical. Moderate the exact converted text before returning it.
+        names=[data.name,*other]
+        converted={"title":normalize_generated_uzbek(story.title,names),
+                   "language":"uz",
+                   "pages":[normalize_generated_uzbek(page,names) for page in story.pages]}
+        story=validate_generated_story(json.dumps(converted,ensure_ascii=False),"uz",data.pages_count)
     if require_quality:
         validate_story_quality(story)
         validate_chapter_variety(story.pages, continuation.chapters if continuation is not None else ())
