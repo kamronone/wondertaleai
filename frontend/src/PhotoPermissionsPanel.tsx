@@ -1,3 +1,4 @@
+import "./photo-permissions.css";
 import {useEffect,useRef,useState} from "react";
 import type {Lang} from "./i18n";
 import {getPhotoConsent,setPhotoConsent,type PhotoConsent} from "./photo_consents";

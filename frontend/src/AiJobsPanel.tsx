@@ -1,3 +1,4 @@
+import "./ai-jobs.css";
 import {useCallback,useEffect,useRef,useState} from "react";
 import type {Lang} from "./i18n";
 import {cancelAiJob,listAiJobs,type AiJob,type AiJobStatus} from "./ai_jobs";

@@ -47,3 +47,11 @@ test("online account and developer-only panels are deferred with session-scoped 
  assert.ok(main.includes('from "./PrivateReaderIllustration"'));
  assert.ok(main.includes('from "./BookIllustrationOverview"'));
 });
+
+test("online-only panels own their styles instead of growing the initial CSS bundle",()=>{
+ for(const [component,css] of [["AiJobsPanel","ai-jobs.css"],["PhotoPermissionsPanel","photo-permissions.css"]]){
+  assert.ok(!main.includes('import "./'+css+'"'));
+  assert.ok(read("../src/"+component+".tsx").includes('import "./'+css+'"'));
+  assert.ok(main.includes('React.lazy(()=>import("./'+component+'")'));
+ }
+});

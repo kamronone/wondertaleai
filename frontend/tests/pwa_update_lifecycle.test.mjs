@@ -6,15 +6,15 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {stampWorker} from "../scripts/stamp-sw.mjs";
 const source=await readFile(new URL("../public/sw.js",import.meta.url),"utf8");
-function harness({fail=false,keys=[]}={}){
- const handlers={},deleted=[],opened=[];
+function harness({fail=false,keys=[],entry="",failStudio=false}={}){
+ const handlers={},deleted=[],opened=[],installed=[];
  let forced=0,claimed=0;
  const self={addEventListener(name,fn){handlers[name]=fn;},skipWaiting(){forced++;},clients:{claim(){claimed++;}}};
- const store={async addAll(paths){if(fail&&paths.some(p=>p.startsWith("/assets/")))throw Error("entry failed");},async match(path){return {text:async()=>path==="/index.html"?'<script src="/assets/index-abc.js"></script>':""};},async add(){}};
+ const store={async addAll(paths){if(fail&&paths.some(p=>p.startsWith("/assets/")))throw Error("entry failed");if(failStudio&&paths.some(p=>p.includes("CartoonStudio-")))throw Error("studio failed");installed.push(...paths);},async match(path){return {text:async()=>path==="/index.html"?'<script src="/assets/index-abc.js"></script>':entry};},async add(){}};
  const caches={async open(name){opened.push(name);return store;},async keys(){return keys;},async delete(name){deleted.push(name);}};
  vm.runInNewContext(source,{self,caches,URL,Response});
  function dispatch(name){let p;handlers[name]({waitUntil(value){p=value;}});return p;}
- return {dispatch,deleted,opened,forced:()=>forced,claimed:()=>claimed};
+ return {dispatch,deleted,opened,installed,forced:()=>forced,claimed:()=>claimed};
 }
 test("successful install does not force activation or delete any cache",async()=>{
  const h=harness();await h.dispatch("install");assert.deepEqual(h.opened,["wondertale-public-v25"]);assert.equal(h.forced(),0);assert.deepEqual(h.deleted,[]);
@@ -37,4 +37,14 @@ test("identical builds stamp identically; changed public art or JS changes cache
 test("invalid output fails closed before stamping",async()=>{
  const dir=await mkdtemp(join(tmpdir(),"wt-build-"));
  try{await writeFile(join(dir,"sw.js"),source);await assert.rejects(stampWorker(dir),/Missing built HTML/);await writeFile(join(dir,"index.html"),"shell");await writeFile(join(dir,"sw.js"),"invalid");await assert.rejects(stampWorker(dir),/exactly one/);}finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test("offline shell installs lazy studio JS and CSS without preloading online admin panels",async()=>{
+ const entry='["assets/CartoonStudio-abc.js","assets/CartoonStudio-xyz.css","assets/CartoonStudio-abc.js","assets/AiJobsPanel-abc.js","assets/PhotoPermissionsPanel-abc.css"]';
+ const h=harness({entry});await h.dispatch("install");
+ assert.equal(h.installed.filter(path=>path==="/assets/CartoonStudio-abc.js").length,1);
+ assert.ok(h.installed.includes("/assets/CartoonStudio-xyz.css"));
+ assert.ok(!h.installed.some(path=>/AiJobsPanel|PhotoPermissionsPanel/.test(path)));
+ const broken=harness({entry,failStudio:true});await assert.rejects(broken.dispatch("install"),/studio failed/);
+ assert.equal(broken.forced(),0);assert.deepEqual(broken.deleted,[]);
 });
