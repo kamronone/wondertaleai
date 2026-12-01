@@ -690,6 +690,47 @@ def test_illustrations_feature_disabled_and_cors_key_allowed(monkeypatch):
     assert "idempotency-key" in allowed
 
 
+
+def test_text_ai_cors_preflight_allows_only_configured_origins():
+    path = "/api/books/generate"
+    request_headers = {
+        "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "authorization,content-type,idempotency-key",
+    }
+    allowed = client.options(path, headers={
+        **request_headers, "Origin": "http://localhost:5173",
+    })
+    assert allowed.status_code == 200, allowed.text
+    assert allowed.headers["access-control-allow-origin"] == "http://localhost:5173"
+    for header in ("authorization", "content-type", "idempotency-key"):
+        assert header in allowed.headers["access-control-allow-headers"].lower()
+    assert "access-control-allow-credentials" not in allowed.headers
+    for origin in ("https://untrusted.example", "null", "http://localhost:5173.evil.example"):
+        denied = client.options(path, headers={**request_headers, "Origin": origin})
+        assert denied.status_code == 400, (origin, denied.text)
+        assert "access-control-allow-origin" not in denied.headers
+
+
+def test_unauthenticated_text_ai_never_reaches_provider(monkeypatch):
+    monkeypatch.setenv("ENABLE_TEXT_AI", "true")
+    monkeypatch.setenv("OPENAI_API_KEY", "synthetic-key-never-used")
+    calls = []
+    def unexpected_provider(*args, **kwargs):
+        calls.append(True)
+        raise AssertionError("Unauthenticated generation reached provider")
+    monkeypatch.setattr(secure_main, "generate_story", unexpected_provider)
+    response = client.post("/api/books/generate", json={
+        "name": "Amir", "age": 7, "language": "en",
+        "idea": "A gentle adventure in a fictional garden",
+        "pages_count": 8,
+    }, headers={"Origin": "http://localhost:5173",
+                "Idempotency-Key": "synthetic-test-key-01"})
+    assert response.status_code == 401, response.text
+    assert response.headers.get("Cache-Control") == "private, no-store"
+    assert response.headers.get("access-control-allow-origin") == "http://localhost:5173"
+    assert calls == []
+
+
 def test_invalid_private_input_never_echoes_submitted_values():
     # Synthetic sentinels only. No real credentials or child data.
     secret = "synthetic-password-marker"
