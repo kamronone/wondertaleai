@@ -109,3 +109,26 @@ test("unavailable shell cache returns a network error without a private fallback
  const h=harness({offline:true,failure:"open"});
  assert.equal((await h.dispatch("/",{},"GET","reload","navigate")).type,"error");
 });
+
+
+test("installed hashed JS and CSS accept no-cache on reads but not runtime writes",async()=>{
+ for(const [url,mime] of [["/assets/index-abc123xyz.js","application/javascript"],["/assets/react-runtime-abc123xyz.js","text/javascript"],["/assets/CartoonStudio-abc123xyz.css","text/css"]]){
+  const cached=response(mime,{headers:new Headers({"Content-Type":mime,"Cache-Control":"no-cache"})});
+  const h=harness({cached,offline:true});
+  assert.equal(await h.dispatch(url),cached);
+  assert.deepEqual(h.calls,["match"]);
+  const runtime=harness({network:cached});
+  assert.equal(await runtime.dispatch(url),cached);
+  assert.equal(runtime.writes.length,0);
+ }
+});
+
+test("installed build assets still reject private, no-store and wrong MIME cache responses",async()=>{
+ const url="/assets/index-abc123xyz.js";
+ for(const [mime,policy] of [["application/javascript","private, no-cache"],["application/javascript","no-store"],["text/html","no-cache"]]){
+  const cached=response(mime,{headers:new Headers({"Content-Type":mime,"Cache-Control":policy})});
+  await assert.rejects(harness({cached,offline:true}).dispatch(url),/offline/);
+ }
+ const unhashed=response("application/javascript",{headers:new Headers({"Content-Type":"application/javascript","Cache-Control":"no-cache"})});
+ await assert.rejects(harness({cached:unhashed,offline:true}).dispatch("/assets/unversioned.js"),/offline/);
+});

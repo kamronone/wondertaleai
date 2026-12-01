@@ -51,3 +51,19 @@ non-shell routes remain excluded. The browser test no longer intercepts
 same-origin requests. Three regressions cover the changed boundary.
 These changes are not yet verified by CI; root cause of the observed
 browser error is not confirmed until the real-browser test passes.
+
+
+## Offline shell resource regression
+
+Revision 93630098f763b5ff2e9fe478c01f27dc9f6123a5: backend CI passed,
+all four online browser scenarios passed. Frontend run 46580491861
+passed the offline navigation response-from-worker, offline state and
+controller assertions, but timed out waiting for the rendered hero.
+A separate code defect was found: install precaches public hashed
+JS/CSS even when the host sends no-cache; runtime reads rejected those
+responses, requiring a network connection to execute the installed app.
+The new candidate allows revalidation-only cached hashed JS/CSS reads
+without relaxing runtime writes or private/no-store/MIME restrictions.
+Two new regression tests cover that boundary. Browser diagnostics now
+report public build resource headers and failed build requests.
+The actual offline root cause and successful rendering remain subject to CI.

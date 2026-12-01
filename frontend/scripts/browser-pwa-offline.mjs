@@ -48,7 +48,8 @@ try{
     const paths=[];
     for(const name of names)for(const request of await (await caches.open(name)).keys()){
       const url=new URL(request.url);
-      paths.push({origin:url.origin,path:url.pathname,auth:request.headers.has("Authorization")});
+      const cached=await (await caches.open(name)).match(request);
+      paths.push({origin:url.origin,path:url.pathname,auth:request.headers.has("Authorization"),policy:cached?.headers.get("Cache-Control"),mime:cached?.headers.get("Content-Type")});
     }
     return {names,paths};
   });
@@ -58,18 +59,34 @@ try{
   assert.ok(before.paths.some(item=>/^\/assets\/.*\.css$/.test(item.path)),"cached CSS");
   const privateEntry=item=>item.origin!==base.origin||item.auth||/^\/(?:api|auth|account|admin)(?:\/|$)/.test(item.path);
   assert.ok(!before.paths.some(privateEntry),"no private/cross-origin cache entries");
+  console.log("Installed public build resources",JSON.stringify(before.paths.filter(item=>/^\/assets\/.*\.(js|css)$/.test(item.path))));
   // Record the actual controller before closing the only application tab.
   assert.equal(new URL(await page.evaluate(()=>navigator.serviceWorker.controller.scriptURL)).pathname,"/sw.js");
   await page.close();
   await context.setOffline(true);
   const reopened=await context.newPage();
-  reopened.on("pageerror",error=>errors.push(error.message));
+  reopened.on("pageerror",error=>{errors.push(error.message);console.error("Offline JS error",error.message);});
+  reopened.on("requestfailed",request=>{
+    const url=new URL(request.url());
+    if(url.origin===base.origin&&url.pathname.startsWith("/assets/"))
+      console.error("Offline build resource failed",url.pathname,request.failure()?.errorText);
+  });
   reopened.setDefaultTimeout(15000);
   const response=await reopened.goto(base.origin+"/",{waitUntil:"domcontentloaded"});
   assert.ok(response?.fromServiceWorker(),"fresh offline navigation must come from the Service Worker");
   assert.equal(await reopened.evaluate(()=>navigator.onLine),false);
   assert.ok(await reopened.evaluate(()=>!!navigator.serviceWorker.controller));
-  await reopened.locator(".shell .hero").waitFor({state:"visible"});
+  try{
+    await reopened.locator(".shell .hero").waitFor({state:"visible"});
+  }catch(error){
+    console.error("Offline shell diagnostics",JSON.stringify(await reopened.evaluate(()=>({
+      rootChildren:document.getElementById("root")?.childElementCount,
+      onboarding:!!document.querySelector(".welcome-skip"),
+      scripts:[...document.querySelectorAll("script[src]")].map(script=>new URL(script.src).pathname),
+      controller:!!navigator.serviceWorker.controller
+    }))));
+    throw error;
+  }
   await reopened.locator(".offline-status-banner").waitFor({state:"visible"});
   await reopened.locator(".quick-actions > button:first-child").click();
   await reopened.locator(".library-concept-chips button:nth-child(3)").click();

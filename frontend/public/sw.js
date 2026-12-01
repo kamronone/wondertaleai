@@ -135,10 +135,15 @@ async function serveClassicPage(request, pathname) {
 }
 
 // Only complete, correctly typed public assets may enter the runtime shell cache.
-function cacheablePublicAsset(response, pathname) {
+function cacheablePublicAsset(response, pathname, installedBuildAsset = false) {
   if (!response.ok || response.status !== 200 || response.type !== "basic" || response.redirected || response.headers.has("Content-Range")) return false;
   const headers = response.headers;
-  if (/(?:^|,)\s*(?:private|no-store|no-cache)(?:\s|=|,|$)/i.test(headers.get("Cache-Control") || "")) return false;
+  const policy = headers.get("Cache-Control") || "";
+  if (/(?:^|,)\s*(?:private|no-store)(?:\s|=|,|$)/i.test(policy)) return false;
+  // Exact hashed build files are explicitly installed into a versioned cache.
+  // Vite preview and some hosts send no-cache for these public assets.
+  // Allow revalidation-only headers on installed reads, not runtime writes.
+  if (!installedBuildAsset && /(?:^|,)\s*no-cache(?:\s|=|,|$)/i.test(policy)) return false;
   const type = (headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
   const ext = pathname.split(".").pop().toLowerCase();
   const types = {
@@ -157,7 +162,8 @@ async function servePublicAsset(request, pathname) {
   try {
     cache = await caches.open(CACHE);
     const saved = await cache.match(request);
-    if (saved && cacheablePublicAsset(saved, pathname)) return saved;
+    const installedBuildAsset = /^\/assets\/[a-zA-Z0-9_-]+-[a-zA-Z0-9_-]{6,}\.(?:js|css)$/.test(pathname);
+    if (saved && cacheablePublicAsset(saved, pathname, installedBuildAsset)) return saved;
   } catch { /* Storage failure must not block a network response. */ }
   const response = await fetch(request);
   if (cache && cacheablePublicAsset(response, pathname)) {
