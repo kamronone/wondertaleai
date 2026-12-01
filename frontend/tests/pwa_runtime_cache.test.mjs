@@ -10,10 +10,10 @@ function response(type = "application/javascript", extra = {}) {
   return {ok:true, status:200, type:"basic", redirected:false,
     headers:new Headers({"Content-Type":type}), clone(){return this;}, ...extra};
 }
-function harness({network=response(), cached, failure, keys=[], offline=false} = {}) {
+function harness({network=response(), cached, canonical, failure, keys=[], offline=false} = {}) {
   const handlers = {}, writes = [], deletes = [], calls = [];
   const store = {
-    async match(request){calls.push("match");if(failure==="match")throw Error("Storage unavailable");return cached;},
+    async match(request,options){calls.push("match");if(failure==="match")throw Error("Storage unavailable");return options?.ignoreVary ? canonical : cached;},
     async put(request, value){if(failure==="put")throw Error("Quota exceeded");writes.push(value);}
   };
   const caches = {
@@ -131,4 +131,31 @@ test("installed build assets still reject private, no-store and wrong MIME cache
  }
  const unhashed=response("application/javascript",{headers:new Headers({"Content-Type":"application/javascript","Cache-Control":"no-cache"})});
  await assert.rejects(harness({cached:unhashed,offline:true}).dispatch("/assets/unversioned.js"),/offline/);
+});
+
+
+test("hashed installed resources survive browser reload without opening no-store or query boundaries",async()=>{
+ const url="/assets/index-abc123xyz.js";
+ const cached=response("text/javascript",{headers:new Headers({"Content-Type":"text/javascript","Cache-Control":"no-cache"})});
+ const h=harness({cached,offline:true});
+ assert.equal(await h.dispatch(url,{},"GET","reload"),cached);
+ assert.equal(h.dispatch(url,{},"GET","no-store"),undefined);
+ assert.equal(h.dispatch(url+"?private=synthetic",{},"GET","reload"),undefined);
+ assert.equal(h.dispatch(url,{Authorization:"Bearer synthetic"},"GET","reload"),undefined);
+ assert.equal(h.dispatch(url,{Range:"bytes=0-2"},"GET","reload"),undefined);
+ assert.deepEqual(h.calls,["match"]);
+});
+
+test("canonical hashed resource lookup handles Vary Origin but rejects private variants",async()=>{
+ const url="/assets/index-abc123xyz.js";
+ for(const vary of ["Origin","Origin, Accept-Encoding",""]){
+  const canonical=response("text/javascript",{headers:new Headers({"Content-Type":"text/javascript","Cache-Control":"no-cache","Vary":vary})});
+  const h=harness({canonical,offline:true});
+  assert.equal(await h.dispatch(url),canonical);
+  assert.deepEqual(h.calls,["match","match"]);
+ }
+ for(const vary of ["Cookie","Authorization","*","Origin, Cookie"]){
+  const canonical=response("text/javascript",{headers:new Headers({"Content-Type":"text/javascript","Vary":vary})});
+  await assert.rejects(harness({canonical,offline:true}).dispatch(url),/offline/);
+ }
 });

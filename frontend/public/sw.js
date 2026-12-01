@@ -157,12 +157,23 @@ function cacheablePublicAsset(response, pathname, installedBuildAsset = false) {
   return Object.hasOwn(types, ext) && types[ext].includes(type);
 }
 
+const isBuildAsset = pathname => /^\/assets\/[a-zA-Z0-9_-]+-[a-zA-Z0-9_-]{6,}\.(?:js|css)$/.test(pathname);
+
 async function servePublicAsset(request, pathname) {
   let cache;
   try {
     cache = await caches.open(CACHE);
-    const saved = await cache.match(request);
-    const installedBuildAsset = /^\/assets\/[a-zA-Z0-9_-]+-[a-zA-Z0-9_-]{6,}\.(?:js|css)$/.test(pathname);
+    const installedBuildAsset = isBuildAsset(pathname);
+    let saved = await cache.match(request);
+    if (!saved && installedBuildAsset) {
+      // Module requests can send Origin, while install's cache.addAll does
+      // not. A Vary: Origin response can therefore miss despite identical
+      // public bytes. Restrict the canonical lookup to exact hashed JS/CSS
+      // and reject any other Vary dimension (including cookies/auth).
+      const canonical = await cache.match(pathname, {ignoreVary: true});
+      const vary = (canonical?.headers.get("Vary") || "").split(",").map(v => v.trim().toLowerCase()).filter(Boolean);
+      if (canonical && vary.every(v => v === "origin" || v === "accept-encoding")) saved = canonical;
+    }
     if (saved && cacheablePublicAsset(saved, pathname, installedBuildAsset)) return saved;
   } catch { /* Storage failure must not block a network response. */ }
   const response = await fetch(request);
@@ -193,6 +204,14 @@ self.addEventListener("fetch", event => {
         } catch { return Response.error(); }
       })
     );
+    return;
+  }
+
+  // Content-addressed public scripts and styles cannot change under the
+  // same URL. Browser reloads must still be able to read the installed shell.
+  // Explicit no-store, range, query, and authenticated requests stay excluded.
+  if (isBuildAsset(url.pathname) && !url.search && !request.headers.has("Range") && request.cache !== "no-store") {
+    event.respondWith(servePublicAsset(request, url.pathname));
     return;
   }
 

@@ -49,7 +49,7 @@ try{
     for(const name of names)for(const request of await (await caches.open(name)).keys()){
       const url=new URL(request.url);
       const cached=await (await caches.open(name)).match(request);
-      paths.push({origin:url.origin,path:url.pathname,auth:request.headers.has("Authorization"),policy:cached?.headers.get("Cache-Control"),mime:cached?.headers.get("Content-Type")});
+      paths.push({origin:url.origin,path:url.pathname,auth:request.headers.has("Authorization"),policy:cached?.headers.get("Cache-Control"),mime:cached?.headers.get("Content-Type"),vary:cached?.headers.get("Vary"),type:cached?.type});
     }
     return {names,paths};
   });
@@ -62,8 +62,11 @@ try{
   console.log("Installed public build resources",JSON.stringify(before.paths.filter(item=>/^\/assets\/.*\.(js|css)$/.test(item.path))));
   // Record the actual controller before closing the only application tab.
   assert.equal(new URL(await page.evaluate(()=>navigator.serviceWorker.controller.scriptURL)).pathname,"/sw.js");
-  await page.close();
+  // Remove Playwright interception only after network is disabled.
+  // Routing disables HTTP caching and may alter subresource cache modes.
   await context.setOffline(true);
+  await context.unrouteAll({behavior:"wait"});
+  await page.close();
   const reopened=await context.newPage();
   reopened.on("pageerror",error=>{errors.push(error.message);console.error("Offline JS error",error.message);});
   reopened.on("requestfailed",request=>{

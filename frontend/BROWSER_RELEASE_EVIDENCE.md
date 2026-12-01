@@ -67,3 +67,17 @@ without relaxing runtime writes or private/no-store/MIME restrictions.
 Two new regression tests cover that boundary. Browser diagnostics now
 report public build resource headers and failed build requests.
 The actual offline root cause and successful rendering remain subject to CI.
+
+
+## Installed asset lookup regression
+
+Revision c02dc678021de308356aeb67b0d12579336e7c21: backend green,
+903 frontend tests and four ordinary browser scenarios passed.
+Offline HTML came from the worker, but three cached JS/CSS files failed
+with ERR_INTERNET_DISCONNECTED. Inventory confirmed no-cache headers.
+The new candidate treats hashed public JS/CSS as installed resources
+even on browser reload, with a canonical Cache Storage lookup for
+Origin/Accept-Encoding-only Vary mismatches. No-store, query, Range,
+Authorization and private routes remain excluded. The browser test
+removes routing after disabling the network and reports Vary and
+response type. Two regression tests added. CI confirmation pending.
