@@ -10,7 +10,7 @@ function response(type = "application/javascript", extra = {}) {
   return {ok:true, status:200, type:"basic", redirected:false,
     headers:new Headers({"Content-Type":type}), clone(){return this;}, ...extra};
 }
-function harness({network=response(), cached, failure, keys=[]} = {}) {
+function harness({network=response(), cached, failure, keys=[], offline=false} = {}) {
   const handlers = {}, writes = [], deletes = [], calls = [];
   const store = {
     async match(request){calls.push("match");if(failure==="match")throw Error("Storage unavailable");return cached;},
@@ -21,9 +21,9 @@ function harness({network=response(), cached, failure, keys=[]} = {}) {
     async keys(){return keys;}, async delete(key){deletes.push(key);return true;}
   };
   const self = {location:{origin},addEventListener(name,fn){handlers[name]=fn;},clients:{async claim(){}}};
-  vm.runInNewContext(source,{self,caches,URL,Response,fetch:async()=>{calls.push("fetch");return network;}});
-  return {writes,deletes,calls,dispatch(url=path,headers={},method="GET",cache="default"){
-    let result;handlers.fetch({request:{url:origin+url,method,cache,mode:"cors",headers:new Headers(headers)},respondWith(p){result=p;}});return result;
+  vm.runInNewContext(source,{self,caches,URL,Response,fetch:async()=>{calls.push("fetch");if(offline)throw Error("offline");return network;}});
+  return {writes,deletes,calls,dispatch(url=path,headers={},method="GET",cache="default",mode="cors"){
+    let result;handlers.fetch({request:{url:origin+url,method,cache,mode,headers:new Headers(headers)},respondWith(p){result=p;}});return result;
   },activate(){let result;handlers.activate({waitUntil(p){result=p;}});return result;}};
 }
 
@@ -80,4 +80,32 @@ test("explicit refresh and no-store requests bypass the service worker cache",()
     assert.equal(h.dispatch(pngPath,{},"GET",mode),undefined);
   }
   assert.deepEqual(h.calls,[]);
+});
+
+
+test("offline public shell navigation survives normal and reload cache modes",async()=>{
+ const cached=response("text/html");
+ for(const cache of ["default","no-cache","reload"]){
+  const h=harness({cached,offline:true});
+  assert.equal(await h.dispatch("/",{},"GET",cache,"navigate"),cached);
+  assert.deepEqual(h.calls,["fetch","match"]);
+  assert.equal(h.writes.length,0);
+ }
+ const network=response("text/html");
+ const online=harness({network,cached});
+ assert.equal(await online.dispatch("/",{},"GET","reload","navigate"),network);
+ assert.deepEqual(online.calls,["fetch"]);
+});
+test("offline navigation never serves a shell to private or explicit no-store routes",()=>{
+ const h=harness({cached:response("text/html"),offline:true});
+ for(const path of ["/api/me","/auth/login","/account","/admin","/unknown","/?token=synthetic"]){
+  assert.equal(h.dispatch(path,{},"GET","reload","navigate"),undefined);
+ }
+ assert.equal(h.dispatch("/",{},"GET","no-store","navigate"),undefined);
+ assert.equal(h.dispatch("/",{Authorization:"Bearer synthetic"},"GET","reload","navigate"),undefined);
+ assert.deepEqual(h.calls,[]);
+});
+test("unavailable shell cache returns a network error without a private fallback",async()=>{
+ const h=harness({offline:true,failure:"open"});
+ assert.equal((await h.dispatch("/",{},"GET","reload","navigate")).type,"error");
 });

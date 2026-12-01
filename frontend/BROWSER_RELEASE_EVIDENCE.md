@@ -34,3 +34,20 @@ opens a fresh page, checks the saved demo story and turns a page offline.
 It also rejects private and cross-origin cache entries and checks that an
 offline API request cannot receive a cached shell. Its result is pending.
 This is not a physical-device installation or a browser-process restart.
+
+
+## Offline navigation regression
+
+Revision b0d5b29d41fd791f953668ba486f2bd255ef015b: backend workflow
+46579702207 succeeded; all four ordinary browser scenarios passed in
+frontend workflow 46579702215. The new offline navigation failed with
+ERR_INTERNET_DISCONNECTED at the fresh page.goto, despite the previous
+controlled document and cache inventory checks. Netlify previews succeeded;
+Vercel reported build-rate-limit. The worker previously bypassed reload
+before checking navigation mode. The candidate fix keeps public root
+navigation network-first with a preinstalled-shell fallback on network
+failure (including reload); explicit no-store, queries, authenticated and
+non-shell routes remain excluded. The browser test no longer intercepts
+same-origin requests. Three regressions cover the changed boundary.
+These changes are not yet verified by CI; root cause of the observed
+browser error is not confirmed until the real-browser test passes.

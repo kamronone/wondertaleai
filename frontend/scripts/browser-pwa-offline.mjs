@@ -11,11 +11,10 @@ assert.ok(base.protocol==="http:"&&["localhost","127.0.0.1"].includes(base.hostn
 const browser=await chromium.launch();
 try{
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:"allow"});
-  await context.route("**/*",route=>{
-    const req=route.request(),url=new URL(req.url());
-    return url.origin===base.origin&&["GET","HEAD"].includes(req.method())&&!url.pathname.startsWith("/api/")
-      ?route.continue():route.abort();
-  });
+  // Do not intercept same-origin navigations: Playwright interception can
+  // disable the HTTP cache and change request modes under offline emulation.
+  // The local build has no real API credentials; block external requests.
+  await context.route(url=>url.origin!==base.origin,route=>route.abort());
   const page=await context.newPage();
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
@@ -59,6 +58,8 @@ try{
   assert.ok(before.paths.some(item=>/^\/assets\/.*\.css$/.test(item.path)),"cached CSS");
   const privateEntry=item=>item.origin!==base.origin||item.auth||/^\/(?:api|auth|account|admin)(?:\/|$)/.test(item.path);
   assert.ok(!before.paths.some(privateEntry),"no private/cross-origin cache entries");
+  // Record the actual controller before closing the only application tab.
+  assert.equal(new URL(await page.evaluate(()=>navigator.serviceWorker.controller.scriptURL)).pathname,"/sw.js");
   await page.close();
   await context.setOffline(true);
   const reopened=await context.newPage();

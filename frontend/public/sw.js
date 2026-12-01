@@ -173,19 +173,26 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || PRIVATE_PATH.test(url.pathname)) return;
 
-  // Explicit refreshes bypass all cached content; the film handler also
-  // handles these flags without synthesizing a cached range.
-  if ((request.cache === "no-store" || request.cache === "reload") && !/^\/cartoons\/(three-pigs|red-hood)\/(film-(ru|uz|en)\.mp4|(ru|uz|en)\.vtt)$/.test(url.pathname)) return;
-
+  // The installed public app must start even when the browser marks a
+  // navigation as reload. Always try the network first; use only the
+  // versioned, preinstalled shell after a network failure. A deliberate
+  // no-store request, query-bearing URL, or non-shell route never falls back.
   if (request.mode === "navigate") {
+    if (request.cache === "no-store" || url.search || !["/", "/index.html"].includes(url.pathname)) return;
     event.respondWith(
       fetch(request).catch(async () => {
-        const cache = await caches.open(CACHE);
-        return (await cache.match("/index.html")) || Response.error();
+        try {
+          const cache = await caches.open(CACHE);
+          return (await cache.match("/index.html")) || Response.error();
+        } catch { return Response.error(); }
       })
     );
     return;
   }
+
+  // Explicit asset refreshes bypass cached content; the film handler also
+  // handles these flags without synthesizing a cached range.
+  if ((request.cache === "no-store" || request.cache === "reload") && !/^\/cartoons\/(three-pigs|red-hood)\/(film-(ru|uz|en)\.mp4|(ru|uz|en)\.vtt)$/.test(url.pathname)) return;
 
   if (/^\/cartoons\/(three-pigs|red-hood)\/(film-(ru|uz|en)\.mp4|(ru|uz|en)\.vtt)$/.test(url.pathname)) {
     event.respondWith(serveSavedFilm(request));
