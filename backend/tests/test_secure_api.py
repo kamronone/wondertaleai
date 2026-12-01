@@ -688,3 +688,43 @@ def test_illustrations_feature_disabled_and_cors_key_allowed(monkeypatch):
     assert preflight.status_code==200,preflight.text
     allowed=preflight.headers["access-control-allow-headers"].lower()
     assert "idempotency-key" in allowed
+
+
+def test_invalid_private_input_never_echoes_submitted_values():
+    # Synthetic sentinels only. No real credentials or child data.
+    secret = "synthetic-password-marker"
+    response = client.post("/api/auth/login", json={"email":"validation@example.com",
+                                                     "password":{"value":secret}})
+    assert response.status_code == 422
+    assert response.json() == {"detail":"Invalid request"}
+    assert secret not in response.text
+    assert response.headers["Cache-Control"] == "private, no-store"
+    token = signup("validation-private@example.com")
+    private = "synthetic-child-value-marker"
+    response = client.post("/api/books", headers=headers(token),
+                           json={"title":"Test", "child_name":{"value":private},
+                                 "age":5, "story":"Synthetic story"})
+    assert response.status_code == 422
+    assert response.json() == {"detail":"Invalid request"}
+    assert private not in response.text
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    malformed = client.post("/api/auth/login", content=b'{"password":"synthetic-malformed',
+                            headers={"Content-Type":"application/json"})
+    assert malformed.status_code == 422
+    assert "synthetic-malformed" not in malformed.text
+
+
+def test_future_api_paths_and_errors_default_to_no_store():
+    for path in ("/api", "/api/synthetic-future-private-route", "/api/ready"):
+        response = client.get(path)
+        assert response.headers["Cache-Control"] == "private, no-store"
+        assert response.headers["Pragma"] == "no-cache"
+        assert response.headers["X-Content-Type-Options"] == "nosniff"
+
+
+def test_direct_auth_dependency_rejects_unresolved_header():
+    from fastapi import HTTPException
+    import pytest
+    with pytest.raises(HTTPException) as exc:
+        secure_main.current_parent()
+    assert exc.value.status_code == 401

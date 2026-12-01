@@ -52,7 +52,18 @@ if APP_ENV in ("production", "preview", "staging") and not (
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = "postgresql://" + DATABASE_URL[len("postgres://"):]
 IS_PG = DATABASE_URL.startswith("postgresql://")
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse as SafeValidationResponse
+
 app = FastAPI(title="WonderTale Secure API", docs_url=None, redoc_url=None)
+
+@app.exception_handler(RequestValidationError)
+async def redact_validation_error(request, exc):
+    """Do not echo submitted passwords, child data, tokens or unknown field names."""
+    return SafeValidationResponse(status_code=422, content={"detail": "Invalid request"},
+                                  headers={"Cache-Control": "private, no-store", "Pragma": "no-cache",
+                                           "X-Content-Type-Options": "nosniff"})
+
 origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if x.strip()]
 app.add_middleware(CORSMiddleware,allow_origins=origins,allow_credentials=False,allow_methods=["GET","POST","PUT","DELETE"],allow_headers=["Authorization","Content-Type","Idempotency-Key"])
 
@@ -60,7 +71,7 @@ app.add_middleware(CORSMiddleware,allow_origins=origins,allow_credentials=False,
 async def protect_private_responses(request, call_next):
     """Prevent private books, sessions and account responses from being cached."""
     response=await call_next(request)
-    if request.url.path.startswith(("/api/books", "/api/auth", "/api/me", "/api/parent-pin", "/api/children", "/api/billing", "/api/ai", "/api/illustrations", "/api/photos", "/api/admin")):
+    if request.url.path == "/api" or request.url.path.startswith("/api/"):
         response.headers["Cache-Control"]="private, no-store"
         response.headers["Pragma"]="no-cache"
         response.headers["X-Content-Type-Options"]="nosniff"
@@ -279,7 +290,7 @@ def make_token(parent_id: str, c=None):
     return payload+"."+signature
 
 def current_parent(authorization: str | None=Header(default=None)):
-    if not authorization or not authorization.startswith("Bearer "):
+    if not isinstance(authorization,str) or not authorization.startswith("Bearer "):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED,"Authentication required")
     token=authorization[7:]
     # Signed sessions are small; reject oversized values before decoding and hashing.
