@@ -21,9 +21,18 @@ export default defineConfig({
   // Stable framework chunk can be reused by browsers across application updates.
   // Vite emits modulepreload references in the HTML; the PWA installs them
   // together with the entry bundle.
-  build:{rollupOptions:{output:{manualChunks(id){
-    if(/[/\\\\]node_modules[/\\\\](?:react|react-dom|scheduler)[/\\\\]/.test(id))return "react-runtime";
-  }}}}},
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const normalized = id.replaceAll(String.fromCharCode(92), "/");
+          if (/\/node_modules\/(?:react|react-dom|scheduler)\//.test(normalized)) {
+            return "react-runtime";
+          }
+        }
+      }
+    }
+  },
   define:{
     __WONDERTALE_BUILD_SHA__:JSON.stringify(sha),
     __WONDERTALE_BUILD_BRANCH__:JSON.stringify(branch),
