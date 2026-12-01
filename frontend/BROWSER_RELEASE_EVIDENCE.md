@@ -81,3 +81,21 @@ Origin/Accept-Encoding-only Vary mismatches. No-store, query, Range,
 Authorization and private routes remain excluded. The browser test
 removes routing after disabling the network and reports Vary and
 response type. Two regression tests added. CI confirmation pending.
+
+
+## Verified offline launch and explicit classic download candidate
+
+Revision 36bcddd360106132b0a453ec34ded59987f86e53:
+frontend workflow 46581423500 passed 905 tests with no failures or skips,
+all four online browser configurations, and the real Chromium offline
+launch and reading scenario. Backend workflow 46581423532 passed.
+Cached build resources reported Vary: Origin and no-cache, consistent
+with the asset lookup failure; the combined fixes passed the actual
+offline test. Netlify previews succeeded; three Vercel builds were limited.
+
+The next revision tests explicit Red Riding Hood artwork download through
+the reader UI, eight valid PNG entries, SHA-256 before and after offline
+navigation, and removal of duplicate runtime-cache images in the isolated
+browser only. No live API or real user storage is used. The extended art
+scenario remains pending CI. GIF playback and film downloads, actual worker
+update across two versions, and real device installation are not verified.
