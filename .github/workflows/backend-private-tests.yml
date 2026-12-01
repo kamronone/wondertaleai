@@ -175,3 +175,31 @@ jobs:
         run: python -m pip install -r backend/requirements.txt
       - name: Verify billing contracts and PostgreSQL lifecycle without external providers
         run: bash scripts/test-billing-local.sh --ci-service
+
+  dependency-security:
+    # Audit only public package metadata. No provider keys, remote DB, or
+    # repository write token. Findings fail the check rather than auto-fix.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Resolve frontend dependency tree for audit
+        working-directory: frontend
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Audit frontend dependencies (high or critical findings fail)
+        working-directory: frontend
+        run: npm audit --audit-level=high
+      - name: Install isolated Python auditor
+        if: success() || failure()
+        run: |
+          python -m venv "$RUNNER_TEMP/wt-audit"
+          "$RUNNER_TEMP/wt-audit/bin/python" -m pip install pip-audit
+      - name: Audit resolved backend requirements
+        if: success() || failure()
+        run: '"$RUNNER_TEMP/wt-audit/bin/python" -m pip_audit --strict --requirement backend/requirements.txt'

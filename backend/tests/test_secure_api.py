@@ -728,3 +728,15 @@ def test_direct_auth_dependency_rejects_unresolved_header():
     with pytest.raises(HTTPException) as exc:
         secure_main.current_parent()
     assert exc.value.status_code == 401
+
+
+def test_api_defensive_headers_on_success_and_failure():
+    token = signup("headers-audit@example.com")
+    for response in (client.get("/api/me", headers=headers(token)),
+                     client.get("/api/me"),
+                     client.get("/api/synthetic-missing-route"),
+                     client.post("/api/auth/login", json={})):
+        assert response.headers["X-Frame-Options"] == "DENY"
+        assert response.headers["Referrer-Policy"] == "no-referrer"
+        assert response.headers["X-Content-Type-Options"] == "nosniff"
+        assert response.headers["Cache-Control"] == "private, no-store"

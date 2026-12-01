@@ -8,6 +8,16 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Public frontend: block framing, MIME sniffing and referrer leakage.
+# Camera/microphone are not used by the current frontend; photo upload is disabled.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+
 # Keep legacy public illustration URLs compatible with the deduplicated build.
 [[redirects]]
   from = "/images/classics/red-hood/watercolor/:page"
