@@ -622,6 +622,16 @@ def me(owner: str=Depends(current_parent)):
 def billing_plans():
     return public_plans()
 
+def _text_ai_caps():
+    """Malformed operator limits fail closed without exposing configuration."""
+    try:
+        daily=max(0,min(200,int(os.getenv("MAX_AI_STORIES_PER_DAY","10"))))
+        attempts=max(0,min(200,int(os.getenv("MAX_AI_PROVIDER_ATTEMPTS_PER_DAY",str(daily)))))
+        return daily,attempts
+    except ValueError:
+        return 0,0
+
+
 @app.get("/api/billing/status")
 def billing_status(owner:str=Depends(current_parent)):
     """Read-only subscription status. Never grant paid entitlements from UI."""
@@ -630,21 +640,23 @@ def billing_status(owner:str=Depends(current_parent)):
         row=sql(c,"SELECT used FROM generation_quota WHERE owner_id=? AND day=?",(owner,today)).fetchone()
         parent=sql(c,"SELECT email FROM parents WHERE id=?",(owner,)).fetchone()
         global_row=sql(c,"SELECT used FROM generation_global_quota WHERE day=?",(today,)).fetchone()
+        attempt_row=sql(c,"SELECT used FROM generation_provider_attempts WHERE day=?",(today,)).fetchone()
     allowed={email.strip().lower() for email in os.getenv("AI_ALLOWED_EMAILS","").split(",") if email.strip()}
     pilot=bool(parent and parent[0].lower() in allowed)
     ai_ready=(os.getenv("ENABLE_TEXT_AI","false").lower()=="true" and bool(os.getenv("OPENAI_API_KEY")))
     used=max(0,int(row[0])) if row else 0
-    daily_cap=max(0,min(200,int(os.getenv("MAX_AI_STORIES_PER_DAY","10"))))
+    daily_cap,attempt_cap=_text_ai_caps()
     global_remaining=max(0,daily_cap-(max(0,int(global_row[0])) if global_row else 0))
-    limit=2 if pilot and ai_ready and daily_cap>0 else 0
+    attempt_remaining=max(0,attempt_cap-(max(0,int(attempt_row[0])) if attempt_row else 0))
+    limit=2 if pilot and ai_ready and daily_cap>0 and attempt_cap>0 else 0
     return {
         "plan":"free",
         "subscription_status":"not_available",
         "payments_enabled":False,
-        "ai_pilot_access":pilot and ai_ready and daily_cap>0,
+        "ai_pilot_access":pilot and ai_ready and daily_cap>0 and attempt_cap>0,
         "ai_daily_limit":limit,
         "ai_used_today":used,
-        "ai_remaining_today":min(max(0,limit-used),global_remaining),
+        "ai_remaining_today":min(max(0,limit-used),global_remaining,attempt_remaining),
         "quota_period":"daily",
         "quota_timezone":"UTC",
         "pricing_is_proposed":True,
@@ -1044,11 +1056,7 @@ def _generate_personalized_book(body:GenerateStoryInput,owner:str,idempotency_ke
     today=datetime.now(timezone.utc).date().isoformat()
     # Global spending ceiling is separate from the per-parent quota.
     # The value is deliberately conservative until usage and billing are monitored.
-    try:
-        daily_cap=max(0,min(200,int(os.getenv("MAX_AI_STORIES_PER_DAY","10"))))
-        attempt_cap=max(0,min(200,int(os.getenv("MAX_AI_PROVIDER_ATTEMPTS_PER_DAY",str(daily_cap)))))
-    except ValueError:
-        daily_cap=attempt_cap=0
+    daily_cap,attempt_cap=_text_ai_caps()
     if daily_cap==0 or (not billing_preview and attempt_cap==0):
         release_claim()
         raise HTTPException(503,"AI generation is temporarily unavailable")
@@ -1267,6 +1275,8 @@ def enqueue_ai_story(body:GenerateStoryInput,owner:str=Depends(current_family_co
         raise HTTPException(503,"AI job queue is disabled")
     if os.getenv("ENABLE_TEXT_AI","false").lower()!="true" or not os.getenv("OPENAI_API_KEY"):
         raise HTTPException(503,"AI provider is unavailable")
+    if not all(_text_ai_caps()):
+        raise HTTPException(503,"AI generation is temporarily unavailable")
     if not idempotency_key or not re.fullmatch(r"[A-Za-z0-9_-]{16,128}",idempotency_key):
         raise HTTPException(422,"Valid Idempotency-Key is required")
     allowed={x.strip().lower() for x in os.getenv("AI_ALLOWED_EMAILS","").split(",") if x.strip()}

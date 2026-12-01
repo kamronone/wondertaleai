@@ -740,3 +740,26 @@ def test_api_defensive_headers_on_success_and_failure():
         assert response.headers["Referrer-Policy"] == "no-referrer"
         assert response.headers["X-Content-Type-Options"] == "nosniff"
         assert response.headers["Cache-Control"] == "private, no-store"
+
+
+def test_ai_status_and_queue_fail_closed_on_bad_limits(monkeypatch):
+    email="ai-limit-config@example.com"
+    token=signup(email)
+    monkeypatch.setenv("ENABLE_TEXT_AI","true")
+    monkeypatch.setenv("ENABLE_AI_JOBS","true")
+    monkeypatch.setenv("OPENAI_API_KEY","synthetic-no-network")
+    monkeypatch.setenv("AI_ALLOWED_EMAILS",email)
+    def unexpected(*args, **kwargs):
+        raise AssertionError("Provider must not be invoked")
+    monkeypatch.setattr(secure_main,"generate_story",unexpected)
+    data={"name":"Amir","age":5,"language":"en","classic_title":"Little Red Riding Hood","idea":"A kind fox helps a friend"}
+    for daily,attempts in (("invalid","10"),("10","invalid"),("0","10"),("10","0")):
+        monkeypatch.setenv("MAX_AI_STORIES_PER_DAY",daily)
+        monkeypatch.setenv("MAX_AI_PROVIDER_ATTEMPTS_PER_DAY",attempts)
+        result=client.get("/api/billing/status",headers=headers(token))
+        assert result.status_code==200
+        assert result.json()["ai_pilot_access"] is False
+        assert result.json()["ai_remaining_today"]==0
+        assert client.post("/api/books/generate",headers=headers(token),json=data).status_code==503
+        assert client.post("/api/books/jobs",headers={**headers(token),"Idempotency-Key":"synthetic-config-key-0001"},json=data).status_code==503
+    assert client.get("/api/books",headers=headers(token)).json()==[]

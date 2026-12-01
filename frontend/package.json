@@ -33,7 +33,7 @@
     "@types/react-dom": "^19.0.0",
     "typescript": "~5.7.3",
     "vite": "^6.0.0",
-    "esbuild": "^0.24.2"
+    "esbuild": "^0.25.0"
   },
   "overrides": {
     "rollup": "4.68.7"
