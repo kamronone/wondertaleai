@@ -52,3 +52,16 @@ This records actual implementation boundaries, not a legal determination.
 
 Do not treat the new draft date as an effective date or evidence of consent.
 No legal operator, address, or support mailbox has been fabricated.
+
+
+### Account deletion UI candidate
+
+The parent cabinet now offers a deliberate password-confirmed deletion
+flow against POST /api/me/delete, with the existing login-attempt budget.
+Only a confirmed 204 clears account state and its local pending metadata.
+Independent demo books, public downloads and other accounts are preserved.
+The legacy bearer-only DELETE /api/me route remains for compatibility:
+review all its callers and retire or harden it before public release.
+Storage cleanup is best effort; an interrupted request may have an
+uncertain result and is not retried automatically. Backup retention and
+cross-device cleanup remain unverified. Test using disposable accounts only.

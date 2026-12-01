@@ -75,7 +75,7 @@ import { LegalCenter, type LegalDocument } from "./LegalCenter";
 import { ProfileLegalMenu } from "./ProfileLegalMenu";
 import { ProfileHeader } from "./ProfileHeader";
 import { StoryChildPicker } from "./StoryChildPicker";
-import { loadPrivateBooks, transferLocalBooks, validateSession, setPrivateFavorite, updatePrivateReadingProgress, PrivateBookNotFoundError, FamilyTimeRequiredError, type RemoteBook } from "./private_library";
+import { loadPrivateBooks, transferLocalBooks, validateSession, deleteParentAccount, setPrivateFavorite, updatePrivateReadingProgress, PrivateBookNotFoundError, FamilyTimeRequiredError, type RemoteBook } from "./private_library";
 import { endings, storyPresets, type EndingId } from "./story_interactions";
 import { canAppendStoryEnding } from "./ending_length";
 import { translateSelectedStoryPrompt, leaveClassicStoryPrompt, shouldDetachClassicOnEdit } from "./story_language";
@@ -625,6 +625,30 @@ function App(){
     setLibraryQuery("");setLibrarySort("newest");setFavoritesOnly(false);
     libraryLoadedRef.current=false;setLibraryLoaded(false);setPrivateToken(null);setRemoteBooks([]);setBooks(getDemoBooks());setActive(null);setPage(0);setEditingPage(false);setPageDraft("");setError("");setSyncMessage("");setTab("home");
     if(token&&API)void fetch(API+"/api/auth/logout",{method:"POST",cache:"no-store",headers:{Authorization:"Bearer "+token}}).catch(()=>{});
+  };
+  const deletionInFlight=useRef(false);
+  const deleteCurrentParent=async(password:string):Promise<void>=>{
+    if(!API||!privateToken||!offlineOwner.current||deletionInFlight.current||syncBusy)throw Error("Account unavailable");
+    const owner=offlineOwner.current,epoch=sessionEpoch.current;
+    deletionInFlight.current=true;
+    try{
+      await deleteParentAccount(API,privateToken,password);
+      // Clear only this confirmed-deleted owner's queue, even if the view changed.
+      writePendingMetadata(owner,{progress:{},favorites:{}});
+      if(sessionEpoch.current!==epoch)return;
+      // Invalidate late requests before clearing account state. Never persist
+      // pending edits from a deleted account or submit a second deletion.
+      ++sessionEpoch.current;++loginAttempt.current;
+      aiRetry.current=null;transferAbort.current?.abort();transferAbort.current=null;
+      offlineOwner.current=null;pendingProgress.current.clear();pendingFavorites.current.clear();
+      recentlyCreated.current.clear();progressWrites.current.clear();favoriteWrites.current.clear();
+      setSyncBusy(false);clearChildDraft();setPrompt("");setUsePersonalAi(false);
+      setConsent(false);setAcceptedLegal(false);
+      setLibraryShelf("all");setLibraryAge("all");setLibraryQuery("");setLibrarySort("newest");setFavoritesOnly(false);
+      libraryLoadedRef.current=false;setLibraryLoaded(false);setPrivateToken(null);setRemoteBooks([]);
+      setBooks(getDemoBooks());setActive(null);setPage(0);setEditingPage(false);setPageDraft("");setError("");
+      setSyncMessage(({ru:"Аккаунт удалён с сервера. Локальные демосказки сохранены.",uz:"Akkaunt serverdan öçirildi. Mahalliy demo ertaklar saqlandi.",en:"Account deleted from the server. Local demo stories are preserved."} as const)[lang]);setTab("account");
+    }finally{deletionInFlight.current=false;}
   };
   const syncSaved=async()=>{
     if(!privateToken||!API||syncBusy)return;
@@ -1481,7 +1505,7 @@ function App(){
       </section>}
       {tab==="legal"&&<LegalCenter lang={lang} document={legalDocument} onSelect={openLegal} onBack={()=>setTab(legalReturnTab)}/>}
       {tab==="account"&&<section className="profile-concept-three">
-        <ParentAccount lang={lang} api={API} session={privateToken} syncedCount={remoteBooks.length} syncBusy={syncBusy} onLogin={loginParent} onLogout={logoutParent} onSync={syncSaved}/>
+        <ParentAccount lang={lang} api={API} session={privateToken} syncedCount={remoteBooks.length} syncBusy={syncBusy} onLogin={loginParent} onLogout={logoutParent} onSync={syncSaved} onDeleteAccount={deleteCurrentParent}/>
         {privateToken&&<ParentDashboard key={privateToken} lang={lang} books={remoteBooks} stale={!libraryLoaded||!isOnline||libraryRefreshError||syncBusy} preferences={familyReadingPreferences} saveError={familyPreferencesError} onToggle={changeFamilyReadingPreference}/>}
         {import.meta.env.VITE_ENABLE_CHILD_READING_PROGRESS==="true"&&privateToken&&API&&<ChildReadingPanel key={privateToken} api={API} session={privateToken} lang={lang} books={remoteBooks}/>}
         {import.meta.env.VITE_ENABLE_PARENT_PIN==="true"&&privateToken&&API&&<ParentPinPanel key={privateToken} api={API} session={privateToken} lang={lang}/>}

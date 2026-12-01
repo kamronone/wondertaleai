@@ -2173,17 +2173,41 @@ def read_private_character_page(request_id:str,owner:str=Depends(current_family_
     })
 
 
+class AccountDeletionConfirmation(BaseModel):
+    password: str=Field(min_length=12,max_length=128)
+
+
+@app.post("/api/me/delete",status_code=204)
+def delete_account_confirmed(body:AccountDeletionConfirmation,owner:str=Depends(current_parent),authorization:str|None=Header(default=None)):
+    sid=_authenticated_session(authorization)
+    with connection() as c:
+        row=sql(c,"SELECT email,password_hash FROM parents WHERE id=?",(owner,)).fetchone()
+    if not row:
+        raise HTTPException(401,"Invalid account")
+    if _reserve_login(row[0]) is None:
+        raise HTTPException(429,"Too many attempts. Try again later.")
+    if not password_matches(body.password,row[1]):
+        raise HTTPException(403,"Invalid current password")
+    _delete_account_locked(owner,sid,expected_hash=row[1])
+
+
 @app.delete("/api/me",status_code=204)
 def delete_account(owner:str=Depends(current_parent),authorization:str|None=Header(default=None)):
-    sid=_authenticated_session(authorization)
+    # Existing API compatibility. New parent UI uses the password-confirmed route.
+    _delete_account_locked(owner,_authenticated_session(authorization))
+
+
+def _delete_account_locked(owner,sid,expected_hash=None):
     with connection() as c:
         if not lock_active_parent_session(c,sql,IS_PG,owner,sid,int(time.time())):
             raise HTTPException(401,"Invalid session")
         # Login throttling uses a keyed email digest rather than a foreign key,
         # so ON DELETE CASCADE cannot remove its record automatically.
-        row=sql(c,"SELECT email FROM parents WHERE id=?",(owner,)).fetchone()
+        row=sql(c,"SELECT email,password_hash FROM parents WHERE id=?",(owner,)).fetchone()
         if not row:
             raise HTTPException(404,"Account not found")
+        if expected_hash is not None and not hmac.compare_digest(row[1],expected_hash):
+            raise HTTPException(401,"Credentials changed")
         sql(c,"DELETE FROM login_attempts WHERE email_key=?",(_email_key(row[0]),))
         sql(c,"DELETE FROM parents WHERE id=?",(owner,))
         c.commit()

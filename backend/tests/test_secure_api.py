@@ -763,3 +763,28 @@ def test_ai_status_and_queue_fail_closed_on_bad_limits(monkeypatch):
         assert client.post("/api/books/generate",headers=headers(token),json=data).status_code==503
         assert client.post("/api/books/jobs",headers={**headers(token),"Idempotency-Key":"synthetic-config-key-0001"},json=data).status_code==503
     assert client.get("/api/books",headers=headers(token)).json()==[]
+
+
+def test_confirmed_account_deletion_requires_password_and_is_owner_scoped():
+    a=signup("confirmed-delete-a@example.com")
+    b=signup("confirmed-delete-b@example.com")
+    story={"title":"Test","child_name":"Fictional","age":5,"story":"A fictional story"}
+    assert client.post("/api/books",headers=headers(a),json=story).status_code==201
+    other=client.post("/api/books",headers=headers(b),json=story)
+    assert other.status_code==201
+    assert client.post("/api/me/delete",json={"password":PASSWORD}).status_code==401
+    assert client.post("/api/me/delete",headers=headers(a),json={"password":"wrong-password-0000"}).status_code==403
+    assert client.get("/api/me",headers=headers(a)).status_code==200
+    response=client.post("/api/me/delete",headers=headers(a),json={"password":PASSWORD})
+    assert response.status_code==204
+    assert response.headers["Cache-Control"]=="private, no-store"
+    assert client.get("/api/me",headers=headers(a)).status_code==401
+    assert client.get("/api/books/"+other.json()["id"],headers=headers(b)).status_code==200
+
+
+def test_confirmed_account_deletion_attempt_limit():
+    token=signup("confirmed-delete-rate@example.com")
+    for _ in range(5):
+        assert client.post("/api/me/delete",headers=headers(token),json={"password":"wrong-password-0000"}).status_code==403
+    assert client.post("/api/me/delete",headers=headers(token),json={"password":PASSWORD}).status_code==429
+    assert client.get("/api/me",headers=headers(token)).status_code==200

@@ -276,3 +276,13 @@ export async function transferLocalBooks(api:string,token:string,localBooks:Demo
  checkActive();
  return {uploaded,existing,failed,metadataFailed,serverBooks};
 }
+
+
+/** Exactly one confirmed destructive request; never auto-retry an uncertain result. */
+export async function deleteParentAccount(api:string,token:string,password:string):Promise<void>{
+ const origin=new URL(api);
+ if(origin.origin!==api||origin.username||origin.password||
+    !(origin.protocol==="https:"||(origin.protocol==="http:"&&["localhost","127.0.0.1","[::1]"].includes(origin.hostname))))throw Error("Invalid API origin");
+ const response=await fetchWithToken(api,"/api/me/delete",token,{method:"POST",body:JSON.stringify({password})});
+ if(response.status!==204)throw Error("Account deletion not confirmed");
+}

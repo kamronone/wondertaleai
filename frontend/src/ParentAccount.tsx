@@ -2,20 +2,21 @@ import { useEffect, useState, type FormEvent } from "react";
 import { BookOpen, CheckCircle2, CloudUpload, KeyRound, LogOut, Mail, ShieldCheck, UserRound } from "lucide-react";
 import type { Lang } from "./i18n";
 import { FamilyProfiles } from "./FamilyProfiles";
+import AccountDeletionPanel from "./AccountDeletionPanel";
 import { ParentReadingGuide } from "./ParentReadingGuide";
 
 type Mode="login"|"register"|"forgot";
 type Props={
  lang:Lang; api:string; session:string|null; syncedCount:number; syncBusy:boolean;
  onLogin:(token:string)=>Promise<boolean>;onLogout:()=>void;
- onSync:()=>Promise<void>;
+ onSync:()=>Promise<void>;onDeleteAccount:(password:string)=>Promise<void>;
 };
 const copy={
  ru:{title:"Аккаунт родителя",subtitle:"Семейная библиотека с защищённым доступом",notReady:"Сейчас не удаётся подключиться к серверу аккаунтов. Проверьте интернет и повторите попытку. Ваши сохранённые на устройстве сказки останутся в этом браузере.",demo:"Демонстрационный режим",email:"Электронная почта",password:"Пароль (не менее 12 символов)",login:"Войти",register:"Создать аккаунт",forgot:"Забыли пароль?",sendLink:"Отправить ссылку",back:"Назад ко входу",registerInfo:"После регистрации нужно подтвердить email по ссылке из письма.",registrationSent:"Проверьте почту: ссылка для подтверждения отправлена.",forgotSent:"Если аккаунт существует, на почту отправлена ссылка.",resend:"Отправить подтверждение ещё раз",resendSent:"Если email ожидает подтверждения, ссылка отправлена повторно.",unverified:"Сначала подтвердите email. Проверьте входящие или отправьте ссылку снова.",failed:"Не удалось выполнить запрос. Проверьте данные и подключение к серверу.",welcome:"Вы вошли в семейный аккаунт",sync:"Перенести мои сохранённые демосказки",syncDescription:"Копирование запускается только по вашему нажатию. Имя ребёнка и текст выбранных книг будут переданы в приватный аккаунт. Фото не передаётся.",syncNotice:"Для переноса используйте только собственное доверенное устройство.",syncDone:"Книг на сервере",logout:"Выйти",loading:"Выполняется…",privacy:"Демоистории не синхронизируются автоматически."},
  uz:{title:"Ota-ona akkaunti",subtitle:"Oilaviy ertaklar kutubxonasi",notReady:"Hozir akkaunt serveriga ulanib bölmayapti. Internetni tekşiring va qayta urinib köring. Qurilmada saqlangan ertaklar brauzerda qoladi.",demo:"Demo rejimi",email:"Elektron poçta",password:"Parol (kamida 12 belgi)",login:"Kiriş",register:"Akkaunt yaratiş",forgot:"Parolni unutdingizmi?",sendLink:"Havola yuboriş",back:"Kirişga qaytiş",registerInfo:"Röyxatdan ötgandan söng email manzilni xatdagi havola orqali tasdiqlang.",registrationSent:"Emailni tekşiring: tasdiqlaş havolasi yuborildi.",forgotSent:"Akkaunt mavjud bölsa, emailga havola yuboriladi.",resend:"Tasdiqlaş xatini qayta yuboriş",resendSent:"Email hali tasdiqlanmagan bölsa, havola qayta yuborildi.",unverified:"Avval emailni tasdiqlang. Poçtangizni tekşiring yoki havolani qayta yuboring.",failed:"Sörov bajarilmadi. Ma’lumotlar va serverni tekşiring.",welcome:"Oilaviy akkauntga kirdingiz",sync:"Saqlangan demo ertaklarimni köçiriş",syncDescription:"Faqat siz bosganda nusxa olinadi. Bola ismi va ertak matni şaxsiy akkauntga yuboriladi. Surat yuborilmaydi.",syncNotice:"Faqat özingizning işonçli qurilmangizdan foydalaning.",syncDone:"Serverdagi kitoblar",logout:"Çiqiş",loading:"Bajarilmoqda…",privacy:"Demo ertaklar avtomatik sinxronlanmaydi."},
  en:{title:"Parent account",subtitle:"Your private family story library",notReady:"Cannot reach the account server right now. Check your connection and try again. Stories saved on this device remain in your browser.",demo:"Demo mode",email:"Email address",password:"Password (at least 12 characters)",login:"Sign in",register:"Create account",forgot:"Forgot password?",sendLink:"Send recovery link",back:"Back to sign in",registerInfo:"After registration, confirm your email using the link sent to your inbox.",registrationSent:"Check your email for the confirmation link.",forgotSent:"If the account exists, a recovery link has been sent.",resend:"Resend confirmation email",resendSent:"If the email awaits confirmation, another link has been sent.",unverified:"Confirm your email first. Check your inbox or request another link.",failed:"Unable to complete the request. Check your details and connection.",welcome:"You are signed in to your family account",sync:"Transfer saved demo stories",syncDescription:"Transfer happens only when you choose it. Child names and story text are copied to your private account. Photos are never sent.",syncNotice:"Only transfer from your own trusted device.",syncDone:"Books on server",logout:"Sign out",loading:"Working…",privacy:"Demo stories never sync automatically."}
 };
-export function ParentAccount({lang,api,session,syncedCount,syncBusy,onLogin,onLogout,onSync}:Props){
+export function ParentAccount({lang,api,session,syncedCount,syncBusy,onLogin,onLogout,onSync,onDeleteAccount}:Props){
  const t=copy[lang];
  const [mode,setMode]=useState<Mode>("login");
  const [email,setEmail]=useState("");
@@ -151,6 +152,7 @@ export function ParentAccount({lang,api,session,syncedCount,syncBusy,onLogin,onL
       <button type="submit" className="parent-account-primary" disabled={working||apiReady!==true||(mode==="register"&&!registrationEnabled)||(mode==="forgot"&&!recoveryEnabled)}>{working?t.loading:mode==="forgot"?t.sendLink:mode==="register"?t.register:t.login}</button>
       {mode==="login"?<button type="button" className="parent-account-textbtn" disabled={!recoveryEnabled} onClick={()=>{setMode("forgot");setError("");setNotice("");}}>{t.forgot}</button>:mode==="forgot"?<button type="button" className="parent-account-textbtn" onClick={()=>{setMode("login");setError("");setNotice("");}}>{t.back}</button>:null}
     </form>}
+  {session&&api&&<AccountDeletionPanel key={session} lang={lang} available={apiReady===true&&!syncBusy} onDelete={onDeleteAccount}/>}
   {session&&api&&<FamilyProfiles key={session} api={api} session={session} lang={lang}/>}
   {session&&<details className="parent-account-reading-section">
     <summary><BookOpen size={18}/><span>{({ru:"Советы по чтению",uz:"Oqish tavsiyalari",en:"Reading tips"} as const)[lang]}</span><span className="parent-account-expand" aria-hidden="true">⌄</span></summary>

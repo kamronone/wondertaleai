@@ -1,0 +1,9 @@
+.account-deletion{margin:12px 0;border:1px solid var(--border,#e8e0ef);border-radius:12px;padding:12px;overflow-wrap:anywhere}
+.account-deletion summary{cursor:pointer;font-size:13px;font-weight:650}
+.account-deletion form{display:grid;gap:10px;margin-top:10px;font-size:13px}
+.account-deletion p{margin:0;line-height:1.5}
+.account-deletion label{display:grid;gap:5px;min-width:0}
+.account-deletion input[type=password]{width:100%;min-width:0;min-height:44px;font-size:16px;box-sizing:border-box}
+.account-deletion .account-deletion-confirm{display:flex;align-items:flex-start;gap:8px}
+.account-deletion button{min-height:44px;border:1px solid #a33131;background:transparent;color:#a33131;border-radius:10px;padding:8px;font-weight:650}
+.account-deletion button:disabled{opacity:.5;cursor:not-allowed}
