@@ -254,3 +254,93 @@ def test_opt_in_mock_exercises_same_quality_gate(monkeypatch):
     client=SimpleNamespace(responses=SimpleNamespace(create=lambda **kwargs:SimpleNamespace(output_text=valid_story("ru"))))
     with pytest.raises(ValueError,match="script"):
         generate_story(data,client=client)
+
+
+@pytest.mark.parametrize("scenario",["success","input_denied","output_denied","incomplete","timeout"])
+def test_real_sdk_wire_contract_without_provider_network(monkeypatch,scenario):
+    """Use the actual SDK and its JSON deserializer, but only MockTransport.
+    Never use a real key, remote endpoint, database or provider billing.
+    """
+    import httpx
+    import openai
+    from story_moderation import StoryModerationDenied
+
+    real_openai=openai.OpenAI
+    calls=[]
+    constructor_calls=[]
+    story_text=valid_story("en")
+
+    def handler(request):
+        assert request.url.host=="wondertale-provider.invalid"
+        assert request.headers["Authorization"]=="Bearer synthetic-test-key"
+        body=json.loads(request.content)
+        path=request.url.path
+        calls.append((path,body))
+        if path=="/v1/moderations":
+            assert body["model"]=="omni-moderation-latest"
+            assert isinstance(body["input"],list)
+            flagged=(scenario=="input_denied" and len(calls)==1) or (scenario=="output_denied" and len(calls)==3)
+            return httpx.Response(200,json={
+                "id":"modr_synthetic","model":"omni-moderation-latest",
+                "results":[{"flagged":flagged,"categories":{},"category_scores":{},"category_applied_input_types":{}} for _ in body["input"]]
+            })
+        assert path=="/v1/responses"
+        assert body["model"]=="synthetic-test-model"
+        assert body["store"] is False
+        assert body["text"]["format"]["strict"] is True
+        assert body["text"]["format"]["schema"]["additionalProperties"] is False
+        assert body["max_output_tokens"]==5400
+        payload=json.loads(body["input"])
+        assert set(payload)=={"name","age","other_heroes","classic","idea","style","language","pages_count"}
+        assert payload["name"]=="Amir" and payload["pages_count"]==8
+        if scenario=="timeout":
+            raise httpx.ReadTimeout("synthetic timeout",request=request)
+        status="incomplete" if scenario=="incomplete" else "completed"
+        return httpx.Response(200,json={
+            "id":"resp_synthetic","object":"response","created_at":1700000000,
+            "model":"synthetic-test-model","status":status,
+            "error":None,"incomplete_details":{"reason":"max_output_tokens"} if status=="incomplete" else None,
+            "instructions":None,"metadata":{},"parallel_tool_calls":False,
+            "tool_choice":"none","tools":[],"temperature":1,"top_p":1,
+            "output":[{"id":"msg_synthetic","type":"message","role":"assistant","status":status,
+                       "content":[{"type":"output_text","text":story_text,"annotations":[]}]}]
+        })
+
+    def isolated_constructor(**kwargs):
+        constructor_calls.append(kwargs)
+        assert kwargs["max_retries"]==0
+        assert kwargs["timeout"]==95
+        return real_openai(api_key="synthetic-test-key",
+            base_url="https://wondertale-provider.invalid/v1",
+            http_client=httpx.Client(transport=httpx.MockTransport(handler),trust_env=False),
+            **kwargs)
+
+    monkeypatch.setattr(openai,"OpenAI",isolated_constructor)
+    monkeypatch.setenv("OPENAI_API_KEY","synthetic-test-key")
+    monkeypatch.setenv("STORY_TEXT_MODEL","synthetic-test-model")
+    monkeypatch.setenv("ENABLE_TEXT_AI","true")
+    # The normal constructor path must enforce both checks regardless of flags.
+    monkeypatch.setenv("ENABLE_STORY_MODERATION","false")
+    monkeypatch.setenv("ENABLE_STORY_OUTPUT_QUALITY_CHECKS","false")
+    data=GenerateStoryInput(name="Amir",age=7,language="en",idea="A gentle journey to a hidden garden")
+    if scenario=="success":
+        result=generate_story(data)
+        assert result.pages==CHAPTERS[:8]
+    elif scenario in ("input_denied","output_denied"):
+        with pytest.raises(StoryModerationDenied):
+            generate_story(data)
+    elif scenario=="incomplete":
+        with pytest.raises(ValueError,match="completed story"):
+            generate_story(data)
+    else:
+        with pytest.raises(openai.APITimeoutError):
+            generate_story(data)
+    assert len(constructor_calls)==1
+    expected={
+        "success":["/v1/moderations","/v1/responses","/v1/moderations"],
+        "input_denied":["/v1/moderations"],
+        "output_denied":["/v1/moderations","/v1/responses","/v1/moderations"],
+        "incomplete":["/v1/moderations","/v1/responses"],
+        "timeout":["/v1/moderations","/v1/responses"],
+    }
+    assert [path for path,_ in calls]==expected[scenario]

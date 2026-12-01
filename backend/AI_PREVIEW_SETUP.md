@@ -73,3 +73,20 @@ CI предыдущего коммита c7c84645e14fd946f5f1d6007e9b3c737638d2c
 зависимостей успешно пройдены. npm и pip-audit сообщили ноль известных
 уязвимостей в проверенном дереве. Это не заменяет lockfile или аудит
 реальной конфигурации Preview.
+
+
+## SDK transport verification (candidate, 2026-12-01)
+
+The new tests in tests/test_ai_generation.py construct the real installed
+OpenAI Python SDK with a strictly isolated httpx.MockTransport and an
+.invalid endpoint. They exercise the production constructor path, mandatory
+input and output moderation, request JSON, store=false, response decoding,
+incomplete results, and no automatic retry on timeout. Five cases, pending
+CI. Synthetic responses and keys do not establish real model entitlement,
+provider availability, consent, spend limits or valid deployment secrets.
+No provider request or database connection is made by these tests.
+
+Latest verified release baseline 106f2332d83fc4aff4fbc8d3233ec66d7383016a:
+frontend 905 tests, all browser scenarios including offline video,
+backend all four CI jobs, both Netlify previews passed. Vercel build-rate
+limit remains a blocker. Do not set real AI flags before operator approval.
