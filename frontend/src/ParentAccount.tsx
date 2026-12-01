@@ -102,7 +102,7 @@ export function ParentAccount({lang,api,session,syncedCount,syncBusy,onLogin,onL
  };
  return <section className="parent-account-page">
   <div className="parent-account-hero">
-    <div className="parent-account-hero-art"><img src="/images/profile-story-hero.png" alt={({ru:"Ребёнок и лисёнок читают волшебную книгу",uz:"Bola va tulkicha sehrli kitob oqimoqda",en:"A child and a fox reading a magical book"} as const)[lang]} width={128} height={128} loading="eager" decoding="async"/></div>
+    <div className="parent-account-hero-art"><img src="/images/profile-story-hero.png" alt={({ru:"Ребёнок и лисёнок читают волшебную книгу",uz:"Bola va tulkiça sehrli kitob oqimoqda",en:"A child and a fox reading a magical book"} as const)[lang]} width={128} height={128} loading="eager" decoding="async"/></div>
     <div className="parent-account-hero-copy">
       <h2>{t.title}</h2>
       <p>WonderTale AI</p>
@@ -119,9 +119,9 @@ export function ParentAccount({lang,api,session,syncedCount,syncBusy,onLogin,onL
       </div>
     </summary>
     <div className="parent-account-help-content">
-      <strong>{({ru:"Почему аккаунт недоступен?",uz:"Nega akkaunt ishlamayapti?",en:"Why is my account unavailable?"} as const)[lang]}</strong>
+      <strong>{({ru:"Почему аккаунт недоступен?",uz:"Nega akkaunt işlamayapti?",en:"Why is my account unavailable?"} as const)[lang]}</strong>
       <p>{t.notReady}</p>
-      {api&&<button type="button" className="parent-account-secondary" onClick={()=>setReadinessAttempt(n=>n+1)}>{({ru:"Повторить подключение",uz:"Qayta ulanish",en:"Retry connection"} as const)[lang]}</button>}
+      {api&&<button type="button" className="parent-account-secondary" onClick={()=>setReadinessAttempt(n=>n+1)}>{({ru:"Повторить подключение",uz:"Qayta ulaniş",en:"Retry connection"} as const)[lang]}</button>}
     </div>
    </details>:
     apiReady===null&&!session?<div className="parent-account-unavailable" role="status"><p>{({ru:"Проверяем подключение аккаунта…",uz:"Akkaunt ulanişi tekşirilmoqda…",en:"Checking account availability…"} as const)[lang]}</p></div>:
@@ -155,7 +155,7 @@ export function ParentAccount({lang,api,session,syncedCount,syncBusy,onLogin,onL
   {session&&api&&<AccountDeletionPanel key={session} lang={lang} available={apiReady===true&&!syncBusy} onDelete={onDeleteAccount}/>}
   {session&&api&&<FamilyProfiles key={session} api={api} session={session} lang={lang}/>}
   {session&&<details className="parent-account-reading-section">
-    <summary><BookOpen size={18}/><span>{({ru:"Советы по чтению",uz:"Oqish tavsiyalari",en:"Reading tips"} as const)[lang]}</span><span className="parent-account-expand" aria-hidden="true">⌄</span></summary>
+    <summary><BookOpen size={18}/><span>{({ru:"Советы по чтению",uz:"Oqiş tavsiyalari",en:"Reading tips"} as const)[lang]}</span><span className="parent-account-expand" aria-hidden="true">⌄</span></summary>
     <ParentReadingGuide lang={lang}/>
     <p className="parent-account-footnote">{t.privacy}</p>
   </details>}

@@ -7,7 +7,7 @@ import {parseFamilyProfiles,type Child} from "./family_profiles_contract";
 type Props={api:string;session:string;lang:Lang};
 const copy={
  ru:{title:"Детские профили",info:"До 5 профилей в семейном аккаунте. Доступны только родителю.",name:"Имя или псевдоним",age:"Возраст",add:"Добавить",remove:"Удалить",confirm:"Удалить этот профиль?",empty:"Пока нет детских профилей.",error:"Не удалось обновить профили. Проверьте подключение.",limit:"Можно создать не более пяти профилей.",loading:"Загрузка…",retry:"Повторить",saving:"Сохраняем…"},
- uz:{title:"Bolalar profillari",info:"Oilaviy akkauntda 5 tagacha profil. Faqat ota-onaga oçiq.",name:"Ism yoki taxallus",age:"Yoş",add:"Qöşiş",remove:"Öçiriş",confirm:"Bu profil öçirilsinmi?",empty:"Hali bolalar profili yöq.",error:"Profillarni yangilab bölmadi. Ulanişni tekşiring.",limit:"Besta profil yaratiş mumkin.",loading:"Yuklanmoqda…",retry:"Qayta uriniş",saving:"Saqlanmoqda…"},
+ uz:{title:"Bolalar profillari",info:"Oilaviy akkauntda 5 tagaça profil. Faqat ota-onaga oçiq.",name:"Ism yoki taxallus",age:"Yoş",add:"Qöşiş",remove:"Öçiriş",confirm:"Bu profil öçirilsinmi?",empty:"Hali bolalar profili yöq.",error:"Profillarni yangilab bölmadi. Ulanişni tekşiring.",limit:"Besta profil yaratiş mumkin.",loading:"Yuklanmoqda…",retry:"Qayta uriniş",saving:"Saqlanmoqda…"},
  en:{title:"Child profiles",info:"Up to 5 profiles per family account. Parent access only.",name:"Name or nickname",age:"Age",add:"Add child",remove:"Remove",confirm:"Remove this profile?",empty:"No child profiles yet.",error:"Could not update profiles. Check your connection.",limit:"Up to five profiles are allowed.",loading:"Loading…",retry:"Retry",saving:"Saving…"}
 } as const;
 

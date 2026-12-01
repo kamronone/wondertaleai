@@ -14,14 +14,14 @@ ru:[
 "Утром в саду устроили праздник. Принц и принцесса стали настоящими друзьями, а __HERO__ понял: обещания, уважение и доброта важнее внешности."
 ],
 uz:[
-"Saroy bog‘ida malika sevimli oltin to‘pi bilan o‘ynardi. To‘p qo‘lidan sirg‘alib chuqur hovuzga tushdi; __HERO__ uning xafa bo‘lganini ko‘rib yordamga keldi.",
-"Suvdan yashil qurbaqa chiqdi. U to‘pni olib berishga rozi bo‘ldi, faqat malika uni do‘st deb bilib, birga ovqatlanishga va’da berishi kerak edi. __HERO__ va’daga sodiq qolishni eslatdi.",
-"Qurbaqa suvga sho‘ng‘ib to‘pni qaytardi. Malika minnatdorlik bildirib saroyga yugurdi, ammo va’dasini unutdi. __HERO__ esa do‘stlik faqat so‘z bilan cheklanmasligini aytdi.",
-"Ertasi kuni saroy eshigi taqilladi. Qurbaqa va’dani eslatib keldi. Podshoh qiziga bergan so‘zini bajarish muhimligini tushuntirdi.",
-"Dasturxonga qurbaqa uchun kichik likopcha qo‘yildi. Malika avvaliga tortindi, __HERO__ esa mehmonga tashqi ko‘rinishi uchun emas, mehribonligi uchun baho berishni maslahat berdi.",
-"Kech bo‘lganda qurbaqa iliq xonada qolishga ruxsat so‘radi. Malika jahli chiqqan bo‘lsa ham, keyin tinchlanib mehmonga yumshoq yostiq tayyorladi.",
-"Shu lahzada sehr yo‘qoldi: qurbaqa aslida afsunlangan shahzoda ekan. U chin mehr va hurmatgina afsunni yechishini aytib berdi.",
-"Ertalab bog‘da bayram bo‘ldi. Shahzoda va malika do‘stlashdi, __HERO__ esa va’daga sodiqlik va hurmat har qanday tashqi ko‘rinishdan muhimligini tushundi."
+"Saroy boğida malika sevimli oltin töpi bilan öynardi. Töp qölidan sirğalib çuqur hovuzga tuşdi; __HERO__ uning xafa bölganini körib yordamga keldi.",
+"Suvdan yaşil qurbaqa çiqdi. U töpni olib berişga rozi böldi, faqat malika uni döst deb bilib, birga ovqatlanişga va’da berişi kerak edi. __HERO__ va’daga sodiq qolişni eslatdi.",
+"Qurbaqa suvga şönğib töpni qaytardi. Malika minnatdorlik bildirib saroyga yugurdi, ammo va’dasini unutdi. __HERO__ esa döstlik faqat söz bilan çeklanmasligini aytdi.",
+"Ertasi kuni saroy eşigi taqilladi. Qurbaqa va’dani eslatib keldi. Podşoh qiziga bergan sözini bajariş muhimligini tuşuntirdi.",
+"Dasturxonga qurbaqa uçun kiçik likopça qöyildi. Malika avvaliga tortindi, __HERO__ esa mehmonga taşqi körinişi uçun emas, mehribonligi uçun baho berişni maslahat berdi.",
+"Keç bölganda qurbaqa iliq xonada qolişga ruxsat söradi. Malika jahli çiqqan bölsa ham, keyin tinçlanib mehmonga yumşoq yostiq tayyorladi.",
+"Şu lahzada sehr yöqoldi: qurbaqa aslida afsunlangan şahzoda ekan. U çin mehr va hurmatgina afsunni yeçişini aytib berdi.",
+"Ertalab boğda bayram böldi. Şahzoda va malika döstlaşdi, __HERO__ esa va’daga sodiqlik va hurmat har qanday taşqi körinişdan muhimligini tuşundi."
 ],
 en:[
 "Beside the royal garden pond, a princess played with her favorite golden ball. It slipped from her hands into deep water, and __HERO__ hurried over when she began to cry.",
@@ -45,14 +45,14 @@ ru:[
 "Медведи приняли извинения, а медвежонок получил починенный стул. Златовласка и __HERO__ вернулись по тропинке домой, запомнив, что в гости приходят только с разрешения."
 ],
 uz:[
-"Bir kuni qiziquvchan Oltinsoch o‘rmonga sayrga chiqdi. __HERO__ unga tanish yo‘ldan yurishni maslahat berdi, lekin daraxtlar orasida kichik uy ko‘rindi.",
-"Uy eshigi ochiq edi. Oltinsoch ruxsatsiz kirib, uch kosa bo‘tqa ko‘rdi: biri juda issiq, ikkinchisi sovuq, uchinchisi esa iliq edi.",
-"U har uchalasidan tatib ko‘rib, kichik kosadagi bo‘tqani yeb qo‘ydi. __HERO__ egasiz ko‘ringan narsani ham ruxsatsiz olish mumkin emasligini eslatdi.",
-"Keyin qiz uchta stulni sinab ko‘rdi. Kattasi baland, o‘rtanchasi keng, kichigi qulay edi, ammo u o‘tirishi bilan kichik stul sinib ketdi.",
-"Yuqorida uchta karavot bor edi. Kattasi qattiq, o‘rtanchasi noqulay, kichigi esa juda shinam edi. Oltinsoch shu yerda uxlab qoldi; __HERO__ eshik yonida kutdi.",
-"Sayrdan ota ayiq, ona ayiq va ayiqcha qaytishdi. Ular yeb qo‘yilgan bo‘tqani, singan stulni ko‘rib hayron qolishdi va yuqoridan tovush eshitishdi.",
-"Oltinsoch uyg‘onib ayiqlarni ko‘rdi. __HERO__ unga rostini aytib kechirim so‘rashni maslahat berdi. Qiz hammasini tan olib, uyni yig‘ishtirishga yordam berdi.",
-"Ayiqlar kechirishdi va kichik stul ta’mirlandi. Oltinsoch hamda __HERO__ uyga qaytib, boshqalarning uyiga faqat ruxsat bilan kirish kerakligini eslab qolishdi."
+"Bir kuni qiziquvçan Oltinsoç örmonga sayrga çiqdi. __HERO__ unga taniş yöldan yurişni maslahat berdi, lekin daraxtlar orasida kiçik uy körindi.",
+"Uy eşigi oçiq edi. Oltinsoç ruxsatsiz kirib, uç kosa bötqa kördi: biri juda issiq, ikkinçisi sovuq, uçinçisi esa iliq edi.",
+"U har uçalasidan tatib körib, kiçik kosadagi bötqani yeb qöydi. __HERO__ egasiz köringan narsani ham ruxsatsiz oliş mumkin emasligini eslatdi.",
+"Keyin qiz uçta stulni sinab kördi. Kattasi baland, örtançasi keng, kiçigi qulay edi, ammo u ötirişi bilan kiçik stul sinib ketdi.",
+"Yuqorida uçta karavot bor edi. Kattasi qattiq, örtançasi noqulay, kiçigi esa juda şinam edi. Oltinsoç şu yerda uxlab qoldi; __HERO__ eşik yonida kutdi.",
+"Sayrdan ota ayiq, ona ayiq va ayiqça qaytişdi. Ular yeb qöyilgan bötqani, singan stulni körib hayron qolişdi va yuqoridan tovuş eşitişdi.",
+"Oltinsoç uyğonib ayiqlarni kördi. __HERO__ unga rostini aytib keçirim söraşni maslahat berdi. Qiz hammasini tan olib, uyni yiğiştirişga yordam berdi.",
+"Ayiqlar keçirişdi va kiçik stul ta’mirlandi. Oltinsoç hamda __HERO__ uyga qaytib, boşqalarning uyiga faqat ruxsat bilan kiriş kerakligini eslab qolişdi."
 ],
 en:[
 "One day curious Goldilocks wandered through a forest. __HERO__ suggested staying on the familiar path, but through the trees they spotted a little cottage.",
@@ -76,13 +76,13 @@ ru:[
 "Волшебный стебель больше не вёл к замку, а найденные сокровища помогли семье. Джек и __HERO__ поняли, что смелость требует осторожности и что настоящим богатством остаётся доброта."
 ],
 uz:[
-"Jek onasi bilan kichik uyda yashardi. Bir kuni sigirni sotish zarur bo‘ldi, __HERO__ esa unga halol xaridor topishda yordam berish uchun birga ketdi.",
-"Yo‘lda notanish kishi pul o‘rniga beshta sehrli loviya taklif qildi. Jek rozi bo‘ldi, lekin onasi xafa bo‘lib loviyalarni bog‘ga tashladi.",
-"Ertalab loviyadan bulutlargacha yetgan ulkan poya o‘sib chiqdi. Jek va __HERO__ yuqoriga qarab hayron qolishdi va u qayerga borishini ehtiyotkorlik bilan bilishga qaror qilishdi.",
-"Bulutlar ortida devning qasri turardi. Mehribon ayol bolalarga bu yerda odamlardan olingan narsalar, jumladan oltin tangalar yashirilganini aytib berdi.",
-"Jek tangali xaltachani topib, onasiga yordam berish uchun pastga olib tushdi. Ammo qasrda oltin tuxum qo‘yadigan tovuq va kuylaydigan sehrli arfa ham bor edi.",
-"Ikkinchi safar do‘stlar tovuqni topishdi. Ular mo‘jizaviy sovg‘adan ochko‘zlik uchun emas, oqilona foydalanish kerakligini tushunishdi. Shu payt dev uyg‘ondi.",
-"Uchinchi safar Jek afsunlangan arfani olib qaytdi. Dev ortidan quvdi. Bolalar tezda pastga tushib, kattalar yordamida xavfli yo‘lni yopishdi.",
+"Jek onasi bilan kiçik uyda yaşardi. Bir kuni sigirni sotiş zarur böldi, __HERO__ esa unga halol xaridor topişda yordam beriş uçun birga ketdi.",
+"Yölda notaniş kişi pul örniga beşta sehrli loviya taklif qildi. Jek rozi böldi, lekin onasi xafa bölib loviyalarni boğga taşladi.",
+"Ertalab loviyadan bulutlargaça yetgan ulkan poya ösib çiqdi. Jek va __HERO__ yuqoriga qarab hayron qolişdi va u qayerga borişini ehtiyotkorlik bilan bilişga qaror qilişdi.",
+"Bulutlar ortida devning qasri turardi. Mehribon ayol bolalarga bu yerda odamlardan olingan narsalar, jumladan oltin tangalar yaşirilganini aytib berdi.",
+"Jek tangali xaltaçani topib, onasiga yordam beriş uçun pastga olib tuşdi. Ammo qasrda oltin tuxum qöyadigan tovuq va kuylaydigan sehrli arfa ham bor edi.",
+"Ikkinçi safar döstlar tovuqni topişdi. Ular möjizaviy sovğadan oçközlik uçun emas, oqilona foydalaniş kerakligini tuşunişdi. Şu payt dev uyğondi.",
+"Uçinçi safar Jek afsunlangan arfani olib qaytdi. Dev ortidan quvdi. Bolalar tezda pastga tuşib, kattalar yordamida xavfli yölni yopişdi.",
 "Sehrli poya endi qasrga olib bormadi, topilgan boylik oilaga yordam berdi. Jek va __HERO__ jasorat bilan birga ehtiyotkorlik va mehr ham zarurligini bildi."
 ],
 en:[
@@ -107,14 +107,14 @@ ru:[
 "Вернувшись в мастерскую, Пиноккио заботился о Джеппетто и учился быть честным. Фея наградила его за поступки, и деревянный мальчик стал настоящим ребёнком; __HERO__ радовался вместе с ними."
 ],
 uz:[
-"Usta Jepetto kichik ustaxonasida yog‘och qo‘g‘irchoq yasab, unga Pinokkio deb ism qo‘ydi. __HERO__ kelgan paytda mehribon pari qo‘g‘irchoqqa harakatlanish va gapirish sehrini berdi.",
-"Jepetto Pinokkioning rostgo‘y, mehribon bola bo‘lishini istardi. U o‘qish kitobi uchun issiq paltosini sotdi, __HERO__ esa birinchi maktab kuniga tayyorlanishga yordam berdi.",
-"Maktabga ketayotib Pinokkio qo‘g‘irchoq teatriga kirib qoldi. Teatr egasi u bilan suhbatlashib, otasiga yordam bersin deb bir necha tanga berdi.",
-"Ayyor Tulki va Mushuk pul o‘sadigan sehrli daraxt haqida aldashdi. Pinokkio ularga ishondi, tangalaridan ayrildi va chiroyli va’dalarga darrov ishonmaslik kerakligini bildi.",
-"Pari nima bo‘lganini so‘raganda, Pinokkio yolg‘on gapirdi va burni cho‘zilib ketdi. __HERO__ unga haqiqatni tan olish uchun dalda berdi.",
-"Keyin Pinokkio faqat o‘yin-kulgi bo‘lgan mamlakatga bordi. Ammo vaqt o‘tib hammasidan charchadi va eshakka aylanishiga oz qoldi. Do‘stlari yordamida u qaytdi.",
-"Jepetto uni dengizda qidirayotganini eshitib, Pinokkio yordamga shoshildi. U ulkan baliq ichida otasini topdi va ular birgalikda qirg‘oqqa chiqish yo‘lini o‘ylab topishdi.",
-"Ustaxonaga qaytgan Pinokkio otasiga g‘amxo‘rlik qildi va rostgo‘ylikni o‘rgandi. Pari uning mehrini ko‘rib yog‘och bolani haqiqiy bolaga aylantirdi, __HERO__ esa quvonchga sherik bo‘ldi."
+"Usta Jepetto kiçik ustaxonasida yoğoç qöğirçoq yasab, unga Pinokkio deb ism qöydi. __HERO__ kelgan paytda mehribon pari qöğirçoqqa harakatlaniş va gapiriş sehrini berdi.",
+"Jepetto Pinokkioning rostgöy, mehribon bola bölişini istardi. U öqiş kitobi uçun issiq paltosini sotdi, __HERO__ esa birinçi maktab kuniga tayyorlanişga yordam berdi.",
+"Maktabga ketayotib Pinokkio qöğirçoq teatriga kirib qoldi. Teatr egasi u bilan suhbatlaşib, otasiga yordam bersin deb bir neça tanga berdi.",
+"Ayyor Tulki va Muşuk pul ösadigan sehrli daraxt haqida aldaşdi. Pinokkio ularga işondi, tangalaridan ayrildi va çiroyli va’dalarga darrov işonmaslik kerakligini bildi.",
+"Pari nima bölganini söraganda, Pinokkio yolğon gapirdi va burni çözilib ketdi. __HERO__ unga haqiqatni tan oliş uçun dalda berdi.",
+"Keyin Pinokkio faqat öyin-kulgi bölgan mamlakatga bordi. Ammo vaqt ötib hammasidan çarçadi va eşakka aylanişiga oz qoldi. Döstlari yordamida u qaytdi.",
+"Jepetto uni dengizda qidirayotganini eşitib, Pinokkio yordamga şoşildi. U ulkan baliq içida otasini topdi va ular birgalikda qirğoqqa çiqiş yölini öylab topişdi.",
+"Ustaxonaga qaytgan Pinokkio otasiga ğamxörlik qildi va rostgöylikni örgandi. Pari uning mehrini körib yoğoç bolani haqiqiy bolaga aylantirdi, __HERO__ esa quvonçga şerik böldi."
 ],
 en:[
 "In a small workshop the kindly woodcarver Geppetto carved a puppet and called him Pinocchio. __HERO__ visited just as a fairy gave the puppet the wonderful gift of movement and speech.",
@@ -138,14 +138,14 @@ ru:[
 "Дюймовочка выбрала новую жизнь и обрела дом, где её любили такой, какая она есть. __HERO__ радовался, что она смогла принять решение сама и найти своё счастье."
 ],
 uz:[
-"Bir ayol farzand orzu qilib, sehrli urug‘ oldi. Urug‘dan gul o‘sib chiqdi va uning ichidan barmoqday mitti Dyuymovochka paydo bo‘ldi. __HERO__ uning gulbargdan uyini ko‘rdi.",
-"Bir kuni qurbaqa Dyuymovochkani hovuzga olib ketdi. Qizaloq uyini sog‘indi, baliqlar esa unga rahmi kelib, uning bargini suv oqimi bo‘ylab qo‘yib yuborishdi.",
-"Dyuymovochka gullar va kapalaklar orasida sayohat qildi. __HERO__ unga umidni yo‘qotmaslik va istaklarini hurmat qiladigan do‘stlar topishni eslatdi.",
-"Yozda u may qo‘ng‘izi bilan tanishdi, ammo uning do‘stlari mitti qizaloqni masxara qilishdi. Qo‘ng‘iz uni qo‘yib yubordi, Dyuymovochka esa o‘zini boshqalarning gapi bilan baholamaslikni o‘rgandi.",
-"Kuzda sovuq tushdi. Dala sichqoni unga boshpana berdi, lekin uni quyoshni yoqtirmaydigan boy ko‘rsichqonga turmushga chiqarmoqchi edi.",
-"Yerosti yo‘lagida Dyuymovochka muzlab qolgan qaldirg‘ochni topdi va qishda uni asrab parvarish qildi. Bahorda qush sog‘ayib, uni iliq mamlakatga olib ketishni taklif qildi.",
-"Ular doim gullar ochiladigan yurtdan joy topishdi. Har bir gulda kichkina odamlar yashardi; Dyuymovochka mehribon gullar shahzodasi bilan tanishdi.",
-"Dyuymovochka o‘zi istagan hayotni tanlab, haqiqiy uy va do‘stlar topdi. __HERO__ ham uning baxtidan quvondi."
+"Bir ayol farzand orzu qilib, sehrli uruğ oldi. Uruğdan gul ösib çiqdi va uning içidan barmoqday mitti Dyuymovoçka paydo böldi. __HERO__ uning gulbargdan uyini kördi.",
+"Bir kuni qurbaqa Dyuymovoçkani hovuzga olib ketdi. Qizaloq uyini soğindi, baliqlar esa unga rahmi kelib, uning bargini suv oqimi böylab qöyib yuborişdi.",
+"Dyuymovoçka gullar va kapalaklar orasida sayohat qildi. __HERO__ unga umidni yöqotmaslik va istaklarini hurmat qiladigan döstlar topişni eslatdi.",
+"Yozda u may qönğizi bilan tanişdi, ammo uning döstlari mitti qizaloqni masxara qilişdi. Qönğiz uni qöyib yubordi, Dyuymovoçka esa özini boşqalarning gapi bilan baholamaslikni örgandi.",
+"Kuzda sovuq tuşdi. Dala siçqoni unga boşpana berdi, lekin uni quyoşni yoqtirmaydigan boy körsiçqonga turmuşga çiqarmoqçi edi.",
+"Yerosti yölagida Dyuymovoçka muzlab qolgan qaldirğoçni topdi va qişda uni asrab parvariş qildi. Bahorda quş soğayib, uni iliq mamlakatga olib ketişni taklif qildi.",
+"Ular doim gullar oçiladigan yurtdan joy topişdi. Har bir gulda kiçkina odamlar yaşardi; Dyuymovoçka mehribon gullar şahzodasi bilan tanişdi.",
+"Dyuymovoçka özi istagan hayotni tanlab, haqiqiy uy va döstlar topdi. __HERO__ ham uning baxtidan quvondi."
 ],
 en:[
 "A woman longed for a child and received a magical seed. From the flower it grew came tiny Thumbelina, no bigger than a thumb. __HERO__ admired her home made of petals.",
@@ -169,14 +169,14 @@ ru:[
 "Вскоре во дворце отпраздновали свадьбу. Горошину сохранили как забавную память, а __HERO__ понял: происхождение не заменяет искренности и уважения."
 ],
 uz:[
-"Bir podshohlikda shahzoda chin dildan mehribon va rostgo‘y malikani uchratishni istardi. U ko‘p mamlakatlarni kezdi, ammo o‘ziga yaqin do‘st topolmadi.",
-"Bir kuni kuchli bo‘ron boshlandi. __HERO__ saroy darvozasi oldida chiroqlar yoqishga yordam berdi. Shu payt yomg‘irdan ivib ketgan qiz keldi.",
-"Qiz o‘zini malika deb tanishtirdi, lekin alohida e’tibor so‘ramadi. Unga faqat quruq kiyim va issiq choy kerak edi. Qirolicha uning gapini tekshirmoqchi bo‘ldi.",
-"Qirolicha karavot ostiga bir dona kichkina no‘xat qo‘ydi. Ustiga ko‘plab yumshoq ko‘rpacha va matraslar taxlandi. __HERO__ no‘xatni qanday sezish mumkinligiga hayron bo‘ldi.",
-"Mehmonga shu xonada tunash taklif etildi. U rahmat aytib yotdi, ammo butun kecha uxlay olmay, nimadir bezovta qilayotganini his qildi.",
-"Ertalab qirolicha qanday uxlaganini so‘radi. Qiz hech kimni xafa qilmaslikka harakat qilib, baribir rostini aytdi: deyarli uxlay olmagan ekan.",
-"Qirolicha no‘xat sirini ochib, qizni haqiqiy malika deb bildi. Shahzoda esa avvaldan uning mehribonligi va rostgo‘yligini qadrlagan edi.",
-"Oradan vaqt o‘tib saroyda to‘y bo‘ldi. No‘xat esdalik uchun saqlandi, __HERO__ esa samimiylik va hurmat asl boylik ekanini tushundi."
+"Bir podşohlikda şahzoda çin dildan mehribon va rostgöy malikani uçratişni istardi. U köp mamlakatlarni kezdi, ammo öziga yaqin döst topolmadi.",
+"Bir kuni kuçli böron boşlandi. __HERO__ saroy darvozasi oldida çiroqlar yoqişga yordam berdi. Şu payt yomğirdan ivib ketgan qiz keldi.",
+"Qiz özini malika deb taniştirdi, lekin alohida e’tibor söramadi. Unga faqat quruq kiyim va issiq çoy kerak edi. Qiroliça uning gapini tekşirmoqçi böldi.",
+"Qiroliça karavot ostiga bir dona kiçkina nöxat qöydi. Ustiga köplab yumşoq körpaça va matraslar taxlandi. __HERO__ nöxatni qanday seziş mumkinligiga hayron böldi.",
+"Mehmonga şu xonada tunaş taklif etildi. U rahmat aytib yotdi, ammo butun keça uxlay olmay, nimadir bezovta qilayotganini his qildi.",
+"Ertalab qiroliça qanday uxlaganini söradi. Qiz heç kimni xafa qilmaslikka harakat qilib, baribir rostini aytdi: deyarli uxlay olmagan ekan.",
+"Qiroliça nöxat sirini oçib, qizni haqiqiy malika deb bildi. Şahzoda esa avvaldan uning mehribonligi va rostgöyligini qadrlagan edi.",
+"Oradan vaqt ötib saroyda töy böldi. Nöxat esdalik uçun saqlandi, __HERO__ esa samimiylik va hurmat asl boylik ekanini tuşundi."
 ],
 en:[
 "In a distant kingdom a prince hoped to meet a princess who was truly kind and honest. He traveled through many countries but never found someone who felt like a real friend.",
@@ -200,14 +200,14 @@ ru:[
 "Император смутился, но признал ошибку, поблагодарил ребёнка и пообещал внимательнее слушать народ. __HERO__ понял, что говорить правду иногда важнее, чем нравиться всем."
 ],
 uz:[
-"Bir shaharda kiyim-kechakni juda yaxshi ko‘radigan podshoh yashardi. __HERO__ uning ko‘proq oyna oldida turib, xalq ishlarini unutayotganini sezdi.",
-"Shaharga ikki ayyor keldi. Ular ishini yomon bajaradigan odamlar ko‘ra olmaydigan noyob mato to‘qishni bilishlarini aytishdi.",
-"Podshoh qimmat kiyim buyurdi. Ayyorlar bo‘sh dastgohlarni qo‘yib ishlayotgandek ko‘rinishdi, qimmat iplarni esa o‘zlariga olib qolishdi.",
-"Vazir ishni tekshirgani keldi, ammo hech narsa ko‘rmadi. Ahmoq deb o‘ylashlaridan qo‘rqib, yo‘q matoni maqtay boshladi.",
-"Podshohning o‘zi ham bo‘sh dastgohni ko‘rdi. Lekin u ham haqiqatni aytishdan qo‘rqib, tayyor kiyimni kiyishga rozi bo‘ldi.",
-"Bayram yurishida odamlar yo‘q kiyimga mahliyo bo‘lganday ko‘rinishdi. __HERO__ bolalar yonida turib bu g‘alati vaziyatga hayron qoldi.",
-"Nihoyat bir bola podshoh yangi kiyimsiz yurganini aytdi. Hamma jim bo‘ldi, so‘ng odamlar uning rost gapirganini tan olishdi.",
-"Podshoh xatosini tan olib, bolaga rahmat aytdi va xalqning ovozini yaxshiroq tinglashga va’da berdi. __HERO__ esa haqiqatni aytish jasorat ekanini bildi."
+"Bir şaharda kiyim-keçakni juda yaxşi köradigan podşoh yaşardi. __HERO__ uning köproq oyna oldida turib, xalq işlarini unutayotganini sezdi.",
+"Şaharga ikki ayyor keldi. Ular işini yomon bajaradigan odamlar köra olmaydigan noyob mato töqişni bilişlarini aytişdi.",
+"Podşoh qimmat kiyim buyurdi. Ayyorlar böş dastgohlarni qöyib işlayotgandek körinişdi, qimmat iplarni esa özlariga olib qolişdi.",
+"Vazir işni tekşirgani keldi, ammo heç narsa körmadi. Ahmoq deb öylaşlaridan qörqib, yöq matoni maqtay boşladi.",
+"Podşohning özi ham böş dastgohni kördi. Lekin u ham haqiqatni aytişdan qörqib, tayyor kiyimni kiyişga rozi böldi.",
+"Bayram yurişida odamlar yöq kiyimga mahliyo bölganday körinişdi. __HERO__ bolalar yonida turib bu ğalati vaziyatga hayron qoldi.",
+"Nihoyat bir bola podşoh yangi kiyimsiz yurganini aytdi. Hamma jim böldi, söng odamlar uning rost gapirganini tan olişdi.",
+"Podşoh xatosini tan olib, bolaga rahmat aytdi va xalqning ovozini yaxşiroq tinglaşga va’da berdi. __HERO__ esa haqiqatni aytiş jasorat ekanini bildi."
 ],
 en:[
 "An emperor cared more about beautiful clothes than almost anything else. __HERO__ noticed that he spent hours before mirrors while his people waited for important decisions.",

@@ -13,8 +13,8 @@ const copy={
   },
   uz:{
     heading:"Huquqiy ma'lumot",
-    description:"Foydalanish qoidalari, maxfiylik va mualliflik huquqi",
-    terms:"Shartlar",
+    description:"Foydalaniş qoidalari, maxfiylik va mualliflik huquqi",
+    terms:"Şartlar",
     privacy:"Maxfiylik",
     copyright:"Mualliflik huquqi",
     parents:"Ota-onalar"

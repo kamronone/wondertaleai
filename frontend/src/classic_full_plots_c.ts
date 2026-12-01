@@ -13,14 +13,14 @@ ru:[
 "Бабушка приготовила из репки вкусный ужин, а дедушка поблагодарил каждого помощника, особенно крошечную мышку. __HERO__ понял: важен вклад каждого."
 ],
 uz:[
-"Bahorda bobo bog‘iga kichkina sholg‘om urug‘ini ekdi. __HERO__ yerga suv quydi, buvi esa ko‘chatni sovuq shamoldan asradi.",
-"Sholg‘om kundan kunga o‘sdi. Quyoshda katta yashil barglar chiqdi, yer ostida esa ulkan yumaloq sholg‘om paydo bo‘ldi.",
-"Kuzda bobo sholg‘omni tortib chiqarmoqchi bo‘ldi. Tortdi-tortdi, chiqara olmadi. __HERO__ yordamchilarni chaqirishni taklif qildi.",
-"Bobo buvini chaqirdi. Buvi boboni, bobo sholg‘omni ushlab birga tortishdi, ammo sholg‘om qimirlamadi.",
-"Buvi nevarani chaqirdi. Nevara buvini, buvi boboni, bobo sholg‘omni ushladi. Ular birga tortishdi, ammo sholg‘om chiqmagan edi.",
-"Nevara kuchukchani, kuchukcha mushukni, mushuk esa kichkina sichqonchani chaqirdi. __HERO__ hammani bir safga tizishga yordam berdi.",
-"Sichqon mushukning dumidan ushladi. Hamma birga tortdi va ulkan sholg‘om nihoyat yerdan chiqdi. Do‘stlar maysaga qulab kulishdi.",
-"Buvi sholg‘omdan mazali ovqat tayyorladi, bobo esa har bir yordamchiga, ayniqsa kichkina sichqonga rahmat aytdi. __HERO__ ahillik kuchini tushundi."
+"Bahorda bobo boğiga kiçkina şolğom uruğini ekdi. __HERO__ yerga suv quydi, buvi esa köçatni sovuq şamoldan asradi.",
+"Şolğom kundan kunga ösdi. Quyoşda katta yaşil barglar çiqdi, yer ostida esa ulkan yumaloq şolğom paydo böldi.",
+"Kuzda bobo şolğomni tortib çiqarmoqçi böldi. Tortdi-tortdi, çiqara olmadi. __HERO__ yordamçilarni çaqirişni taklif qildi.",
+"Bobo buvini çaqirdi. Buvi boboni, bobo şolğomni uşlab birga tortişdi, ammo şolğom qimirlamadi.",
+"Buvi nevarani çaqirdi. Nevara buvini, buvi boboni, bobo şolğomni uşladi. Ular birga tortişdi, ammo şolğom çiqmagan edi.",
+"Nevara kuçukçani, kuçukça muşukni, muşuk esa kiçkina siçqonçani çaqirdi. __HERO__ hammani bir safga tizişga yordam berdi.",
+"Siçqon muşukning dumidan uşladi. Hamma birga tortdi va ulkan şolğom nihoyat yerdan çiqdi. Döstlar maysaga qulab kulişdi.",
+"Buvi şolğomdan mazali ovqat tayyorladi, bobo esa har bir yordamçiga, ayniqsa kiçkina siçqonga rahmat aytdi. __HERO__ ahillik kuçini tuşundi."
 ],
 en:[
 "In spring Grandfather planted a tiny turnip seed in the garden. __HERO__ helped water the soil while Grandmother sheltered the little sprout from the chilly wind.",
@@ -44,14 +44,14 @@ ru:[
 "Все жители вместе построили новый просторный теремок с крепкой крышей и большим столом. __HERO__ помог повесить табличку: «Добро пожаловать, друзья!»"
 ],
 uz:[
-"Yashil o‘rmon maydonida kichkina bo‘sh uycha turardi. Sichqoncha uni ko‘rib: «Bu uychada kim yashaydi?» deb so‘radi. Javob bo‘lmagach, o‘zi ko‘chib kirdi.",
-"Tez orada qurbaqa sakrab keldi. Sichqoncha uni birga yashashga taklif qildi. __HERO__ yangi qo‘shnilarga xonani yig‘ishtirishga yordam berdi.",
-"Keyin quyoncha yugurib keldi. U muloyimlik bilan eshikni taqillatib, qolish mumkinmi deb so‘radi. Sichqoncha va qurbaqa uni xursand bo‘lib kutib olishdi.",
-"Pirog hidini sezgan tulkicha ham keldi. Uy egalari u bilan tanishib, deraza yonidan joy ajratishdi.",
-"Oradan vaqt o‘tib o‘rmondan bo‘ri keldi. U o‘tin tashib, do‘stlariga yordam berishga va’da berdi. Uycha tor bo‘lsa ham, hamma ahil yashadi.",
-"Nihoyat katta ayiq paydo bo‘ldi. U ham birga yashamoqchi edi. __HERO__ unga ayvonda o‘tirishni taklif qildi, ammo ayiq tomga chiqishga urindi.",
-"Ayiqning og‘irligidan kichkina uycha qulab tushdi. Hech kim jarohat olmadi, lekin do‘stlar xafa bo‘lishdi. Ayiq kechirim so‘rab, birinchi bo‘lib yog‘och yig‘di.",
-"Hamma birgalikda keng va mustahkam uycha qurdi. __HERO__ esa eshikka «Xush kelibsiz, do‘stlar!» deb yozilgan taxta osdi."
+"Yaşil örmon maydonida kiçkina böş uyça turardi. Siçqonça uni körib: «Bu uyçada kim yaşaydi?» deb söradi. Javob bölmagaç, özi köçib kirdi.",
+"Tez orada qurbaqa sakrab keldi. Siçqonça uni birga yaşaşga taklif qildi. __HERO__ yangi qöşnilarga xonani yiğiştirişga yordam berdi.",
+"Keyin quyonça yugurib keldi. U muloyimlik bilan eşikni taqillatib, qoliş mumkinmi deb söradi. Siçqonça va qurbaqa uni xursand bölib kutib olişdi.",
+"Pirog hidini sezgan tulkiça ham keldi. Uy egalari u bilan tanişib, deraza yonidan joy ajratişdi.",
+"Oradan vaqt ötib örmondan böri keldi. U ötin taşib, döstlariga yordam berişga va’da berdi. Uyça tor bölsa ham, hamma ahil yaşadi.",
+"Nihoyat katta ayiq paydo böldi. U ham birga yaşamoqçi edi. __HERO__ unga ayvonda ötirişni taklif qildi, ammo ayiq tomga çiqişga urindi.",
+"Ayiqning oğirligidan kiçkina uyça qulab tuşdi. Heç kim jarohat olmadi, lekin döstlar xafa bölişdi. Ayiq keçirim sörab, birinçi bölib yoğoç yiğdi.",
+"Hamma birgalikda keng va mustahkam uyça qurdi. __HERO__ esa eşikka «Xuş kelibsiz, döstlar!» deb yozilgan taxta osdi."
 ],
 en:[
 "In a green forest clearing stood a tiny empty cottage. A little mouse discovered it and called, 'Who lives in this little house?' No one answered, so the mouse moved in.",
@@ -75,14 +75,14 @@ ru:[
 "На следующий день Ряба снесла обычное яйцо. Бабушка испекла завтрак для всех, и __HERO__ понял, что простые радости важнее необыкновенных сокровищ."
 ],
 uz:[
-"Bobo bilan buvining Ryaba degan ajoyib tovuqlari bor edi. __HERO__ unga don berib, idishiga toza suv quyishda yordam berardi.",
-"Bir kuni Ryaba oddiy emas, oltin tuxum qo‘ydi. Bobo uni ko‘tarib, quyosh nurida qanday yarqirashiga hayron bo‘ldi.",
-"Bobo tuxumni ichida nima borligini bilish uchun ehtiyotkorlik bilan urib ko‘rdi. Urdi-urdi, ammo tuxum sinmadi.",
-"Buvi ham oltin tuxumni sindirishga harakat qildi. Qoshiq bilan urdi, lekin uddalay olmadi. __HERO__ mo‘jizani asrash kerakligini aytdi.",
-"Shu payt kichkina sichqon yugurib o‘tdi. Uning dumi tuxumga tegib ketdi va tuxum stoldan tushib sinib ketdi.",
-"Bobo bilan buvi yig‘lab yuborishdi. __HERO__ ularni yupatib, hech kim jarohat olmasligi uchun siniqlarni yig‘ishtirdi.",
-"Ryaba mehr bilan qiqirlab: «Yig‘lamang, sizlarga yana tuxum beraman, bu safar oddiy va mazali bo‘ladi», deganday bo‘ldi.",
-"Ertasi kuni Ryaba oddiy tuxum qo‘ydi. Buvi hammaga nonushta tayyorladi, __HERO__ esa oddiy quvonchlar eng qimmatli ekanini bildi."
+"Bobo bilan buvining Ryaba degan ajoyib tovuqlari bor edi. __HERO__ unga don berib, idişiga toza suv quyişda yordam berardi.",
+"Bir kuni Ryaba oddiy emas, oltin tuxum qöydi. Bobo uni kötarib, quyoş nurida qanday yarqiraşiga hayron böldi.",
+"Bobo tuxumni içida nima borligini biliş uçun ehtiyotkorlik bilan urib kördi. Urdi-urdi, ammo tuxum sinmadi.",
+"Buvi ham oltin tuxumni sindirişga harakat qildi. Qoşiq bilan urdi, lekin uddalay olmadi. __HERO__ möjizani asraş kerakligini aytdi.",
+"Şu payt kiçkina siçqon yugurib ötdi. Uning dumi tuxumga tegib ketdi va tuxum stoldan tuşib sinib ketdi.",
+"Bobo bilan buvi yiğlab yuborişdi. __HERO__ ularni yupatib, heç kim jarohat olmasligi uçun siniqlarni yiğiştirdi.",
+"Ryaba mehr bilan qiqirlab: «Yiğlamang, sizlarga yana tuxum beraman, bu safar oddiy va mazali böladi», deganday böldi.",
+"Ertasi kuni Ryaba oddiy tuxum qöydi. Buvi hammaga nonuşta tayyorladi, __HERO__ esa oddiy quvonçlar eng qimmatli ekanini bildi."
 ],
 en:[
 "Grandfather and Grandmother kept a remarkable hen named Ryaba. __HERO__ often helped feed her grain and refill her water dish.",
@@ -106,14 +106,14 @@ ru:[
 "В деревне бабушка радостно встретила Машу и __HERO__. Девочка поблагодарила медведей и запомнила, как важно спрашивать разрешения и быть внимательной в лесу."
 ],
 uz:[
-"Masha do‘stlari bilan o‘rmonga rezavor terishga bordi. __HERO__ unga do‘stlardan uzoqlashmaslikni eslatdi, lekin qiz gullarga mahliyo bo‘lib, ortda qolib ketdi.",
-"Masha uzoq yo‘l izladi va daraxtlar orasida uycha ko‘rdi. Bu yerda uchta ayiq yashardi, ular ayni paytda sayrda edi.",
-"Uyga kirib Masha dasturxon va uch kosa ko‘rdi. U bo‘tqadan tatib ko‘rdi, __HERO__ esa egalari yo‘qligida narsalarga tegmaslik kerakligini aytdi.",
-"Keyin Masha uchta stul va uchta karavotni ko‘rib, ularning kattaligiga hayron qoldi. Charchagan qiz eng kichik karavotda uxlab qoldi.",
-"Kechqurun ota ayiq, ona ayiq va ayiqcha uyga qaytishdi. Ular kimdir uyga kirganini bilib hayron qolishdi.",
-"Ayiqcha Mashani o‘z karavotida topdi. Qiz uyg‘onib qo‘rqdi va kechirim so‘radi. __HERO__ ayiqlardan uning adashganini tushunishni so‘radi.",
-"Ayiqlar Mashaning hikoyasini tinglab, unga uyga qaytadigan yo‘lni ko‘rsatishdi. Qiz endi do‘stlaridan uzoqlashmaslikka va’da berdi.",
-"Qishloqda buvi Masha bilan __HERO__ni xursand bo‘lib kutib oldi. Masha ayiqlarga rahmat aytdi va o‘rmonda ehtiyotkor bo‘lishni o‘rgandi."
+"Maşa döstlari bilan örmonga rezavor terişga bordi. __HERO__ unga döstlardan uzoqlaşmaslikni eslatdi, lekin qiz gullarga mahliyo bölib, ortda qolib ketdi.",
+"Maşa uzoq yöl izladi va daraxtlar orasida uyça kördi. Bu yerda uçta ayiq yaşardi, ular ayni paytda sayrda edi.",
+"Uyga kirib Maşa dasturxon va uç kosa kördi. U bötqadan tatib kördi, __HERO__ esa egalari yöqligida narsalarga tegmaslik kerakligini aytdi.",
+"Keyin Maşa uçta stul va uçta karavotni körib, ularning kattaligiga hayron qoldi. Çarçagan qiz eng kiçik karavotda uxlab qoldi.",
+"Keçqurun ota ayiq, ona ayiq va ayiqça uyga qaytişdi. Ular kimdir uyga kirganini bilib hayron qolişdi.",
+"Ayiqça Maşani öz karavotida topdi. Qiz uyğonib qörqdi va keçirim söradi. __HERO__ ayiqlardan uning adaşganini tuşunişni söradi.",
+"Ayiqlar Maşaning hikoyasini tinglab, unga uyga qaytadigan yölni körsatişdi. Qiz endi döstlaridan uzoqlaşmaslikka va’da berdi.",
+"Qişloqda buvi Maşa bilan __HERO__ni xursand bölib kutib oldi. Maşa ayiqlarga rahmat aytdi va örmonda ehtiyotkor bölişni örgandi."
 ],
 en:[
 "Masha went into the forest with her friends to gather berries. __HERO__ reminded her to stay close, but she became fascinated by flowers and fell behind without noticing.",
@@ -137,14 +137,14 @@ ru:[
 "Добрая падчерица встретила их у тёплого очага. Все постепенно научились уважать друг друга, а __HERO__ запомнил, что волшебство охотнее помогает добрым и честным."
 ],
 uz:[
-"Uzoq qishloqda mehribon o‘gay qiz o‘gay onasi va uning qizi bilan yashardi. Qishda o‘gay ona undan boychechak topib kelishni buyurdi. __HERO__ qiz yolg‘iz qolmasligi uchun unga hamroh bo‘ldi.",
-"O‘rmonda qattiq sovuq va chuqur qor bor edi. Qiz birorta gul topolmadi, lekin daraxtlar orasidan iliq olov nurini ko‘rdi.",
-"O‘rmon maydonida katta gulxan atrofida o‘n ikki aka-uka oylar o‘tirardi. Katta aka Yanvar qizdan nega bunday sovuqda kelganini so‘radi.",
-"Qiz rostini aytdi. Oylar uning mehribonligi va odobini qadrlashdi, Aprel esa Yanvardan ozgina vaqt so‘radi.",
-"Yanvar sehrli hassani Aprelga berdi, qor eridi va maydonda qisqa muddat boychechaklar ochildi. __HERO__ ozgina gul terishga yordam berdi.",
-"Qiz boychechaklarni uyga olib keldi. O‘gay ona va uning qizi ko‘proq sovg‘a olishni istab o‘rmonga ketishdi.",
-"Ammo oylar ularning qo‘polligi va ochko‘zligini ko‘rishdi. Qish shamoli kuchaydi, ayollar kechirim so‘ramaguncha sovg‘asiz qaytishlariga to‘g‘ri keldi.",
-"Mehribon qiz ularni issiq uyda kutib oldi. Hamma asta-sekin bir-birini hurmat qilishni o‘rgandi, __HERO__ esa mehr va rostgo‘ylikning kuchini bildi."
+"Uzoq qişloqda mehribon ögay qiz ögay onasi va uning qizi bilan yaşardi. Qişda ögay ona undan boyçeçak topib kelişni buyurdi. __HERO__ qiz yolğiz qolmasligi uçun unga hamroh böldi.",
+"Örmonda qattiq sovuq va çuqur qor bor edi. Qiz birorta gul topolmadi, lekin daraxtlar orasidan iliq olov nurini kördi.",
+"Örmon maydonida katta gulxan atrofida ön ikki aka-uka oylar ötirardi. Katta aka Yanvar qizdan nega bunday sovuqda kelganini söradi.",
+"Qiz rostini aytdi. Oylar uning mehribonligi va odobini qadrlaşdi, Aprel esa Yanvardan ozgina vaqt söradi.",
+"Yanvar sehrli hassani Aprelga berdi, qor eridi va maydonda qisqa muddat boyçeçaklar oçildi. __HERO__ ozgina gul terişga yordam berdi.",
+"Qiz boyçeçaklarni uyga olib keldi. Ögay ona va uning qizi köproq sovğa olişni istab örmonga ketişdi.",
+"Ammo oylar ularning qöpolligi va oçközligini körişdi. Qiş şamoli kuçaydi, ayollar keçirim söramagunça sovğasiz qaytişlariga töğri keldi.",
+"Mehribon qiz ularni issiq uyda kutib oldi. Hamma asta-sekin bir-birini hurmat qilişni örgandi, __HERO__ esa mehr va rostgöylikning kuçini bildi."
 ],
 en:[
 "In a distant village a kind stepdaughter lived with her stepmother and stepsister. In the middle of winter the stepmother ordered her to bring home snowdrops. __HERO__ accompanied her so she would not travel alone.",
@@ -168,14 +168,14 @@ ru:[
 "Вернувшись домой, рыбак снова увидел старую хижину и разбитое корыто. Он с женой начал всё заново, а __HERO__ запомнил: благодарность важнее бесконечной жадности."
 ],
 uz:[
-"Moviy dengiz bo‘yida kambag‘al baliqchi va xotini yashardi. Chol har kuni baliq tutardi, __HERO__ esa kichik kulba yonida to‘rni tuzatishda yordam berardi.",
-"Bir kuni to‘rga ajoyib oltin baliq tushdi. U odam tilida gapirib, qo‘yib yuborishni so‘radi va bir tilakni bajarishga va’da berdi.",
-"Baliqchi baliqqa rahmi kelib, hech narsa so‘ramay qo‘yib yubordi. Xotini bundan jahli chiqib, singan tog‘ora o‘rniga yangisini so‘rashni buyurdi.",
-"Baliqchi dengizga qaytib, yangi tog‘ora so‘radi. Oltin baliq rozi bo‘ldi. Ammo ko‘p o‘tmay xotini kattaroq uy istadi.",
-"Dengiz bezovta bo‘la boshladi, xotinning istaklari esa oshib bordi. Baliq unga uy va boy kiyimlar berdi, lekin u minnatdor bo‘lmadi.",
-"Xotin katta hukmdor bo‘lishni xohladi. Baliqchi yana so‘radi, baliq tilakni bajardi. __HERO__ esa odam bir sovg‘adan xursand bo‘lmay, darhol boshqasini istashini payqadi.",
-"Nihoyat xotin oltin baliqning o‘zi unga xizmat qilishini talab qildi. To‘lqinlar ko‘tarildi, baliq indamay chuqur suvga ketdi.",
-"Baliqchi uyga qaytganda eski kulba va singan tog‘orani ko‘rdi. Ular hayotni yangidan boshlashdi, __HERO__ esa minnatdorlik ochko‘zlikdan muhimligini bildi."
+"Moviy dengiz böyida kambağal baliqçi va xotini yaşardi. Çol har kuni baliq tutardi, __HERO__ esa kiçik kulba yonida törni tuzatişda yordam berardi.",
+"Bir kuni törga ajoyib oltin baliq tuşdi. U odam tilida gapirib, qöyib yuborişni söradi va bir tilakni bajarişga va’da berdi.",
+"Baliqçi baliqqa rahmi kelib, heç narsa söramay qöyib yubordi. Xotini bundan jahli çiqib, singan toğora örniga yangisini söraşni buyurdi.",
+"Baliqçi dengizga qaytib, yangi toğora söradi. Oltin baliq rozi böldi. Ammo köp ötmay xotini kattaroq uy istadi.",
+"Dengiz bezovta böla boşladi, xotinning istaklari esa oşib bordi. Baliq unga uy va boy kiyimlar berdi, lekin u minnatdor bölmadi.",
+"Xotin katta hukmdor bölişni xohladi. Baliqçi yana söradi, baliq tilakni bajardi. __HERO__ esa odam bir sovğadan xursand bölmay, darhol boşqasini istaşini payqadi.",
+"Nihoyat xotin oltin baliqning özi unga xizmat qilişini talab qildi. Tölqinlar kötarildi, baliq indamay çuqur suvga ketdi.",
+"Baliqçi uyga qaytganda eski kulba va singan toğorani kördi. Ular hayotni yangidan boşlaşdi, __HERO__ esa minnatdorlik oçközlikdan muhimligini bildi."
 ],
 en:[
 "Beside the blue sea lived a poor fisherman and his wife. Every day the old man went fishing, while __HERO__ helped mend the nets near their little cottage.",

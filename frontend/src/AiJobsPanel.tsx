@@ -96,7 +96,7 @@ export function AiJobsPanel({api,session,lang,onOpenLibrary,refreshVersion=0}:{
     <div className="ai-jobs-head"><div><h3>{t.title}</h3><p>{t.hint}</p></div>
       <button type="button" className="small-button" onClick={()=>setRevision(v=>v+1)} disabled={loading||!!busyId}>{t.refresh}</button>
     </div>
-    {pending&&!error&&<p className="ai-jobs-auto-refresh" role="status">{({ru:"Статус обновляется автоматически, пока открыт профиль.",uz:"Profil ochiq turganda holat avtomatik yangilanadi.",en:"Status updates automatically while this profile is open."} as const)[lang]}</p>}
+    {pending&&!error&&<p className="ai-jobs-auto-refresh" role="status">{({ru:"Статус обновляется автоматически, пока открыт профиль.",uz:"Profil oçiq turganda holat avtomatik yangilanadi.",en:"Status updates automatically while this profile is open."} as const)[lang]}</p>}
     {loading&&<p role="status">{({ru:"Загрузка…",uz:"Yuklanmoqda…",en:"Loading…"} as const)[lang]}</p>}
     {error&&<p role="alert">{error}</p>}
     {!loading&&!error&&jobs.length===0&&<p>{t.empty}</p>}

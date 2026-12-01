@@ -452,10 +452,10 @@ function App(){
     setStoryLang(next);
   };
   const heroKindLabel=({ru:{boy:"Мальчик",girl:"Девочка",animal:"Животное",robot:"Робот",magical:"Волшебное существо",superhero:"Супергерой"},uz:{boy:"Bola",girl:"Qiz",animal:"Hayvon",robot:"Robot",magical:"Sehrli jonzot",superhero:"Superqahramon"},en:{boy:"Boy",girl:"Girl",animal:"Animal",robot:"Robot",magical:"Magical creature",superhero:"Superhero"}} as const)[storyLang][heroKind];
-  const storyIdeaWithHero=heroKind==="boy"?prompt.trim():prompt.trim()+" "+({ru:"Главный герой: ",uz:"Bosh qahramon: ",en:"Main hero: "} as const)[storyLang]+heroKindLabel+".";
+  const storyIdeaWithHero=heroKind==="boy"?prompt.trim():prompt.trim()+" "+({ru:"Главный герой: ",uz:"Boş qahramon: ",en:"Main hero: "} as const)[storyLang]+heroKindLabel+".";
   const combinedHeroName=secondHero.trim()?name.trim()+({ru:" и ",uz:" va ",en:" and "}[storyLang])+secondHero.trim():name.trim();
   const heroNameTooLong=combinedHeroName.length>60;
-  const heroNameLengthError=({ru:"Имена двух героев вместе должны содержать не более 60 символов.",uz:"Ikki qahramon ismi birga 60 belgidan oshmasligi kerak.",en:"Both hero names together must be 60 characters or fewer."} as const)[lang];
+  const heroNameLengthError=({ru:"Имена двух героев вместе должны содержать не более 60 символов.",uz:"Ikki qahramon ismi birga 60 belgidan oşmasligi kerak.",en:"Both hero names together must be 60 characters or fewer."} as const)[lang];
   const [showInstallGuide,setShowInstallGuide]=useState(false);
   const [consent,setConsent]=useState(false);
   const [acceptedLegal,setAcceptedLegal]=useState(false);
@@ -556,7 +556,7 @@ function App(){
   const [error,setError]=useState("");
   const libraryHealth=getLocalLibraryHealth();
   const localSaveError=libraryHealth==="corrupt"
-    ?({ru:"В библиотеке обнаружены повреждённые или повторяющиеся записи. Изменения не сохранены, чтобы защитить сказки. Не очищайте данные Safari или PWA.",uz:"Kutubxonada shikastlangan yoki takroriy yozuvlar topildi. Ertaklarni saqlaş uçun özgarişlar yozilmadi. Safari yoki PWA ma’lumotlarini tozalamang.",en:"Damaged or duplicate records were found in your library. Changes were not saved to protect your stories. Do not clear Safari or PWA data."} as const)[lang]
+    ?({ru:"В библиотеке обнаружены повреждённые или повторяющиеся записи. Изменения не сохранены, чтобы защитить сказки. Не очищайте данные Safari или PWA.",uz:"Kutubxonada şikastlangan yoki takroriy yozuvlar topildi. Ertaklarni saqlaş uçun özgarişlar yozilmadi. Safari yoki PWA ma’lumotlarini tozalamang.",en:"Damaged or duplicate records were found in your library. Changes were not saved to protect your stories. Do not clear Safari or PWA data."} as const)[lang]
     :libraryHealth==="unavailable"
     ?({ru:"Хранилище Safari недоступно. Не удалось сохранить изменения. Проверьте настройки браузера, не очищая данные сайта.",uz:"Safari xotirasi mavjud emas. Özgarişlar saqlanmadi. Sayt ma’lumotlarini öçirmasdan brauzer sozlamalarini tekşiring.",en:"Safari storage is unavailable. Changes were not saved. Check browser settings without clearing site data."} as const)[lang]
     :({ru:"Не удалось сохранить изменения на этом устройстве. Проверьте свободное место и настройки браузера.",uz:"Özgarişlarni qurilmaga saqlab bölmadi. Böş xotira va brauzer sozlamalarini tekşiring.",en:"Could not save changes on this device. Check available storage and browser settings."} as const)[lang];
@@ -738,7 +738,7 @@ function App(){
       openBook(book);
     }catch{
       if(sessionEpoch.current!==epoch)return;
-      setSyncMessage(({ru:"Не удалось открыть готовую сказку. Проверьте соединение и обновите библиотеку.",uz:"Tayyor ertakni ochib bölmadi. Ulanişni tekşiring va kutubxonani yangilang.",en:"Could not open the completed story. Check your connection and refresh the library."} as const)[lang]);
+      setSyncMessage(({ru:"Не удалось открыть готовую сказку. Проверьте соединение и обновите библиотеку.",uz:"Tayyor ertakni oçib bölmadi. Ulanişni tekşiring va kutubxonani yangilang.",en:"Could not open the completed story. Check your connection and refresh the library."} as const)[lang]);
     }
   };
   useEffect(()=>{
@@ -1008,7 +1008,7 @@ function App(){
     const availableVoices=engine.getVoices();
     const voice=preferredStoryVoice(availableVoices,narrationLanguage,voiceChoices[narrationLanguage],active.mode==="private-account");
     if(!voice){
-      setError(active.mode==="private-account"?({ru:"Для приватной сказки нужен локальный голос устройства.",uz:"Shaxsiy ertak uchun qurilmadagi mahalliy ovoz kerak.",en:"A private story requires an on-device voice."} as const)[lang]:t.noVoice);
+      setError(active.mode==="private-account"?({ru:"Для приватной сказки нужен локальный голос устройства.",uz:"Şaxsiy ertak uçun qurilmadagi mahalliy ovoz kerak.",en:"A private story requires an on-device voice."} as const)[lang]:t.noVoice);
       return;
     }
     utterance.voice=voice;
@@ -1107,7 +1107,7 @@ function App(){
     if(!active||!isDemoBook(active)||!canRefreshClassicDemoStory(active as DemoBook))return;
     const notice=({
       ru:"Обновить восемь глав до полной версии? Если вы вручную редактировали текст, он будет заменён. Иллюстрации и прогресс чтения сохранятся.",
-      uz:"Sakkiz bobni töliq versiyaga yangilaysizmi? Qölda tahrirlangan matn almashtiriladi. Rasmlar va öqiş jarayoni saqlanadi.",
+      uz:"Sakkiz bobni töliq versiyaga yangilaysizmi? Qölda tahrirlangan matn almaştiriladi. Rasmlar va öqiş jarayoni saqlanadi.",
       en:"Update all eight chapters to the full tale? Manually edited text will be replaced. Illustrations and reading progress will be preserved."
     } as const)[lang];
     if(!window.confirm(notice))return;
@@ -1127,7 +1127,7 @@ function App(){
       openBook(sequel);
     }catch(e){
       setError(e instanceof Error&&e.message==="LOCAL_LIBRARY_FULL"
-        ?({ru:"Библиотека заполнена. Удалите ненужную сказку перед созданием продолжения.",uz:"Kutubxona toldi. Davomini yaratishdan oldin keraksiz ertakni oçiring.",en:"Library full. Delete an unwanted story before creating a sequel."} as const)[lang]
+        ?({ru:"Библиотека заполнена. Удалите ненужную сказку перед созданием продолжения.",uz:"Kutubxona toldi. Davomini yaratişdan oldin keraksiz ertakni oçiring.",en:"Library full. Delete an unwanted story before creating a sequel."} as const)[lang]
         :e instanceof Error&&e.message==="LOCAL_LIBRARY_SAVE_FAILED"?localSaveError:t.generateError);
     }
   };
@@ -1137,7 +1137,7 @@ function App(){
     const originalEnding=active.originalEnding||active.pages[last].text;
     const addition=endings[active.language||storyLang][choice].addition;
     if(!canAppendStoryEnding(originalEnding,addition)){
-      setError(({ru:"Последняя страница слишком длинная для новой концовки. Сократите её через «Редактировать страницу» и повторите.",uz:"Oxirgi sahifa yangi yakun uchun juda uzun. Uni «Sahifani tahrirlash» orqali qisqartirib, qayta urinib köring.",en:"The final page is too long for a new ending. Shorten it using Edit page and try again."} as const)[lang]);
+      setError(({ru:"Последняя страница слишком длинная для новой концовки. Сократите её через «Редактировать страницу» и повторите.",uz:"Oxirgi sahifa yangi yakun uçun juda uzun. Uni «Sahifani tahrirlaş» orqali qisqartirib, qayta urinib köring.",en:"The final page is too long for a new ending. Shorten it using Edit page and try again."} as const)[lang]);
       return;
     }
     try{
@@ -1159,7 +1159,7 @@ function App(){
       return;
     }
     if(!acceptedLegal){
-      setError(({ru:"Ознакомьтесь с условиями использования и политикой конфиденциальности.",uz:"Foydalanish shartlari va maxfiylik siyosati bilan tanishing.",en:"Please review and accept the terms and privacy policy."} as const)[lang]);
+      setError(({ru:"Ознакомьтесь с условиями использования и политикой конфиденциальности.",uz:"Foydalaniş şartlari va maxfiylik siyosati bilan tanişing.",en:"Please review and accept the terms and privacy policy."} as const)[lang]);
       return;
     }
     if(!consent){
@@ -1222,18 +1222,18 @@ function App(){
             if(error instanceof AiQueueError){
               const queueErrors={
                 login:{ru:"Сессия истекла. Войдите в аккаунт родителя снова.",uz:"Sessiya tugadi. Ota-ona akkauntiga qayta kiring.",en:"Session expired. Sign in to the parent account again."},
-                "not-allowed":{ru:"AI-генерация ещё не разрешена для этого аккаунта.",uz:"Bu akkaunt uchun AI ertak yaratishga hali ruxsat yöq.",en:"AI generation is not enabled for this account."},
-                limit:{ru:"Лимит или число активных AI-заданий достигнуты. Проверьте очередь в профиле.",uz:"AI limit yoki faol vazifalar soni töldi. Profildagi navbatni tekshiring.",en:"AI quota or active job limit reached. Check your queue in the profile."},
+                "not-allowed":{ru:"AI-генерация ещё не разрешена для этого аккаунта.",uz:"Bu akkaunt uçun AI ertak yaratişga hali ruxsat yöq.",en:"AI generation is not enabled for this account."},
+                limit:{ru:"Лимит или число активных AI-заданий достигнуты. Проверьте очередь в профиле.",uz:"AI limit yoki faol vazifalar soni töldi. Profildagi navbatni tekşiring.",en:"AI quota or active job limit reached. Check your queue in the profile."},
                 "request-conflict":{ru:"Запрос конфликтует с сохранённой операцией. Проверьте очередь, прежде чем создавать новую сказку.",uz:"Sörov saqlangan amal bilan mos emas. Yangi ertakdan oldin navbatni tekşiring.",en:"The request conflicts with an existing operation. Check the queue before creating a new story."},
-                "library-full":{ru:"Библиотека заполнена. Удалите ненужную книгу перед новым запросом.",uz:"Kutubxona töldi. Yangi sörovdan oldin keraksiz kitobni öchiring.",en:"Your library is full. Delete an unwanted book before another request."},
-                unavailable:{ru:"AI-сервис временно недоступен. Если запрос уже отправлен, повтор сохранит тот же ключ.",uz:"AI xizmati vaqtincha ishlamayapti. Qayta urinish bir xil sörov kalitidan foydalanadi.",en:"AI service temporarily unavailable. Retrying keeps the same request key."},
-                "invalid-response":{ru:"Сервер ответил некорректно. Проверьте очередь в профиле перед повтором.",uz:"Server javobi notöğri. Takrorlashdan oldin profildagi navbatni tekshiring.",en:"Unexpected server response. Check your job queue before retrying."}
+                "library-full":{ru:"Библиотека заполнена. Удалите ненужную книгу перед новым запросом.",uz:"Kutubxona töldi. Yangi sörovdan oldin keraksiz kitobni öçiring.",en:"Your library is full. Delete an unwanted book before another request."},
+                unavailable:{ru:"AI-сервис временно недоступен. Если запрос уже отправлен, повтор сохранит тот же ключ.",uz:"AI xizmati vaqtinça işlamayapti. Qayta uriniş bir xil sörov kalitidan foydalanadi.",en:"AI service temporarily unavailable. Retrying keeps the same request key."},
+                "invalid-response":{ru:"Сервер ответил некорректно. Проверьте очередь в профиле перед повтором.",uz:"Server javobi notöğri. Takrorlaşdan oldin profildagi navbatni tekşiring.",en:"Unexpected server response. Check your job queue before retrying."}
               } as const;
               throw new Error(queueErrors[error.reason][lang]);
             }
             // A timed-out POST could have committed. Never create a fresh key
             // just because Safari lost the network response.
-            throw new Error(({ru:"Соединение прервалось. Проверьте очередь в профиле. Повтор использует тот же запрос.",uz:"Aloqa uzildi. Profildagi navbatni tekshiring. Takroriy urinish avvalgi sörovdan foydalanadi.",en:"Connection interrupted. Check your profile queue. Retry reuses the same request."} as const)[lang]);
+            throw new Error(({ru:"Соединение прервалось. Проверьте очередь в профиле. Повтор использует тот же запрос.",uz:"Aloqa uzildi. Profildagi navbatni tekşiring. Takroriy uriniş avvalgi sörovdan foydalanadi.",en:"Connection interrupted. Check your profile queue. Retry reuses the same request."} as const)[lang]);
           }
           if(sessionEpoch.current!==epoch)return;
           aiRetry.current=null;
@@ -1261,7 +1261,7 @@ function App(){
             // Preserve the key so a later retry cannot start another paid call.
             const details=await response.json().catch(()=>({}));
             if(details?.detail==="Story generation is already processing"){
-              throw new Error(({ru:"Сказка ещё создаётся. Повторите позже: новый запрос не будет оплачен повторно.",uz:"Ertak hali yaratilmoqda. Keyinroq qayta urining: yangi AI so'rovi yuborilmaydi.",en:"Your story is still processing. Retry later without paying for another request."} as const)[lang]);
+              throw new Error(({ru:"Сказка ещё создаётся. Повторите позже: новый запрос не будет оплачен повторно.",uz:"Ertak hali yaratilmoqda. Keyinroq qayta urining: yangi AI sörovi yuborilmaydi.",en:"Your story is still processing. Retry later without paying for another request."} as const)[lang]);
             }
             throw new Error(({ru:"Библиотека заполнена. Удалите ненужную сказку перед созданием новой.",uz:"Kutubxona tölgan. Yangi ertakdan oldin keraksizini öçiring.",en:"Your library is full. Delete a story before creating another."} as const)[lang]);
           }
@@ -1333,7 +1333,7 @@ function App(){
       openBook(book);
     }catch(e){
       if(e instanceof Error&&e.message==="LOCAL_LIBRARY_FULL"){
-        setError(({ru:"Библиотека этого устройства заполнена (20 книг в каждом режиме хранения). Удалите ненужную сказку в библиотеке перед созданием новой.",uz:"Bu qurilma kutubxonasi toldi (har bir saqlash rejimida 20 ta kitob). Yangi ertak yaratishdan oldin keraksiz kitobni oçiring.",en:"This device library is full (20 books per storage mode). Delete an unwanted story before creating another."} as const)[lang]);
+        setError(({ru:"Библиотека этого устройства заполнена (20 книг в каждом режиме хранения). Удалите ненужную сказку в библиотеке перед созданием новой.",uz:"Bu qurilma kutubxonasi toldi (har bir saqlaş rejimida 20 ta kitob). Yangi ertak yaratişdan oldin keraksiz kitobni oçiring.",en:"This device library is full (20 books per storage mode). Delete an unwanted story before creating another."} as const)[lang]);
       }else if(e instanceof Error&&e.message==="LOCAL_LIBRARY_SAVE_FAILED"){
         setError(localSaveError);
       }else setError(e instanceof Error?e.message:t.genericError);
@@ -1450,14 +1450,14 @@ function App(){
           {privateToken&&API&&<StoryChildPicker key={privateToken} api={API} session={privateToken} lang={lang} onSelect={child=>{if(child){setName(child.nickname);setAge(String(child.age));}}}/>}
            <div className="form-grid"><label>{t.childName}<input required maxLength={60} aria-invalid={heroNameTooLong} aria-describedby={heroNameTooLong?"hero-name-limit":undefined} value={name} onChange={e=>{setName(e.target.value);if(error===heroNameLengthError)setError("");}} placeholder={t.nameExample}/></label><label>{t.age}<select value={age} onChange={e=>setAge(e.target.value)}>{Array.from({length:13},(_,i)=>i+2).map(n=><option key={n} value={n}>{n} {t.years}</option>)}</select></label></div>
            <div className="create-hero-picker"><strong>{({ru:"Тип главного героя",uz:"Qahramon turi",en:"Main hero type"} as const)[lang]}</strong><p>{({ru:"Выберите, кем будет главный герой сказки.",uz:"Ertakdagi asosiy qahramonni tanlang.",en:"Choose the main character of your story."} as const)[lang]}</p><div className="create-hero-options" role="group" aria-label={({ru:"Тип главного героя",uz:"Qahramon turi",en:"Main hero type"} as const)[lang]}>{(["boy","girl","animal","robot","magical","superhero"] as const).map(kind=><button key={kind} type="button" className={"create-hero-option"+(heroKind===kind?" selected":"")} aria-pressed={heroKind===kind} onClick={()=>setHeroKind(kind)}><img src={"/images/create-"+({boy:"boy",girl:"girl",animal:"fox",robot:"robot",magical:"dragon",superhero:"superhero"} as const)[kind]+".png"} alt="" width={138} height={118} loading="lazy"/><span>{({ru:{boy:"Мальчик",girl:"Девочка",animal:"Животное",robot:"Робот",magical:"Волшебный",superhero:"Супергерой"},uz:{boy:"Bola",girl:"Qiz",animal:"Hayvon",robot:"Robot",magical:"Sehrli jonzot",superhero:"Superqahramon"},en:{boy:"Boy",girl:"Girl",animal:"Animal",robot:"Robot",magical:"Creature",superhero:"Superhero"}} as const)[lang][kind]}</span>{heroKind===kind&&<CheckCircle2 className="create-hero-checked" size={19} aria-hidden="true"/>}</button>)}</div></div>
-          <details className="create-reference-extras"><summary><SlidersHorizontal size={17}/>{({ru:"Дополнительные настройки",uz:"Qoshimcha sozlamalar",en:"Additional options"} as const)[lang]}<ChevronDown size={17}/></summary><div className="create-reference-extras-inner">
+          <details className="create-reference-extras"><summary><SlidersHorizontal size={17}/>{({ru:"Дополнительные настройки",uz:"Qoşimça sozlamalar",en:"Additional options"} as const)[lang]}<ChevronDown size={17}/></summary><div className="create-reference-extras-inner">
           <label className="second-hero-field">{t.extraHero}<input maxLength={45} aria-invalid={heroNameTooLong} aria-describedby={heroNameTooLong?"hero-name-limit":undefined} value={secondHero} onChange={e=>{setSecondHero(e.target.value);if(error===heroNameLengthError)setError("");}} placeholder={t.extraHeroHint}/></label>{heroNameTooLong&&<p className="wizard-inline-error" id="hero-name-limit" role="status">{heroNameLengthError}</p>}
-          <details className="wizard-optional-character"><summary><UserRound size={16}/>{({ru:"Добавить персонажа",uz:"Qahramon qoshish",en:"Add a character"} as const)[lang]}<ChevronDown size={16}/></summary><CharacterBuilder key={privateToken?"private":"demo"} lang={lang} allowSave={!privateToken} onApply={hero=>{setSecondHero(hero);setError("");}}/></details>
+          <details className="wizard-optional-character"><summary><UserRound size={16}/>{({ru:"Добавить персонажа",uz:"Qahramon qoşiş",en:"Add a character"} as const)[lang]}<ChevronDown size={16}/></summary><CharacterBuilder key={privateToken?"private":"demo"} lang={lang} allowSave={!privateToken} onApply={hero=>{setSecondHero(hero);setError("");}}/></details>
           <div className="create-photo-unavailable" role="note">
             <ImagePlus size={20} aria-hidden="true"/>
             <div>
-              <strong>{({ru:"Герой по фотографии — пока недоступно",uz:"Suratdan qahramon yaratish — hozircha mavjud emas",en:"Photo-based characters — not yet available"} as const)[lang]}</strong>
-              <p>{({ru:"Загрузка фото отключена: текущая версия создаёт сказку по имени и выбранному персонажу, но не рисует ребёнка по снимку. Для ИИ-иллюстраций понадобятся отдельное согласие родителя и защищённая генерация.",uz:"Surat yuklash o'chirilgan: hozirgi versiya ism va tanlangan qahramon asosida ertak yaratadi, ammo bola suratidan yangi rasm yasamaydi. Buning uchun ota-ona roziligi va xavfsiz AI tasvir yaratish tizimi kerak.",en:"Photo upload is disabled: this version creates a story using the name and selected character, but cannot illustrate the child from a photo. Secure image generation and separate parental consent are required."} as const)[lang]}</p>
+              <strong>{({ru:"Герой по фотографии — пока недоступно",uz:"Suratdan qahramon yaratiş — hozirça mavjud emas",en:"Photo-based characters — not yet available"} as const)[lang]}</strong>
+              <p>{({ru:"Загрузка фото отключена: текущая версия создаёт сказку по имени и выбранному персонажу, но не рисует ребёнка по снимку. Для ИИ-иллюстраций понадобятся отдельное согласие родителя и защищённая генерация.",uz:"Surat yuklaş öçirilgan: hozirgi versiya ism va tanlangan qahramon asosida ertak yaratadi, ammo bola suratidan yangi rasm yasamaydi. Buning uçun ota-ona roziligi va xavfsiz AI tasvir yaratiş tizimi kerak.",en:"Photo upload is disabled: this version creates a story using the name and selected character, but cannot illustrate the child from a photo. Secure image generation and separate parental consent are required."} as const)[lang]}</p>
             </div>
           </div>
           </div></details>
@@ -1476,7 +1476,7 @@ function App(){
           <label>{t.style}<select value={styleIndex} onChange={e=>setStyleIndex(Number(e.target.value))}>{styles.map((x,i)=><option key={x} value={i}>{x}</option>)}</select></label>
           <div className="story-lang-field"><label>{t.storyLanguage}</label><div className="story-lang-options" role="group" aria-label={t.storyLanguage}>{languages.map(l=><button type="button" aria-pressed={storyLang===l.id} className={storyLang===l.id?"active":""} key={l.id} onClick={()=>changeStoryLanguage(l.id)}>{l.id.toUpperCase()} {storyLang===l.id&&<CheckCircle2 size={15}/>}</button>)}</div></div></div></details>
           <div className="wizard-step-actions"><button type="button" className="secondary-button" onClick={()=>setCreateStep(1)}><ArrowLeft size={16}/>{t.back}</button><button type="button" className="primary-button" onClick={()=>{if(prompt.trim().length<8){setError(({ru:"Опишите сюжет минимум 8 символами.",uz:"Syujetni kamida 8 ta belgi bilan yozing.",en:"Describe the plot in at least 8 characters."} as const)[lang]);return;}setError("");setCreateStep(3);}}>{t.next}<ArrowRight size={17}/></button></div></div>}
-          {createStep===3&&<div className="wizard-step-three-v1"><div className="step-title next"><span>03</span><div><h3>{t.createBook}</h3><p>{({ru:"Проверьте данные и создайте сказку",uz:"Ma’lumotlarni tekşirib, ertak yarating",en:"Review and create your story"} as const)[lang]}</p></div></div><div className="story-lang-field wizard-step-three-mode"><label>{({ru:"Режим создания",uz:"Yaratiş rejimi",en:"Creation mode"} as const)[lang]}</label><div className="story-lang-options creator-mode-options" role="group" aria-label={({ru:"Режим создания",uz:"Yaratish rejimi",en:"Creation mode"} as const)[lang]}><button type="button" aria-pressed={!usePersonalAi} className={!usePersonalAi?"active":""} onClick={()=>setUsePersonalAi(false)}>{({ru:"Демо",uz:"Demo",en:"Demo"} as const)[lang]}</button><button type="button" aria-pressed={usePersonalAi} className={usePersonalAi?"active":""} onClick={()=>setUsePersonalAi(true)}>{({ru:"AI (аккаунт)",uz:"AI (akkaunt)",en:"AI (account)"} as const)[lang]}</button></div></div>
+          {createStep===3&&<div className="wizard-step-three-v1"><div className="step-title next"><span>03</span><div><h3>{t.createBook}</h3><p>{({ru:"Проверьте данные и создайте сказку",uz:"Ma’lumotlarni tekşirib, ertak yarating",en:"Review and create your story"} as const)[lang]}</p></div></div><div className="story-lang-field wizard-step-three-mode"><label>{({ru:"Режим создания",uz:"Yaratiş rejimi",en:"Creation mode"} as const)[lang]}</label><div className="story-lang-options creator-mode-options" role="group" aria-label={({ru:"Режим создания",uz:"Yaratiş rejimi",en:"Creation mode"} as const)[lang]}><button type="button" aria-pressed={!usePersonalAi} className={!usePersonalAi?"active":""} onClick={()=>setUsePersonalAi(false)}>{({ru:"Демо",uz:"Demo",en:"Demo"} as const)[lang]}</button><button type="button" aria-pressed={usePersonalAi} className={usePersonalAi?"active":""} onClick={()=>setUsePersonalAi(true)}>{({ru:"AI (аккаунт)",uz:"AI (akkaunt)",en:"AI (account)"} as const)[lang]}</button></div></div>
           <div className="wizard-review wizard-step-three-review" aria-label={({ru:"Проверка перед созданием",uz:"Yaratişdan oldingi tekşiruv",en:"Review before creating"} as const)[lang]}>
              <div className="wizard-step-three-review-header"><strong>{({ru:"Ваши данные",uz:"Ertak ma’lumotlari",en:"Your story"} as const)[lang]}</strong><button type="button" onClick={()=>setCreateStep(2)}>{({ru:"Изменить",uz:"Özgartiriş",en:"Edit"} as const)[lang]}</button></div>
              <dl>
@@ -1485,17 +1485,17 @@ function App(){
                <div><dt>{({ru:"Тип героя",uz:"Qahramon turi",en:"Hero type"} as const)[lang]}</dt><dd>{heroKindLabel}</dd></div>
                <div><dt>{t.world}</dt><dd>{activeClassic?activeClassic.title[lang]:theme}</dd></div>
              </dl>
-             <details className="wizard-step-three-details"><summary>{({ru:"Сюжет и дополнительные данные",uz:"Syujet va qöşimcha ma’lumotlar",en:"Plot and more details"} as const)[lang]}</summary><p>{prompt}</p><dl>{secondHero.trim()&&<div><dt>{t.extraHero}</dt><dd>{secondHero.trim()}</dd></div>}<div><dt>{t.storyLanguage}</dt><dd>{languages.find(item=>item.id===storyLang)?.label||storyLang}</dd></div><div><dt>{t.style}</dt><dd>{style}</dd></div></dl></details>
+             <details className="wizard-step-three-details"><summary>{({ru:"Сюжет и дополнительные данные",uz:"Syujet va qöşimça ma’lumotlar",en:"Plot and more details"} as const)[lang]}</summary><p>{prompt}</p><dl>{secondHero.trim()&&<div><dt>{t.extraHero}</dt><dd>{secondHero.trim()}</dd></div>}<div><dt>{t.storyLanguage}</dt><dd>{languages.find(item=>item.id===storyLang)?.label||storyLang}</dd></div><div><dt>{t.style}</dt><dd>{style}</dd></div></dl></details>
            </div>
            {usePersonalAi&&<label>{({ru:"Длина AI-сказки",uz:"AI ertak uzunligi",en:"AI story length"} as const)[lang]}<select value={aiPagesCount} onChange={e=>setAiPagesCount(Number(e.target.value) as 8|12|20)}><option value={8}>8 {({ru:"страниц · короткая",uz:"sahifa · qisqa",en:"pages · short"} as const)[lang]}</option><option value={12}>12 {({ru:"страниц · средняя",uz:"sahifa · örta",en:"pages · medium"} as const)[lang]}</option><option value={20}>20 {({ru:"страниц · полная сказка",uz:"sahifa · töliq ertak",en:"pages · full tale"} as const)[lang]}</option></select></label>}
           {usePersonalAi&&<p className="notice">{({ru:"AI создаёт только текст, без фото ребёнка и персональных иллюстраций. Требуются вход в аккаунт и доступ к пилотной AI-генерации.",uz:"AI faqat matn yaratadi. Bolaning rasmi yuborilmaydi. Akkaunt va AI sinov ruxsati kerak.",en:"AI currently generates text only, without child photos or custom illustrations. A parent account and pilot AI access are required."} as const)[lang]}</p>}
-          <div className="wizard-step-three-consents"><div className="wizard-step-three-consent-header"><CheckCircle2 size={18} aria-hidden="true"/><strong>{({ru:"Подтверждение",uz:"Tasdiqlash",en:"Confirmation"} as const)[lang]}</strong></div>
+          <div className="wizard-step-three-consents"><div className="wizard-step-three-consent-header"><CheckCircle2 size={18} aria-hidden="true"/><strong>{({ru:"Подтверждение",uz:"Tasdiqlaş",en:"Confirmation"} as const)[lang]}</strong></div>
           {!usePersonalAi&&<div className="device-save-option">
             <label><input type="checkbox" checked={saveOnDevice} onChange={e=>setSaveOnDevice(e.target.checked)}/><span><strong>{t.deviceSave}</strong><small>{saveOnDevice?t.deviceSaveHint:t.sessionOnly}</small></span></label>
           </div>}
           <label className="consent"><input required type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>{t.consent}</span></label>
-          <label className="consent legal-consent"><input required type="checkbox" checked={acceptedLegal} onChange={e=>setAcceptedLegal(e.target.checked)}/><span>{({ru:"Я ознакомился(-ась) с условиями и политикой конфиденциальности.",uz:"Foydalanish shartlari va maxfiylik siyosatini oqib chiqdim.",en:"I have read and accept the terms and privacy policy."} as const)[lang]}</span></label>
-          <div className="legal-consent-links"><button type="button" onClick={()=>openLegal("terms")}>{({ru:"Условия",uz:"Shartlar",en:"Terms"} as const)[lang]}</button><button type="button" onClick={()=>openLegal("privacy")}>{({ru:"Конфиденциальность",uz:"Maxfiylik",en:"Privacy"} as const)[lang]}</button><button type="button" onClick={()=>openLegal("parents")}>{({ru:"Данные детей",uz:"Bolalar malumoti",en:"Children's data"} as const)[lang]}</button></div></div>
+          <label className="consent legal-consent"><input required type="checkbox" checked={acceptedLegal} onChange={e=>setAcceptedLegal(e.target.checked)}/><span>{({ru:"Я ознакомился(-ась) с условиями и политикой конфиденциальности.",uz:"Foydalaniş şartlari va maxfiylik siyosatini oqib çiqdim.",en:"I have read and accept the terms and privacy policy."} as const)[lang]}</span></label>
+          <div className="legal-consent-links"><button type="button" onClick={()=>openLegal("terms")}>{({ru:"Условия",uz:"Şartlar",en:"Terms"} as const)[lang]}</button><button type="button" onClick={()=>openLegal("privacy")}>{({ru:"Конфиденциальность",uz:"Maxfiylik",en:"Privacy"} as const)[lang]}</button><button type="button" onClick={()=>openLegal("parents")}>{({ru:"Данные детей",uz:"Bolalar malumoti",en:"Children's data"} as const)[lang]}</button></div></div>
           {!usePersonalAi&&<p className="notice wizard-step-three-note">{activeClassic?t.classicDemo:t.demo}</p>}
           {error&&<p className="error" role="alert">{error}</p>}
           <div className="wizard-step-actions wizard-step-three-actions"><button type="button" className="secondary-button" onClick={()=>setCreateStep(2)} disabled={busy}><ArrowLeft size={16}/>{t.back}</button><button className="primary-button full" disabled={busy||!consent||!acceptedLegal} type="submit"><Sparkles size={18}/>{busy?t.creating:t.createBook}<ArrowRight size={18}/></button></div></div>}
@@ -1522,7 +1522,7 @@ function App(){
         <details className="account-plans-disclosure" open={plansOpen} onToggle={event=>setPlansOpen(event.currentTarget.open)}>
           <summary>
             <span className="profile-plan-icon"><Crown size={22} aria-hidden="true"/></span>
-            <span className="profile-plan-copy"><strong>{({ru:"Тарифы и возможности",uz:"Tariflar va imkoniyatlar",en:"Plans and features"} as const)[lang]}</strong><small>{({ru:"Дополнительные возможности сервиса",uz:"Qoshimcha imkoniyatlar va tariflar",en:"Available plans and extra features"} as const)[lang]}</small></span>
+            <span className="profile-plan-copy"><strong>{({ru:"Тарифы и возможности",uz:"Tariflar va imkoniyatlar",en:"Plans and features"} as const)[lang]}</strong><small>{({ru:"Дополнительные возможности сервиса",uz:"Qoşimça imkoniyatlar va tariflar",en:"Available plans and extra features"} as const)[lang]}</small></span>
             <ChevronRight size={19} className="profile-plan-chevron" aria-hidden="true"/>
           </summary>
           {plansOpen&&<DeferredPanel key={privateToken??"guest"} lang={lang}><PricingPlans lang={lang} api={API} session={privateToken}/></DeferredPanel>}
@@ -1535,22 +1535,22 @@ function App(){
           <div><h2>{t.libraryTitle}</h2><p>{t.libraryDesc}</p></div>
         </div>
         {!isOnline&&<div className="library-sync-warning" role="status">
-          <span>{privateToken?({ru:"Нет интернета. Серверная библиотека может быть недоступна после перезапуска. Для офлайн-чтения используйте сохранённые на устройстве демосказки; приватные книги не кешируются PWA.",uz:"Internet yoq. Server kutubxonasi qayta ochilganda mavjud bolmasligi mumkin. Oflayn oqish uchun qurilmada saqlangan demo ertaklardan foydalaning; shaxsiy kitoblar PWA keshiga yozilmaydi.",en:"You are offline. Server books may be unavailable after restarting. Use stories saved on this device for offline reading; private books are never stored in the PWA cache."} as const)[lang]:({ru:"Нет интернета. Доступны только сказки, уже сохранённые на этом устройстве.",uz:"Internet yoq. Faqat qurilmada saqlangan ertaklar mavjud.",en:"You are offline. Only stories already saved on this device are available."} as const)[lang]}</span>
+          <span>{privateToken?({ru:"Нет интернета. Серверная библиотека может быть недоступна после перезапуска. Для офлайн-чтения используйте сохранённые на устройстве демосказки; приватные книги не кешируются PWA.",uz:"Internet yoq. Server kutubxonasi qayta oçilganda mavjud bolmasligi mumkin. Oflayn oqiş uçun qurilmada saqlangan demo ertaklardan foydalaning; şaxsiy kitoblar PWA keşiga yozilmaydi.",en:"You are offline. Server books may be unavailable after restarting. Use stories saved on this device for offline reading; private books are never stored in the PWA cache."} as const)[lang]:({ru:"Нет интернета. Доступны только сказки, уже сохранённые на этом устройстве.",uz:"Internet yoq. Faqat qurilmada saqlangan ertaklar mavjud.",en:"You are offline. Only stories already saved on this device are available."} as const)[lang]}</span>
         </div>}
         {!privateToken&&getLocalLibraryHealth()==="corrupt"&&<div className="library-sync-warning" role="alert">
-          <span>{({ru:"Часть сохранённых сказок повреждена и временно не отображается. Мы не удаляем эти данные. Не очищайте данные Safari или PWA: это может уничтожить книги без возможности восстановления.",uz:"Saqlangan ertaklarning ayrimlari shikastlangan va vaqtincha körinmayapti. Ma’lumotlar öçirilmaydi. Safari yoki PWA ma’lumotlarini tozalamang: kitoblarni qaytarib bölmasligi mumkin.",en:"Some saved stories are damaged and temporarily hidden. Their data has not been deleted. Do not clear Safari or PWA data: you may permanently lose the stories."} as const)[lang]}</span>
+          <span>{({ru:"Часть сохранённых сказок повреждена и временно не отображается. Мы не удаляем эти данные. Не очищайте данные Safari или PWA: это может уничтожить книги без возможности восстановления.",uz:"Saqlangan ertaklarning ayrimlari şikastlangan va vaqtinça körinmayapti. Ma’lumotlar öçirilmaydi. Safari yoki PWA ma’lumotlarini tozalamang: kitoblarni qaytarib bölmasligi mumkin.",en:"Some saved stories are damaged and temporarily hidden. Their data has not been deleted. Do not clear Safari or PWA data: you may permanently lose the stories."} as const)[lang]}</span>
         </div>}
         {!privateToken&&getLocalLibraryHealth()==="unavailable"&&<div className="library-sync-warning" role="status">
-          <span>{({ru:"Хранилище браузера недоступно. Локальные сказки могут не отображаться, а изменения не сохранятся. Проверьте настройки Safari.",uz:"Brauzer xotirasi mavjud emas. Mahalliy ertaklar körinmasligi va özgarişlar saqlanmasligi mumkin. Safari sozlamalarini tekshiring.",en:"Browser storage is unavailable. Local stories may be hidden and changes may not be saved. Check Safari settings."} as const)[lang]}</span>
+          <span>{({ru:"Хранилище браузера недоступно. Локальные сказки могут не отображаться, а изменения не сохранятся. Проверьте настройки Safari.",uz:"Brauzer xotirasi mavjud emas. Mahalliy ertaklar körinmasligi va özgarişlar saqlanmasligi mumkin. Safari sozlamalarini tekşiring.",en:"Browser storage is unavailable. Local stories may be hidden and changes may not be saved. Check Safari settings."} as const)[lang]}</span>
         </div>}
         <div className="library-concept-toolbar">
           <label className="library-concept-search">
             <Search size={20} aria-hidden="true"/>
-            <span className="sr-only">{({ru:"Поиск по сказкам",uz:"Ertaklarni qidirish",en:"Search stories"} as const)[lang]}</span>
-            <input type="search" value={libraryQuery} onChange={event=>setLibraryQuery(event.target.value)} placeholder={({ru:"Поиск по сказкам...",uz:"Ertaklar ichidan qidirish...",en:"Search stories..."} as const)[lang]}/>
+            <span className="sr-only">{({ru:"Поиск по сказкам",uz:"Ertaklarni qidiriş",en:"Search stories"} as const)[lang]}</span>
+            <input type="search" value={libraryQuery} onChange={event=>setLibraryQuery(event.target.value)} placeholder={({ru:"Поиск по сказкам...",uz:"Ertaklar içidan qidiriş...",en:"Search stories..."} as const)[lang]}/>
           </label>
           <div className="library-filters library-concept-chips" role="group" aria-label={t.library}>
-            <button type="button" aria-pressed={libraryShelf==="all"} className={libraryShelf==="all"?"active":""} onClick={()=>changeLibraryShelf("all")}><Library size={15}/>{({ru:"Все",uz:"Barchasi",en:"All"} as const)[lang]}</button>
+            <button type="button" aria-pressed={libraryShelf==="all"} className={libraryShelf==="all"?"active":""} onClick={()=>changeLibraryShelf("all")}><Library size={15}/>{({ru:"Все",uz:"Barçasi",en:"All"} as const)[lang]}</button>
             <button type="button" aria-pressed={favoritesOnly} className={libraryShelf==="favorites"?"active":""} title={t.favorites} onClick={()=>changeLibraryShelf("favorites")}><Heart size={15}/>{({ru:"Избранное",uz:"Sevimlilar",en:"Favorites"} as const)[lang]}</button>
             <button type="button" aria-pressed={libraryShelf==="saved"} className={libraryShelf==="saved"?"active":""} onClick={()=>changeLibraryShelf("saved")}><Download size={15}/>{({ru:"На устройстве",uz:"Yuklangan",en:"On device"} as const)[lang]}</button>
             <button type="button" aria-pressed={libraryShelf==="recent"} className={libraryShelf==="recent"?"active":""} onClick={()=>changeLibraryShelf("recent")}><PlayCircle size={15}/>{({ru:"Недавние",uz:"So\u0027nggi",en:"Recent"} as const)[lang]}</button>
@@ -1583,8 +1583,8 @@ function App(){
               <div className="reading-achievement-count"><Star size={15} fill={item.count>=item.goal?"currentColor":"none"}/><strong>{item.count}</strong><small>/ {item.goal}</small></div>
               <span>{achievementLabels[item.id]}</span>
               <small className="reading-achievement-next" aria-live="off">{item.unlocked
-                ?({ru:"Награда открыта",uz:"Yutuq ochildi",en:"Achievement unlocked"} as const)[lang]
-                :({ru:"До награды:",uz:"Yutuqqacha:",en:"To unlock:"} as const)[lang]+" "+Math.max(0,item.goal-item.count)}
+                ?({ru:"Награда открыта",uz:"Yutuq oçildi",en:"Achievement unlocked"} as const)[lang]
+                :({ru:"До награды:",uz:"Yutuqqaça:",en:"To unlock:"} as const)[lang]+" "+Math.max(0,item.goal-item.count)}
               </small>
               <div className="reading-achievement-track" role="progressbar" aria-label={achievementLabels[item.id]} aria-valuemin={0} aria-valuemax={item.goal} aria-valuenow={Math.min(item.count,item.goal)}><span style={{width:Math.min(100,item.count/item.goal*100)+"%"}}/></div>
             </div>)}
@@ -1593,7 +1593,7 @@ function App(){
         </section>
         </div>}
         {books.some(book=>typeof book.lastPage==="number"&&book.lastPage>0&&book.lastPage<book.pages.length-1)&&<div className="library-resume">
-          <div className="library-resume-text"><BookOpen size={17}/><span>{({ru:"Продолжить чтение",uz:"Oqishni davom ettirish",en:"Continue reading"} as const)[lang]}</span></div>
+          <div className="library-resume-text"><BookOpen size={17}/><span>{({ru:"Продолжить чтение",uz:"Oqişni davom ettiriş",en:"Continue reading"} as const)[lang]}</span></div>
           {books.filter(book=>typeof book.lastPage==="number"&&book.lastPage>0&&book.lastPage<book.pages.length-1).slice(0,1).map(book=><button key={book.id} type="button" onClick={()=>openBook(book)}><span>{book.title}</span><ArrowRight size={17}/></button>)}
         </div>}
         {privateToken&&libraryRefreshError&&<div className="library-sync-warning" role="status">
@@ -1602,21 +1602,21 @@ function App(){
         </div>}{books.length>0&&<button className="primary-button add-book" onClick={()=>openCreate()}><Plus size={18}/> {t.newStory}</button>}{error&&<p className="error">{error}</p>}
         {books.length>0&&<>
           <details className="library-concept-advanced">
-            <summary><SlidersHorizontal size={16}/>{({ru:"Сортировка и возраст",uz:"Saralash va yosh",en:"Sort and age"} as const)[lang]}<ChevronDown size={16}/></summary>
+            <summary><SlidersHorizontal size={16}/>{({ru:"Сортировка и возраст",uz:"Saralaş va yoş",en:"Sort and age"} as const)[lang]}<ChevronDown size={16}/></summary>
             <div className="library-discovery">
-              <label>{({ru:"Сортировка",uz:"Saralash",en:"Sort by"} as const)[lang]}
+              <label>{({ru:"Сортировка",uz:"Saralaş",en:"Sort by"} as const)[lang]}
                 <select value={librarySort} onChange={event=>setLibrarySort(event.target.value as LibrarySort)}>
                   <option value="newest">{({ru:"Сначала новые",uz:"Yangilari avval",en:"Newest first"} as const)[lang]}</option>
-                  <option value="title">{({ru:"По названию",uz:"Nomi boyicha",en:"By title"} as const)[lang]}</option>
-                  <option value="continue">{({ru:"По прогрессу",uz:"Oqish jarayoni",en:"Reading progress"} as const)[lang]}</option>
+                  <option value="title">{({ru:"По названию",uz:"Nomi boyiça",en:"By title"} as const)[lang]}</option>
+                  <option value="continue">{({ru:"По прогрессу",uz:"Oqiş jarayoni",en:"Reading progress"} as const)[lang]}</option>
                 </select>
               </label>
-              <div className="library-age-filter"><label>{({ru:"Возраст читателя",uz:"Oquvchi yoshi",en:"Reader age"} as const)[lang]} <select value={libraryAge} onChange={event=>setLibraryAge(event.target.value)}><option value="all">{({ru:"Любой возраст",uz:"Barcha yoshlar",en:"All ages"} as const)[lang]}</option>{[3,5,7,10,12].map(years=><option value={years} key={years}>{years}+</option>)}</select></label></div>
+              <div className="library-age-filter"><label>{({ru:"Возраст читателя",uz:"Oquvçi yoşi",en:"Reader age"} as const)[lang]} <select value={libraryAge} onChange={event=>setLibraryAge(event.target.value)}><option value="all">{({ru:"Любой возраст",uz:"Barça yoşlar",en:"All ages"} as const)[lang]}</option>{[3,5,7,10,12].map(years=><option value={years} key={years}>{years}+</option>)}</select></label></div>
             </div>
           </details>
           <p className="library-results-note" role="status">{shownBooks.length} / {books.length} {({ru:"сказок",uz:"ertak",en:"stories"} as const)[lang]}</p>
         </>}
-        {shownBooks.length?<><div className="book-grid">{visibleLibrary.items.map(book=><BookTile key={book.id} book={book} open={()=>openBook(book)} lang={lang}/>)}</div>{visibleLibrary.hasMore&&<div className="library-more"><button type="button" className="secondary-button" onClick={()=>setLibraryVisible(n=>Math.min(shownBooks.length,n+LIBRARY_PAGE_SIZE))}>{({ru:"Показать ещё",uz:"Yana körsatiş",en:"Show more"} as const)[lang]} · {visibleLibrary.items.length}/{shownBooks.length}</button></div>}</>:books.length?<div className="library-empty-results"><Search size={24}/><p>{({ru:"Ничего не найдено. Попробуйте другой запрос или фильтр.",uz:"Hech narsa topilmadi. Boshqa soz yoki filtrni sinab koring.",en:"No matching stories. Try a different search or filter."} as const)[lang]}</p><button type="button" onClick={()=>{setLibraryQuery("");changeLibraryShelf("all");setLibrarySort("newest");setLibraryAge("all");}}>{({ru:"Сбросить фильтры",uz:"Filtrlarni tozalash",en:"Clear filters"} as const)[lang]}</button></div>:<div className="empty library-concept-empty">
+        {shownBooks.length?<><div className="book-grid">{visibleLibrary.items.map(book=><BookTile key={book.id} book={book} open={()=>openBook(book)} lang={lang}/>)}</div>{visibleLibrary.hasMore&&<div className="library-more"><button type="button" className="secondary-button" onClick={()=>setLibraryVisible(n=>Math.min(shownBooks.length,n+LIBRARY_PAGE_SIZE))}>{({ru:"Показать ещё",uz:"Yana körsatiş",en:"Show more"} as const)[lang]} · {visibleLibrary.items.length}/{shownBooks.length}</button></div>}</>:books.length?<div className="library-empty-results"><Search size={24}/><p>{({ru:"Ничего не найдено. Попробуйте другой запрос или фильтр.",uz:"Heç narsa topilmadi. Boşqa soz yoki filtrni sinab koring.",en:"No matching stories. Try a different search or filter."} as const)[lang]}</p><button type="button" onClick={()=>{setLibraryQuery("");changeLibraryShelf("all");setLibrarySort("newest");setLibraryAge("all");}}>{({ru:"Сбросить фильтры",uz:"Filtrlarni tozalaş",en:"Clear filters"} as const)[lang]}</button></div>:<div className="empty library-concept-empty">
           <div className="library-concept-art" aria-hidden="true">
             <img className="library-concept-castle-art" src="/images/library-story-castle-premium.png" alt="" width={480} height={360} loading="lazy" decoding="async"/>
           </div>
@@ -1627,9 +1627,9 @@ function App(){
       {tab==="reader"&&active&&<section className={"reader-page"+(readerFocusMode?" reader-focused":"")}>
         <div className="reader-toolbar"><div className="reader-actions"><button className="icon-button" type="button" onClick={()=>void printFullBook()} title={t.savePdf} aria-label={t.savePdf}><Download size={19}/></button>{(isDemoBook(active)||privateToken)&&<button className="icon-button" onClick={()=>void toggleFavorite()} title={active.favorite?t.unfavorite:t.favorite} aria-label={active.favorite?t.unfavorite:t.favorite}><Heart size={19} fill={active.favorite?"currentColor":"none"}/></button>}<button className="icon-button dangerous" type="button" onClick={()=>deleteBook(active)} title={t.delete} aria-label={t.delete}><Trash2 size={19}/></button></div></div>
         {error&&<p className="error" role="alert">{error}</p>}
-        <div className="reader-mode-controls" role="group" aria-label={({ru:"Режим чтения",uz:"Oqish rejimi",en:"Reading mode"} as const)[lang]}>
+        <div className="reader-mode-controls" role="group" aria-label={({ru:"Режим чтения",uz:"Oqiş rejimi",en:"Reading mode"} as const)[lang]}>
           <button type="button" aria-pressed={readerFocusMode} className={readerFocusMode?"active":""} onClick={()=>{setReaderFocusMode(v=>!v);setReaderSettingsOpen(false);setEditingPage(false);}}>
-            <BookOpen size={16}/>{readerFocusMode?({ru:"Обычное чтение",uz:"Oddiy oqish",en:"Show controls"} as const)[lang]:({ru:"Только сказка",uz:"Faqat ertak",en:"Focus reading"} as const)[lang]}
+            <BookOpen size={16}/>{readerFocusMode?({ru:"Обычное чтение",uz:"Oddiy oqiş",en:"Show controls"} as const)[lang]:({ru:"Только сказка",uz:"Faqat ertak",en:"Focus reading"} as const)[lang]}
           </button>
           {!readerFocusMode&&<button type="button" aria-expanded={readerSettingsOpen} aria-controls="reader-display-options" onClick={()=>setReaderSettingsOpen(v=>!v)}>
             <SlidersHorizontal size={16}/>{({ru:"Настройки",uz:"Sozlamalar",en:"Settings"} as const)[lang]}
@@ -1653,9 +1653,9 @@ function App(){
                   <option value="">{({ru:"Автоматически",uz:"Avtomatik",en:"Automatic"} as const)[lang]}</option>
                   {matching.map(voice=><option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} ({voice.lang})</option>)}
                 </select>
-                :<p role="status">{localOnly?({ru:"Установите локальный голос для языка этой сказки. Облачная озвучка приватных книг отключена.",uz:"Ertak tiliga mos mahalliy ovozni örnating. Şaxsiy kitoblar uçun bulutli ovoz öçirilgan.",en:"Install an on-device voice for this language. Cloud voices are disabled for private books."} as const)[lang]:({ru:"На устройстве пока нет голоса для языка этой сказки. Проверьте установленные голоса iPhone.",uz:"Bu ertak tili uchun ovoz topilmadi. iPhone ovoz sozlamalarini tekshiring.",en:"No voice is available for this story's language. Check installed iPhone voices."} as const)[lang]}</p>;
+                :<p role="status">{localOnly?({ru:"Установите локальный голос для языка этой сказки. Облачная озвучка приватных книг отключена.",uz:"Ertak tiliga mos mahalliy ovozni örnating. Şaxsiy kitoblar uçun bulutli ovoz öçirilgan.",en:"Install an on-device voice for this language. Cloud voices are disabled for private books."} as const)[lang]:({ru:"На устройстве пока нет голоса для языка этой сказки. Проверьте установленные голоса iPhone.",uz:"Bu ertak tili uçun ovoz topilmadi. iPhone ovoz sozlamalarini tekşiring.",en:"No voice is available for this story's language. Check installed iPhone voices."} as const)[lang]}</p>;
             })()}
-            <small>{({ru:"Доступны только голоса на языке сказки. Список зависит от устройства и Safari.",uz:"Faqat ertak tilidagi ovozlar ko'rsatiladi. Ro'yxat qurilma va Safari'ga bog'liq.",en:"Only voices matching the story language are shown. Availability depends on your device and Safari."} as const)[lang]}</small>
+            <small>{({ru:"Доступны только голоса на языке сказки. Список зависит от устройства и Safari.",uz:"Faqat ertak tilidagi ovozlar körsatiladi. Röyxat qurilma va Safari'ga boğliq.",en:"Only voices matching the story language are shown. Availability depends on your device and Safari."} as const)[lang]}</small>
           </div>
           <fieldset className="reader-speech-speed">
             <legend>{({ru:"Скорость озвучки",uz:"Ovoz tezligi",en:"Narration speed"} as const)[lang]}</legend>
@@ -1668,14 +1668,14 @@ function App(){
           </fieldset>
           <label className="reader-auto-next">
             <input type="checkbox" checked={readerAutoNext} onChange={event=>setReaderAutoNext(event.target.checked)}/>
-            <span>{({ru:"Переходить на следующую страницу после озвучки",uz:"Ovoz tugagach keyingi sahifaga o'tish",en:"Turn the page when narration ends"} as const)[lang]}</span>
+            <span>{({ru:"Переходить на следующую страницу после озвучки",uz:"Ovoz tugagaç keyingi sahifaga ötiş",en:"Turn the page when narration ends"} as const)[lang]}</span>
           </label>
           <span>{({ru:"Размер текста",uz:"Matn ölçami",en:"Text size"} as const)[lang]}</span>
           <div className="reader-font-controls">
             {(["small","normal","large"] as const).map((size,index)=><button key={size} type="button" className={readerFontScale===size?"active":""} aria-pressed={readerFontScale===size} aria-label={({ru:["Мелкий текст","Обычный текст","Крупный текст"],uz:["Kiçik matn","Oddiy matn","Katta matn"],en:["Small text","Normal text","Large text"]} as const)[lang][index]} onClick={()=>setReaderFontScale(size)}>A<span aria-hidden="true">{index===0?"−":index===2?"+":""}</span></button>)}
           </div>
-          <fieldset className="reader-book-variants" aria-label={({ru:"Выбор оформления книги",uz:"Kitob ko'rinishini tanlash",en:"Choose book layout"} as const)[lang]}>
-            <legend>{({ru:"Вид книги",uz:"Kitob ko'rinishi",en:"Book layout"} as const)[lang]}</legend>
+          <fieldset className="reader-book-variants" aria-label={({ru:"Выбор оформления книги",uz:"Kitob körinişini tanlaş",en:"Choose book layout"} as const)[lang]}>
+            <legend>{({ru:"Вид книги",uz:"Kitob körinişi",en:"Book layout"} as const)[lang]}</legend>
             <div className="reader-book-variant-grid">
               {(["spread","classic","storybook","simple"] as const).map((variant,index)=><button type="button" key={variant} className={"reader-book-variant"+(readerBookStyle===variant?" selected":"")} aria-pressed={readerBookStyle===variant} onClick={()=>setReaderBookStyle(variant)}>
                 <span className={"reader-variant-preview reader-variant-preview-"+variant} aria-hidden="true"><i/><i/><i/></span>
@@ -1683,15 +1683,15 @@ function App(){
                 {readerBookStyle===variant&&<CheckCircle2 size={15} className="reader-book-selected-icon" aria-hidden="true"/>}
               </button>)}
             </div>
-            <small>{({ru:"Оформление меняется сразу. Текст и прогресс чтения сохраняются.",uz:"Ko'rinish darhol o'zgaradi. Matn va o'qish davomiyligi saqlanadi.",en:"Appearance changes instantly. Text and reading progress stay the same."} as const)[lang]}</small>
+            <small>{({ru:"Оформление меняется сразу. Текст и прогресс чтения сохраняются.",uz:"Köriniş darhol özgaradi. Matn va öqiş davomiyligi saqlanadi.",en:"Appearance changes instantly. Text and reading progress stay the same."} as const)[lang]}</small>
           </fieldset>
           <div className="wt-art-motion-toggle" role="group" aria-label={({ru:"Живые иллюстрации",uz:"Jonli rasmlar",en:"Living illustrations"} as const)[lang]}>
             <span><Sparkles size={14} aria-hidden="true"/> {({ru:"Живые иллюстрации",uz:"Jonli rasmlar",en:"Living illustrations"} as const)[lang]}</span>
             {(["off","gentle","magic"] as const).map((motion,index)=><button key={motion} type="button" aria-pressed={readerArtMotion===motion} onClick={()=>setReaderArtMotion(motion)}>
-              {({ru:["Выкл.","Плавно","Волшебно"],uz:["O'chirilgan","Mayin","Sehrli"],en:["Off","Gentle","Magic"]} as const)[lang][index]}
+              {({ru:["Выкл.","Плавно","Волшебно"],uz:["Öçirilgan","Mayin","Sehrli"],en:["Off","Gentle","Magic"]} as const)[lang][index]}
             </button>)}
           </div>
-          <small className="wt-art-motion-hint">{({ru:"Плавное движение картинки и света, без загрузки видео. При уменьшении движения в настройках телефона эффект отключается.",uz:"Rasm va yorug'lik mayin harakatlanadi. Video yuklanmaydi. Telefon animatsiyani cheklasa, effekt o'chadi.",en:"Gentle image and light movement, no video downloads. Reduced Motion on your phone turns effects off."} as const)[lang]}</small>
+          <small className="wt-art-motion-hint">{({ru:"Плавное движение картинки и света, без загрузки видео. При уменьшении движения в настройках телефона эффект отключается.",uz:"Rasm va yoruğlik mayin harakatlanadi. Video yuklanmaydi. Telefon animatsiyani çeklasa, effekt öçadi.",en:"Gentle image and light movement, no video downloads. Reduced Motion on your phone turns effects off."} as const)[lang]}</small>
           {isDemoBook(active as DemoBook)&&canDownloadClassicArt((active as DemoBook).classicId)&&<div className="reader-offline-art-option">
             <button type="button" disabled={offlineArtBusy||offlineArtReady} onClick={()=>void saveReaderClassicOffline()}>
               <Download size={16} aria-hidden="true"/>
@@ -1699,43 +1699,43 @@ function App(){
                 ?({ru:"Сохраняем картинки…",uz:"Rasmlar saqlanmoqda…",en:"Saving pictures…"} as const)[lang]
                 :offlineArtReady
                   ?({ru:"Иллюстрации сохранены офлайн",uz:"Rasmlar oflayn saqlandi",en:"Pictures saved offline"} as const)[lang]
-                  :({ru:"Скачать картинки для офлайн",uz:"Rasmlarni oflayn yuklash",en:"Save pictures for offline"} as const)[lang]}
+                  :({ru:"Скачать картинки для офлайн",uz:"Rasmlarni oflayn yuklaş",en:"Save pictures for offline"} as const)[lang]}
             </button>
-            {offlineArtError&&<small role="alert">{({ru:"Не получилось скачать все картинки. Проверьте интернет и попробуйте снова.",uz:"Barcha rasmlar yuklanmadi. Internetni tekshirib qayta urinib ko'ring.",en:"Some pictures could not download. Check your connection and retry."} as const)[lang]}</small>}
+            {offlineArtError&&<small role="alert">{({ru:"Не получилось скачать все картинки. Проверьте интернет и попробуйте снова.",uz:"Barça rasmlar yuklanmadi. Internetni tekşirib qayta urinib köring.",en:"Some pictures could not download. Check your connection and retry."} as const)[lang]}</small>}
           </div>}
           <fieldset className="reader-family-preferences">
-            <legend>{({ru:"Настройки для семьи",uz:"Oila uchun sozlamalar",en:"Family reading settings"} as const)[lang]}</legend>
+            <legend>{({ru:"Настройки для семьи",uz:"Oila uçun sozlamalar",en:"Family reading settings"} as const)[lang]}</legend>
             <label>
               <input type="checkbox" checked={familyReadingPreferences.extraActivities} onChange={()=>changeFamilyReadingPreference("extraActivities")}/>
-              <span>{({ru:"Показывать игры и реакции героев",uz:"O'yinlar va qahramon javoblarini ko'rsatish",en:"Show games and character reactions"} as const)[lang]}</span>
+              <span>{({ru:"Показывать игры и реакции героев",uz:"Öyinlar va qahramon javoblarini körsatiş",en:"Show games and character reactions"} as const)[lang]}</span>
             </label>
             <label>
               <input type="checkbox" checked={familyReadingPreferences.ambientSoundAllowed} onChange={()=>changeFamilyReadingPreference("ambientSoundAllowed")}/>
-              <span>{({ru:"Разрешить звуки сказки",uz:"Ertak tovushlariga ruxsat berish",en:"Allow story ambience"} as const)[lang]}</span>
+              <span>{({ru:"Разрешить звуки сказки",uz:"Ertak tovuşlariga ruxsat beriş",en:"Allow story ambience"} as const)[lang]}</span>
             </label>
-            <small>{({ru:"Настройки действуют только на этом устройстве. Это не защищённый родительский контроль.",uz:"Sozlamalar faqat shu qurilmada amal qiladi. Bu himoyalangan ota-ona nazorati emas.",en:"Settings apply only on this device. These are not protected parental controls."} as const)[lang]}</small>
-            {familyPreferencesError&&<small role="alert">{({ru:"Не удалось сохранить настройки.",uz:"Sozlamalarni saqlab bo'lmadi.",en:"Could not save preferences."} as const)[lang]}</small>}
+            <small>{({ru:"Настройки действуют только на этом устройстве. Это не защищённый родительский контроль.",uz:"Sozlamalar faqat şu qurilmada amal qiladi. Bu himoyalangan ota-ona nazorati emas.",en:"Settings apply only on this device. These are not protected parental controls."} as const)[lang]}</small>
+            {familyPreferencesError&&<small role="alert">{({ru:"Не удалось сохранить настройки.",uz:"Sozlamalarni saqlab bölmadi.",en:"Could not save preferences."} as const)[lang]}</small>}
           </fieldset>
           <button type="button" className={"reader-warm-toggle"+(readerWarmMode&&!readerNightMode?" active":"")} aria-pressed={readerWarmMode&&!readerNightMode} onClick={()=>{setReaderWarmMode(value=>!value);setReaderNightMode(false);}}><BookOpen size={15}/>{({ru:"Тёплый фон",uz:"Iliq fon",en:"Warm background"} as const)[lang]}</button>
           <button type="button" className={"reader-night-toggle"+(readerNightMode?" active":"")} aria-pressed={readerNightMode} onClick={()=>{setReaderNightMode(v=>!v);setReaderWarmMode(false);}}><MoonStar size={15}/>{({ru:"Ночной режим",uz:"Tungi rejim",en:"Night mode"} as const)[lang]}</button>
-            <div className="reader-advanced-sound" role="group" aria-label={({ru:"Звуки и сон",uz:"Tovushlar va uyqu",en:"Sounds and bedtime"} as const)[lang]}>
+            <div className="reader-advanced-sound" role="group" aria-label={({ru:"Звуки и сон",uz:"Tovuşlar va uyqu",en:"Sounds and bedtime"} as const)[lang]}>
             {!readerNightMode&&bedtimeUntil===null&&familyReadingPreferences.ambientSoundAllowed&&<button type="button" className={"reader-ambience-button"+(ambienceOn?" active":"")} aria-pressed={ambienceOn} onClick={toggleAmbience}>
               <Music2 size={16} aria-hidden="true"/>
               {ambienceOn
-                ?({ru:"Выключить звуки сказки",uz:"Ertak tovushlarini o'chirish",en:"Stop story sounds"} as const)[lang]
-                :({ru:"Звуки сказки",uz:"Ertak tovushlari",en:"Story sounds"} as const)[lang]}
+                ?({ru:"Выключить звуки сказки",uz:"Ertak tovuşlarini öçiriş",en:"Stop story sounds"} as const)[lang]
+                :({ru:"Звуки сказки",uz:"Ertak tovuşlari",en:"Story sounds"} as const)[lang]}
             </button>}
             {!readerFocusMode&&<details className="reader-bedtime-disclosure">
               <summary><MoonStar size={16} aria-hidden="true"/><span>{({ru:"Режим перед сном",uz:"Uyqu oldidan",en:"Bedtime mode"} as const)[lang]}</span>{bedtimeUntil!==null&&<span className="reader-bedtime-active">{({ru:"Таймер включён",uz:"Taymer yoqilgan",en:"Timer active"} as const)[lang]}</span>}<ChevronDown size={16} className="reader-bedtime-chevron" aria-hidden="true"/></summary>
-              <div className="bedtime-controls" role="group" aria-label={({ru:"Таймер перед сном",uz:"Uxlash taymeri",en:"Bedtime timer"} as const)[lang]}>
-                <span>{({ru:"Остановить озвучку через",uz:"Ovozni to'xtatish",en:"Stop narration after"} as const)[lang]}</span>
+              <div className="bedtime-controls" role="group" aria-label={({ru:"Таймер перед сном",uz:"Uxlaş taymeri",en:"Bedtime timer"} as const)[lang]}>
+                <span>{({ru:"Остановить озвучку через",uz:"Ovozni töxtatiş",en:"Stop narration after"} as const)[lang]}</span>
                 {([10,20] as const).map(minutes=><button type="button" key={minutes} aria-pressed={bedtimeUntil!==null&&Math.abs(bedtimeUntil-Date.now()-minutes*60000)<60000} onClick={()=>{setReaderNightMode(true);setReaderWarmMode(false);setBedtimeUntil(Date.now()+minutes*60000);}}>{minutes} {({ru:"мин",uz:"daq",en:"min"} as const)[lang]}</button>)}
-                {bedtimeUntil!==null&&<button type="button" onClick={()=>setBedtimeUntil(null)}>{({ru:"Отменить",uz:"Bekor qilish",en:"Cancel"} as const)[lang]}</button>}
+                {bedtimeUntil!==null&&<button type="button" onClick={()=>setBedtimeUntil(null)}>{({ru:"Отменить",uz:"Bekor qiliş",en:"Cancel"} as const)[lang]}</button>}
               </div>
             </details>}
           </div>
         {isDemoBook(active)&&canRefreshClassicDemoStory(active as DemoBook)&&<div className="story-edit-zone"><button type="button" onClick={upgradeClassicStory}><WandSparkles size={15}/>{({ru:"Получить полную версию сказки",uz:"Ertakning töliq versiyasini oliş",en:"Get the full fairy tale"} as const)[lang]}</button></div>}
-          <div className="reader-edit-settings" role="group" aria-label={({ru:"Редактирование страницы",uz:"Sahifani tahrirlash",en:"Edit page"} as const)[lang]}>
+          <div className="reader-edit-settings" role="group" aria-label={({ru:"Редактирование страницы",uz:"Sahifani tahrirlaş",en:"Edit page"} as const)[lang]}>
           {isDemoBook(active)&&<div className="story-edit-zone">
           {!editingPage?<button type="button" onClick={beginPageEdit}><WandSparkles size={15}/>{t.editPage}</button>:
             <div className="story-page-editor"><textarea autoFocus value={pageDraft} onChange={e=>setPageDraft(e.target.value)} minLength={12} maxLength={1500} rows={7} aria-label={t.editPage}/>
@@ -1747,7 +1747,7 @@ function App(){
         <div className="reader-title"><div className="reader-book-meta"><span className="reader-crown"><Crown size={16}/></span><span className="reader-child-label">{t.forChild} {active.name}</span>{isDemoBook(active)&&(active as import("./demo").DemoBook).savedOnDevice&&<span className="reader-saved-tag"><CheckCircle2 size={14}/>{t.savedOnDevice}</span>}</div><h2>{active.title}</h2><p>{t.page} {page+1} {t.of} {active.pages.length} · {Math.round(((page+1)/Math.max(1,active.pages.length))*100)}%</p><div className="reader-progress-track" role="progressbar" aria-label={t.page+" "+(page+1)+" "+t.of+" "+active.pages.length} aria-valuemin={0} aria-valuemax={active.pages.length} aria-valuenow={page+1}><span style={{width:((page+1)/Math.max(1,active.pages.length)*100)+"%"}}/></div>{active.pages.length>=12&&<div className="wt-chapter-navigator"><span className="wt-story-part-label" aria-live="off">{readerStoryPartForPage(page,active.pages.length,lang)?.label}</span><label htmlFor="wt-story-chapter-select">{({ru:"Перейти к главе",uz:"Bobga ötiş",en:"Go to chapter"} as const)[lang]}</label><select id="wt-story-chapter-select" aria-label={({ru:"Выберите главу",uz:"Bobni tanlang",en:"Choose a chapter"} as const)[lang]} value={page} onChange={event=>{const target=Number(event.target.value);if(!Number.isInteger(target)||target<0||target>=active.pages.length)return;stopSpeech();setEditingPage(false);setPage(target);}}>{readerStoryParts(active.pages.length,lang).map(part=><optgroup key={part.id} label={part.label+" · "+(part.start+1)+"–"+(part.end+1)}>{active.pages.slice(part.start,part.end+1).map((chapter,index)=><option key={chapter.number} value={part.start+index}>{({ru:"Глава",uz:"Bob",en:"Chapter"} as const)[lang]} {part.start+index+1} {({ru:"из",uz:"/",en:"of"} as const)[lang]} {active.pages.length}</option>)}</optgroup>)}</select></div>}</div>
         {active.mode==="private-account"&&privateToken&&API&&!readerFocusMode&&active.pages.length<=20&&<BookIllustrationOverview key={privateToken+":"+active.id} api={API} session={privateToken} bookId={active.id} pageCount={active.pages.length} lang={lang} onPage={number=>{stopSpeech();setEditingPage(false);setPage(number-1);}}/>}
         <div className="reader-audio-toolbar"><button type="button" onClick={speakPage}><Volume2 size={17}/>{speaking?(speechPaused?t.resumeAudio:t.pauseAudio):speechResumeAvailable?({ru:"Продолжить слушать",uz:"Tinglaşni davom ettiriş",en:"Continue listening"} as const)[lang]:t.listen}{speaking?(speechPaused?<Play size={16}/>:<PauseCircle size={16}/>):null}</button>{speaking&&<button type="button" onClick={stopSpeech}><Square size={15}/>{t.stopAudio}</button>}</div>
-        <div className={"story-page reader-font-"+readerFontScale+" book-style-"+readerBookStyle+(readerNightMode?" reader-night":readerWarmMode?" reader-warm":"")} ref={storyPageRef} onTouchStart={onReaderTouchStart} onTouchMove={onReaderTouchMove} onTouchEnd={onReaderTouchEnd} onTouchCancel={onReaderTouchCancel} aria-label={({ru:"Страница сказки. Листайте влево или вправо.",uz:"Ertak sahifasi. Chapga yoki öngga suring.",en:"Story page. Swipe left or right to turn pages."} as const)[lang]}><div key={active.id+":"+page+":image"} className={"story-page-image reader-turn-image"+(readerImageExpanded?" reader-image-expanded":"")+" wt-living-art wt-motion-"+(readerNightMode||bedtimeUntil!==null?"off":readerArtMotion)+" wt-art-"+(isDemoBook(active as DemoBook)&&["three-pigs","bremen","puss-boots"].includes((active as DemoBook).classicId||"")?"village":isDemoBook(active as DemoBook)&&["cinderella","rapunzel","sleeping-beauty","snow-white"].includes((active as DemoBook).classicId||"")?"palace":"forest")}>{active.mode==="private-account"&&privateToken&&API
+        <div className={"story-page reader-font-"+readerFontScale+" book-style-"+readerBookStyle+(readerNightMode?" reader-night":readerWarmMode?" reader-warm":"")} ref={storyPageRef} onTouchStart={onReaderTouchStart} onTouchMove={onReaderTouchMove} onTouchEnd={onReaderTouchEnd} onTouchCancel={onReaderTouchCancel} aria-label={({ru:"Страница сказки. Листайте влево или вправо.",uz:"Ertak sahifasi. Çapga yoki öngga suring.",en:"Story page. Swipe left or right to turn pages."} as const)[lang]}><div key={active.id+":"+page+":image"} className={"story-page-image reader-turn-image"+(readerImageExpanded?" reader-image-expanded":"")+" wt-living-art wt-motion-"+(readerNightMode||bedtimeUntil!==null?"off":readerArtMotion)+" wt-art-"+(isDemoBook(active as DemoBook)&&["three-pigs","bremen","puss-boots"].includes((active as DemoBook).classicId||"")?"village":isDemoBook(active as DemoBook)&&["cinderella","rapunzel","sleeping-beauty","snow-white"].includes((active as DemoBook).classicId||"")?"palace":"forest")}>{active.mode==="private-account"&&privateToken&&API
           ?<PrivateReaderIllustration api={API} session={privateToken} bookId={active.id} pageNumber={page+1}
              alt={t.illustration+" "+(page+1)} lang={lang}
              fallback={<StoryIllustration url={classicReaderImage(isDemoBook(active as DemoBook)?(active as DemoBook).classicId:undefined,active.pages[page].image_url,page)} alt={t.illustration+" "+(page+1)} readerFullWidth animatedUrl={readerArtMotion==="magic"&&!reduceArtMotion&&!readerNightMode&&bedtimeUntil===null&&isDemoBook(active as DemoBook)?classicAnimatedPage((active as DemoBook).classicId,classicReaderImage((active as DemoBook).classicId,active.pages[page].image_url,page),page):null}/>}/>
@@ -1760,7 +1760,7 @@ function App(){
   <BrickPassInteraction key={active.id+":"+page} lang={lang} onBeforeReply={stopSpeech} />}
 {isDemoBook(active)&&familyReadingPreferences.extraActivities&&!readerFocusMode&&!readerNightMode&&bedtimeUntil===null&&storyGiftForPage((active as DemoBook).classicId,page+1)&&
   <StoryGiftInteraction key={active.id+":"+page} classicId={(active as DemoBook).classicId} page={page+1} lang={lang} onBeforeReply={stopSpeech} />}
-<button type="button" className="reader-art-zoom" aria-pressed={readerImageExpanded} aria-label={readerImageExpanded?({ru:"Свернуть иллюстрацию",uz:"Rasmni kichraytirish",en:"Collapse illustration"} as const)[lang]:({ru:"Показать картинку целиком",uz:"Rasmni to'liq ko'rsatish",en:"Show full illustration"} as const)[lang]} title={readerImageExpanded?({ru:"Свернуть",uz:"Kichraytirish",en:"Collapse"} as const)[lang]:({ru:"Показать полностью",uz:"To'liq ko'rsatish",en:"Show all"} as const)[lang]} onClick={()=>setReaderImageExpanded(current=>!current)}><ImagePlus size={18} aria-hidden="true"/></button>
+<button type="button" className="reader-art-zoom" aria-pressed={readerImageExpanded} aria-label={readerImageExpanded?({ru:"Свернуть иллюстрацию",uz:"Rasmni kiçraytiriş",en:"Collapse illustration"} as const)[lang]:({ru:"Показать картинку целиком",uz:"Rasmni töliq körsatiş",en:"Show full illustration"} as const)[lang]} title={readerImageExpanded?({ru:"Свернуть",uz:"Kiçraytiriş",en:"Collapse"} as const)[lang]:({ru:"Показать полностью",uz:"Töliq körsatiş",en:"Show all"} as const)[lang]} onClick={()=>setReaderImageExpanded(current=>!current)}><ImagePlus size={18} aria-hidden="true"/></button>
 <div className="wt-art-effects" aria-hidden="true">{readerArtMotion!=="off"&&!readerNightMode&&bedtimeUntil===null&&Array.from({length:6},(_,i)=><span className="wt-art-particle" key={i} style={{"--wt-x":(14+i*13)+"%","--wt-y":(18+i%3*22)+"%","--wt-dur":(9+i%4*2)+"s","--wt-delay":(-i*1.8)+"s"} as React.CSSProperties}/>)}</div></div><div key={active.id+":"+page+":text"} className="story-text reader-turn-text" aria-live={speaking?"off":"polite"} aria-atomic={speaking?false:true}><span className="dropcap-star" aria-hidden="true">✦</span>{(()=>{
   const text=active.pages[page].text;
   return readerParagraphs(text).map(paragraph=>{
@@ -1779,11 +1779,11 @@ function App(){
         {page===active.pages.length-1&&familyReadingPreferences.extraActivities&&!readerFocusMode&&!readerNightMode&&bedtimeUntil===null&&<section className="reader-finale" aria-label={({ru:"После сказки",uz:"Ertakdan keyin",en:"After the story"} as const)[lang]}>
           <div className="reader-finale-heading">
             <strong>{({ru:"История закончилась. Что дальше?",uz:"Ertak tugadi. Keyin nima?",en:"The story is finished. What's next?"} as const)[lang]}</strong>
-            <span>{({ru:"Выберите одно занятие",uz:"Bitta mashgulotni tanlang",en:"Choose one activity"} as const)[lang]}</span>
+            <span>{({ru:"Выберите одно занятие",uz:"Bitta maşgulotni tanlang",en:"Choose one activity"} as const)[lang]}</span>
           </div>
-          <div className="reader-finale-options" role="group" aria-label={({ru:"Занятия после сказки",uz:"Ertakdan keyingi mashgulotlar",en:"After-story activities"} as const)[lang]}>
-            {isDemoBook(active)&&<button type="button" aria-pressed={readerEndActivity==="ending"} onClick={()=>setReaderEndActivity(current=>current==="ending"?null:"ending")}>{({ru:"Изменить финал",uz:"Yakunini tanlash",en:"Choose an ending"} as const)[lang]}</button>}
-            <button type="button" aria-pressed={readerEndActivity==="adventure"} onClick={()=>setReaderEndActivity(current=>current==="adventure"?null:"adventure")}>{({ru:"Новое приключение",uz:"Yangi sarguzasht",en:"Bonus adventure"} as const)[lang]}</button>
+          <div className="reader-finale-options" role="group" aria-label={({ru:"Занятия после сказки",uz:"Ertakdan keyingi maşgulotlar",en:"After-story activities"} as const)[lang]}>
+            {isDemoBook(active)&&<button type="button" aria-pressed={readerEndActivity==="ending"} onClick={()=>setReaderEndActivity(current=>current==="ending"?null:"ending")}>{({ru:"Изменить финал",uz:"Yakunini tanlaş",en:"Choose an ending"} as const)[lang]}</button>}
+            <button type="button" aria-pressed={readerEndActivity==="adventure"} onClick={()=>setReaderEndActivity(current=>current==="adventure"?null:"adventure")}>{({ru:"Новое приключение",uz:"Yangi sarguzaşt",en:"Bonus adventure"} as const)[lang]}</button>
             <button type="button" aria-pressed={readerEndActivity==="game"} onClick={()=>setReaderEndActivity(current=>current==="game"?null:"game")}>{({ru:"Мини-игры",uz:"Mini öyinlar",en:"Mini-games"} as const)[lang]}</button>
           </div>
         {isDemoBook(active)&&readerEndActivity==="ending"&&<div className="interactive-endings"><strong>{t.interactiveEnding}</strong>

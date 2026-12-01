@@ -12,14 +12,14 @@ ru:[
 "Животные так полюбили своё новое жилище, что передумали идти дальше. Их первый концерт состоялся прямо в лесу, и все поняли: свой дом можно найти вместе с друзьями."
 ],
 uz:[
-"Eshak ko‘p yil tegirmonda ishlagan edi. Endi uni qadrlaydigan yangi joy topmoqchi bo‘ldi. Bremen musiqachilari haqida eshitib, odamlarga quvonch ulasha olishini bildi.",
-"It avval uyni qo‘riqlardi, ammo qarigach yugurishi qiyinlashdi. Eshak uni orkestrga taklif qildi, it esa o‘zini yana kerakli his qildi.",
-"Mushukning xirgoyisi chiroyli edi, ammo ilgari hech kim uni tinglamagan edi. Do‘stlar musiqada har xil ovozlar muhimligini anglashdi.",
-"Xo‘roz yaqin orada qorong‘i tushishini aytdi. U ham do‘stlar bilan borishga rozi bo‘ldi, chunki tongni yolg‘iz emas, birga kutishni istardi.",
-"Daraxtlar ortida do‘stlar bir uy ko‘rishdi. Unda shubhali xaltalari bor notanish kishilar o‘tirardi. Hayvonlar avval bu joy xavfsizligini tekshirishga qaror qilishdi.",
-"Eshak orqa oyoqlarida turdi, it uning ustiga, mushuk itga, xo‘roz esa eng tepaga chiqdi. Ularning baland qo‘shig‘i notanishlarni qo‘rqitib yubordi.",
-"Do‘stlar uy bo‘sh qolganini ko‘rib, uni tartibga keltirishdi. Har kim o‘z vazifasini bajardi, keyin olov yonida kichik konsert qilishdi.",
-"Yangi uy ularga shunchalik yoqdiki, boshqa joyga ketmaslikka qaror qilishdi. Birinchi konsertlari o‘rmonda o‘tdi va ular do‘stlik bilan haqiqiy uy topish mumkinligini bildi."
+"Eşak köp yil tegirmonda işlagan edi. Endi uni qadrlaydigan yangi joy topmoqçi böldi. Bremen musiqaçilari haqida eşitib, odamlarga quvonç ulaşa olişini bildi.",
+"It avval uyni qöriqlardi, ammo qarigaç yugurişi qiyinlaşdi. Eşak uni orkestrga taklif qildi, it esa özini yana kerakli his qildi.",
+"Muşukning xirgoyisi çiroyli edi, ammo ilgari heç kim uni tinglamagan edi. Döstlar musiqada har xil ovozlar muhimligini anglaşdi.",
+"Xöroz yaqin orada qoronği tuşişini aytdi. U ham döstlar bilan borişga rozi böldi, çunki tongni yolğiz emas, birga kutişni istardi.",
+"Daraxtlar ortida döstlar bir uy körişdi. Unda şubhali xaltalari bor notaniş kişilar ötirardi. Hayvonlar avval bu joy xavfsizligini tekşirişga qaror qilişdi.",
+"Eşak orqa oyoqlarida turdi, it uning ustiga, muşuk itga, xöroz esa eng tepaga çiqdi. Ularning baland qöşiği notanişlarni qörqitib yubordi.",
+"Döstlar uy böş qolganini körib, uni tartibga keltirişdi. Har kim öz vazifasini bajardi, keyin olov yonida kiçik konsert qilişdi.",
+"Yangi uy ularga şunçalik yoqdiki, boşqa joyga ketmaslikka qaror qilişdi. Birinçi konsertlari örmonda ötdi va ular döstlik bilan haqiqiy uy topiş mumkinligini bildi."
 ],
 en:[
 "The donkey had worked for years at a mill and now hoped to find a home where his talents were valued. Hearing about musicians in Bremen, he decided he could still bring people joy.",
@@ -43,14 +43,14 @@ ru:[
 "Родные крепко обняли детей и поблагодарили за смекалку. Все пообещали больше не отправляться в дальний лес без ясного плана и помощи взрослых."
 ],
 uz:[
-"Oilada qiyin kunlar boshlangan edi, kattalar barchaga oziq topishdan xavotirda edi. Genzel va Gretel meva va o‘tin yig‘ishga yordam bermoqchi bo‘lishdi.",
-"Genzel oy nurida yaltiraydigan oq toshchalarni yig‘ib, yo‘l bo‘ylab qoldirdi. Shu sabab do‘stlar bir-biriga o‘xshash daraxtlar orasida adashmadi.",
-"Bolalar pryanik devorlar va shakar derazalarni ko‘rib xursand bo‘lishdi. Ammo egasidan ruxsatsiz eng mazali sovg‘ani ham olish mumkin emasligini eslashdi.",
-"Uy egasi dastlab muloyim ko‘rindi, keyin eshikni yopib, bolalarga ish buyurdi. Genzel va Gretel xavfsiz chiqish yo‘lini izlash kerakligini tushunishdi.",
-"Gretel kalit qaerdaligini payqadi, Genzel esa deraza yonidagi yo‘lni ko‘rdi. Do‘stlar birga eshikni ochib, sezdirmay chiqish rejasini tuzishdi.",
-"Ular faqat o‘z buyumlarini olib, quyoshli maydonga chiqishdi. Pryanik uy ortda qoldi, bolalar tanish daraxtlarni ko‘rib yengil tortishdi.",
-"Oq toshlar va tanish burilishlar bolalarni daryo yoniga olib keldi. Mehribon o‘rdak ularni narigi qirg‘oqqa o‘tkazdi, tepalik ortidan esa uyga yo‘l ko‘rindi.",
-"Yaqinlari bolalarni quchoqlab, topqirligi uchun rahmat aytishdi. Endi ular kattalar yordamisiz uzoq o‘rmonga bormaslikka kelishishdi."
+"Oilada qiyin kunlar boşlangan edi, kattalar barçaga oziq topişdan xavotirda edi. Genzel va Gretel meva va ötin yiğişga yordam bermoqçi bölişdi.",
+"Genzel oy nurida yaltiraydigan oq toşçalarni yiğib, yöl böylab qoldirdi. Şu sabab döstlar bir-biriga öxşaş daraxtlar orasida adaşmadi.",
+"Bolalar pryanik devorlar va şakar derazalarni körib xursand bölişdi. Ammo egasidan ruxsatsiz eng mazali sovğani ham oliş mumkin emasligini eslaşdi.",
+"Uy egasi dastlab muloyim körindi, keyin eşikni yopib, bolalarga iş buyurdi. Genzel va Gretel xavfsiz çiqiş yölini izlaş kerakligini tuşunişdi.",
+"Gretel kalit qaerdaligini payqadi, Genzel esa deraza yonidagi yölni kördi. Döstlar birga eşikni oçib, sezdirmay çiqiş rejasini tuzişdi.",
+"Ular faqat öz buyumlarini olib, quyoşli maydonga çiqişdi. Pryanik uy ortda qoldi, bolalar taniş daraxtlarni körib yengil tortişdi.",
+"Oq toşlar va taniş burilişlar bolalarni daryo yoniga olib keldi. Mehribon ördak ularni narigi qirğoqqa ötkazdi, tepalik ortidan esa uyga yöl körindi.",
+"Yaqinlari bolalarni quçoqlab, topqirligi uçun rahmat aytişdi. Endi ular kattalar yordamisiz uzoq örmonga bormaslikka kelişişdi."
 ],
 en:[
 "The family was going through hard times, and the grown-ups worried about having enough food. Hansel and Gretel offered to collect berries and firewood together.",
@@ -74,14 +74,14 @@ ru:[
 "Рапунцель вернулась навестить старую башню уже по собственной воле. Она радовалась каждому новому дню и особенно тому, что теперь может выбирать свою дорогу."
 ],
 uz:[
-"Rapunsel baland minorada, shovqinli ko‘chalardan uzoqda ulg‘aydi. Uning mashg‘uloti kitob o‘qish, qo‘shiq aytish va o‘rmon ustidan erkin uchgan qushlarni kuzatish edi.",
-"U deraza yoniga gul qo‘yib, bir kuni yalangoyoq maysaga qadam bosishni orzu qilardi. Atrofda do‘stlar kamligi uchun u ko‘pincha orzularini yulduzlarga aytardi.",
-"Mehribon yigit minora yonida to‘xtab, Rapunsel ovozini eshitdi. U kuch bilan ichkariga kirmay, odob bilan salomlashib yordam kerakmi, deb so‘radi.",
-"Rapunsel uzun sochlaridan arqon sifatida foydalanish mumkinligini bilardi, ammo do‘stlar xavfga bormaslikka qaror qilishdi. Ular mustahkam narvon va yordamchilar topishdi.",
-"Narvon yerda sinab ko‘rildi va mahkam o‘rnatildi. Rapunsel ko‘p yil yashagan xonasi bilan xayrlashib, hayajon va quvonch bilan buyumlarini yig‘di.",
-"Rapunsel ilk bor yumshoq maysa va salqin shamolni his qildi. Qushlar endi uzoqdagi mayda nuqtalar emas, uning yonida sayrayotgan do‘stlarga o‘xshardi.",
-"O‘rmon uyida dam olish va kelajak haqida reja tuzish uchun joy bor edi. Do‘stlari Rapunselning qayerga borish va nimani o‘rganishni o‘zi tanlashini aytishdi.",
-"Rapunsel bir kuni eski minorani o‘z xohishi bilan ko‘rgani bordi. U erkinlik va do‘stlikdan quvonib, endi o‘z yo‘lini o‘zi tanlay olishini bildi."
+"Rapunsel baland minorada, şovqinli köçalardan uzoqda ulğaydi. Uning maşğuloti kitob öqiş, qöşiq aytiş va örmon ustidan erkin uçgan quşlarni kuzatiş edi.",
+"U deraza yoniga gul qöyib, bir kuni yalangoyoq maysaga qadam bosişni orzu qilardi. Atrofda döstlar kamligi uçun u köpinça orzularini yulduzlarga aytardi.",
+"Mehribon yigit minora yonida töxtab, Rapunsel ovozini eşitdi. U kuç bilan içkariga kirmay, odob bilan salomlaşib yordam kerakmi, deb söradi.",
+"Rapunsel uzun soçlaridan arqon sifatida foydalaniş mumkinligini bilardi, ammo döstlar xavfga bormaslikka qaror qilişdi. Ular mustahkam narvon va yordamçilar topişdi.",
+"Narvon yerda sinab körildi va mahkam örnatildi. Rapunsel köp yil yaşagan xonasi bilan xayrlaşib, hayajon va quvonç bilan buyumlarini yiğdi.",
+"Rapunsel ilk bor yumşoq maysa va salqin şamolni his qildi. Quşlar endi uzoqdagi mayda nuqtalar emas, uning yonida sayrayotgan döstlarga öxşardi.",
+"Örmon uyida dam oliş va kelajak haqida reja tuziş uçun joy bor edi. Döstlari Rapunselning qayerga boriş va nimani örganişni özi tanlaşini aytişdi.",
+"Rapunsel bir kuni eski minorani öz xohişi bilan körgani bordi. U erkinlik va döstlikdan quvonib, endi öz yölini özi tanlay olişini bildi."
 ],
 en:[
 "Rapunzel grew up in a tall tower far from busy streets. She spent her days reading, singing, and watching birds fly freely over the forest.",
@@ -105,14 +105,14 @@ ru:[
 "Замок наполнился музыкой, смехом и цветами. Аврора поблагодарила всех, кто не терял надежды, а жители королевства долго праздновали счастливое пробуждение."
 ],
 uz:[
-"Bayramga mehribon parilar taklif etildi. Ammo taklif qilinmagan bir mehmon xafa bo‘lib kelib, bo‘lajak malikaga sehrli la’nat yubordi.",
-"Eng yosh mehribon pari sehrni yumshatdi: Aurora abadiy yo‘qolmay, uzoq uyquga ketadi va bir kuni uyg‘onishi mumkin edi.",
-"Podshoh qizini asrash uchun saroydagi barcha charxlarni taqiqladi. Ammo Aurora eski minorada charxda ishlayotgan ayolni ko‘rib qoldi.",
-"Malika urchuqqa tegishi bilan uxlab qoldi. Mehribon parilar Aurora yolg‘iz uyg‘onmasligi uchun butun saroyni ham sehrli uyquga toldirishdi.",
-"Qasr atrofida baland tikanli atirgullar o‘sib, uni begonalardan yashirdi. Qishloqlarda uyg‘onish kuni haqidagi afsona tarqaldi.",
-"Belgilangan vaqt kelganda butalar orasidan yo‘l ochildi. Shahzoda va do‘stlar gullarga zarar bermay bog‘dan o‘tib, jim saroyga yetishdi.",
-"Shahzoda Auroraga yaqinlashdi, mehribon pari sehrning so‘nggi so‘zlarini aytdi. Malika ko‘zlarini ochdi va butun saroy uyg‘ondi.",
-"Qasrda musiqa, kulgi va gullar ko‘paydi. Aurora umidini yo‘qotmaganlarga rahmat aytdi, shohlik esa baxtli uyg‘onishni bayram qildi."
+"Bayramga mehribon parilar taklif etildi. Ammo taklif qilinmagan bir mehmon xafa bölib kelib, bölajak malikaga sehrli la’nat yubordi.",
+"Eng yoş mehribon pari sehrni yumşatdi: Aurora abadiy yöqolmay, uzoq uyquga ketadi va bir kuni uyğonişi mumkin edi.",
+"Podşoh qizini asraş uçun saroydagi barça çarxlarni taqiqladi. Ammo Aurora eski minorada çarxda işlayotgan ayolni körib qoldi.",
+"Malika urçuqqa tegişi bilan uxlab qoldi. Mehribon parilar Aurora yolğiz uyğonmasligi uçun butun saroyni ham sehrli uyquga toldirişdi.",
+"Qasr atrofida baland tikanli atirgullar ösib, uni begonalardan yaşirdi. Qişloqlarda uyğoniş kuni haqidagi afsona tarqaldi.",
+"Belgilangan vaqt kelganda butalar orasidan yöl oçildi. Şahzoda va döstlar gullarga zarar bermay boğdan ötib, jim saroyga yetişdi.",
+"Şahzoda Auroraga yaqinlaşdi, mehribon pari sehrning sönggi sözlarini aytdi. Malika közlarini oçdi va butun saroy uyğondi.",
+"Qasrda musiqa, kulgi va gullar köpaydi. Aurora umidini yöqotmaganlarga rahmat aytdi, şohlik esa baxtli uyğonişni bayram qildi."
 ],
 en:[
 "Kind fairies were invited to bless the newborn princess, but an offended guest arrived uninvited and cast a spell upon Aurora's future.",
@@ -136,14 +136,14 @@ ru:[
 "Кот получил уютную подушку и лучшие сапоги, а молодой мельник обрёл хороших друзей и новый дом. Они поняли, что смекалка ценна тогда, когда служит добру."
 ],
 uz:[
-"Tegirmonchi vafot etgach, katta o‘g‘illarga tegirmon va eshak, kichigiga esa faqat mushuk qoldi. Yigit xafa bo‘ldi, ammo aqlli mushuk yordam berishni va’da qildi.",
-"Mushuk yo‘lda yurish uchun etik va sovg‘alar tashish uchun xalta so‘radi. Yangi kiyimida u saroyga borishga tayyorlandi.",
-"Dalalarda mushuk quyon ushlab, savatga meva yig‘di va podshohga xo‘jayinidan sovg‘a deb olib bordi. Podshoh gapiradigan mushukka qiziqib qoldi.",
-"Mushuk yosh tegirmonchini Karabas markizi deb tanishtirardi. Do‘stlar chiroyli unvon rostgo‘ylik o‘rnini bosa olmasligini anglashdi.",
-"Daryo yonidan podshoh aravasi o‘tganda, mushuk yigitni podshoh bilan tanishtirdi. Yigit yo‘lovchilarga chin dildan yordam berdi va malika uning mehrini payqadi.",
-"Yo‘lda sehrli devning qasri bor edi. Dev hayvonlarga aylana olardi. Mushuk uni sichqonga aylanishga undab, qasrni yovuz egasidan ozod qilishga yordam berdi.",
-"Podshoh qasrni ko‘rdi, ammo yigit zodagon emasligini rost aytdi. Malika uning halolligi va do‘stlarga g‘amxo‘rligini qadrladi.",
-"Mushuk yumshoq yostiq va yangi etiklar oldi. Yosh tegirmonchi yangi uy va do‘stlar topdi. Hamma aql yaxshi ishga xizmat qilganda qimmatli ekanini bildi."
+"Tegirmonçi vafot etgaç, katta öğillarga tegirmon va eşak, kiçigiga esa faqat muşuk qoldi. Yigit xafa böldi, ammo aqlli muşuk yordam berişni va’da qildi.",
+"Muşuk yölda yuriş uçun etik va sovğalar taşiş uçun xalta söradi. Yangi kiyimida u saroyga borişga tayyorlandi.",
+"Dalalarda muşuk quyon uşlab, savatga meva yiğdi va podşohga xöjayinidan sovğa deb olib bordi. Podşoh gapiradigan muşukka qiziqib qoldi.",
+"Muşuk yoş tegirmonçini Karabas markizi deb taniştirardi. Döstlar çiroyli unvon rostgöylik örnini bosa olmasligini anglaşdi.",
+"Daryo yonidan podşoh aravasi ötganda, muşuk yigitni podşoh bilan taniştirdi. Yigit yölovçilarga çin dildan yordam berdi va malika uning mehrini payqadi.",
+"Yölda sehrli devning qasri bor edi. Dev hayvonlarga aylana olardi. Muşuk uni siçqonga aylanişga undab, qasrni yovuz egasidan ozod qilişga yordam berdi.",
+"Podşoh qasrni kördi, ammo yigit zodagon emasligini rost aytdi. Malika uning halolligi va döstlarga ğamxörligini qadrladi.",
+"Muşuk yumşoq yostiq va yangi etiklar oldi. Yoş tegirmonçi yangi uy va döstlar topdi. Hamma aql yaxşi işga xizmat qilganda qimmatli ekanini bildi."
 ],
 en:[
 "After the miller died, his older sons inherited the mill and the donkey, while the youngest received only a cat. He felt disappointed, but the clever cat promised to help him.",

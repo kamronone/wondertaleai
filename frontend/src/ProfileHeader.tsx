@@ -14,11 +14,11 @@ const words={
     close:"Закрыть"
   },
   uz:{
-    back:"Orqaga",notifications:"Bildirishnomalar",settings:"Sozlamalar",
-    noNotifications:"Yangi bildirishnomalar yoq",info:"Bu yerda funksiya ishga tushirilganda ilova bildirishnomalari paydo boladi.",
-    permission:"Brauzer ruxsati",allow:"Bildirishnomalarga ruxsat",granted:"Ruxsat berilgan",denied:"Brauzerda bloklangan",default:"Soralmagan",unsupported:"Mavjud emas",language:"Interfeys tili",
-    privacy:"Maxfiylik",permissionInfo:"Brauzer ruxsati server push bildirishnomalarini avtomatik yoqmaydi.",
-    close:"Yopish"
+    back:"Orqaga",notifications:"Bildirişnomalar",settings:"Sozlamalar",
+    noNotifications:"Yangi bildirişnomalar yoq",info:"Bu yerda funksiya işga tuşirilganda ilova bildirişnomalari paydo boladi.",
+    permission:"Brauzer ruxsati",allow:"Bildirişnomalarga ruxsat",granted:"Ruxsat berilgan",denied:"Brauzerda bloklangan",default:"Soralmagan",unsupported:"Mavjud emas",language:"Interfeys tili",
+    privacy:"Maxfiylik",permissionInfo:"Brauzer ruxsati server puş bildirişnomalarini avtomatik yoqmaydi.",
+    close:"Yopiş"
   },
   en:{
     back:"Back",notifications:"Notifications",settings:"Settings",

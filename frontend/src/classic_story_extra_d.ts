@@ -13,14 +13,14 @@ ru:[
 "На обратном пути друзья снова шли по знакомой дорожке. Красная Шапочка запомнила не только красоту леса, но и мамины советы, благодаря которым приключение закончилось благополучно."
 ],
 uz:[
-"Buvisi shamollab, mehmonlarni tushlikka kutardi. Ona qizga oddiy qoidani eslatdi: notanishlarga manzilni aytmaslik va tanish yo‘ldan chetga chiqmaslik.",
-"Yo‘l soy, yong‘oqzor va gullagan maydon orqali o‘tardi. Do‘stlar yonma-yon yurishdi, chiroyli kapalakni ko‘rganda esa bir lahza to‘xtab, yana yo‘lga qaytishdi.",
-"Bo‘ri o‘zini mehribon yo‘lovchidek ko‘rsatib buvisining manzilini so‘radi. Qiz aniq manzilni aytmadi, ammo bo‘ri yo‘l qayerga borishini taxmin qilib oldinga yugurdi.",
-"Buvi shovqinni eshitib xavfsiz omborxonaga yashirinishga ulgurgan edi. Bo‘ri ro‘molcha kiyib, to‘shakka yotib oldi va mehmonlar aldanadi deb o‘yladi.",
-"Qiz g‘alati quloq, ko‘z va tishlarni payqadi. U yaqinlashish o‘rniga onasi o‘rgatganidek o‘rmonchidan yordam so‘radi.",
-"O‘rmonchi eshikni ochib, bo‘rini uydan chiqarib yubordi. Buvi yashiringan joyidan chiqdi va hamma sog‘-salomat ekaniga ishonch hosil qilishdi.",
-"Buvi choy damlayotganda qiz butun voqeani aytib berdi. O‘rmonchi aldanishni vaqtida sezish va yordam so‘rash qanchalik muhimligini tushuntirdi.",
-"Qaytishda do‘stlar yana tanish yo‘ldan yurishdi. Qizil qalpoqcha o‘rmon go‘zalligini ham, onasining dono maslahatlarini ham eslab qoldi."
+"Buvisi şamollab, mehmonlarni tuşlikka kutardi. Ona qizga oddiy qoidani eslatdi: notanişlarga manzilni aytmaslik va taniş yöldan çetga çiqmaslik.",
+"Yöl soy, yonğoqzor va gullagan maydon orqali ötardi. Döstlar yonma-yon yurişdi, çiroyli kapalakni körganda esa bir lahza töxtab, yana yölga qaytişdi.",
+"Böri özini mehribon yölovçidek körsatib buvisining manzilini söradi. Qiz aniq manzilni aytmadi, ammo böri yöl qayerga borişini taxmin qilib oldinga yugurdi.",
+"Buvi şovqinni eşitib xavfsiz omborxonaga yaşirinişga ulgurgan edi. Böri römolça kiyib, töşakka yotib oldi va mehmonlar aldanadi deb öyladi.",
+"Qiz ğalati quloq, köz va tişlarni payqadi. U yaqinlaşiş örniga onasi örgatganidek örmonçidan yordam söradi.",
+"Örmonçi eşikni oçib, börini uydan çiqarib yubordi. Buvi yaşiringan joyidan çiqdi va hamma soğ-salomat ekaniga işonç hosil qilişdi.",
+"Buvi çoy damlayotganda qiz butun voqeani aytib berdi. Örmonçi aldanişni vaqtida seziş va yordam söraş qançalik muhimligini tuşuntirdi.",
+"Qaytişda döstlar yana taniş yöldan yurişdi. Qizil qalpoqça örmon gözalligini ham, onasining dono maslahatlarini ham eslab qoldi."
 ],
 en:[
 "Grandma had caught a cold and was expecting visitors for lunch. Mother gave the girl one important rule: never reveal the destination to strangers and always stay on the familiar path.",
@@ -44,14 +44,14 @@ ru:[
 "Туфелька подошла Золушке, и принц узнал свою новую подругу. Золушка смогла начать счастливую жизнь, не забыв никого из тех, кто поддерживал её в трудные дни."
 ],
 uz:[
-"Zolushka erta tongdan ovqat tayyorlar, xonalarni yig‘ishtirar va bog‘ga qarardi. O‘gay opa-singillari uning mehnatini oddiy deb bilishardi, ammo sichqon do‘stlari unga dalda berardi.",
-"Podshohlik bo‘ylab yoshlar uchun balga taklifnomalar tarqatildi. Zolushka eski ko‘ylagini bezamoqchi edi, lekin o‘gay onasi unga juda ko‘p ish buyurdi.",
-"Pari Zolushkaning tirishqoqligini ko‘rib, unga yordam berishga qaror qildi. U bog‘dan qovoq va kichik jonivorlar olib kelishni so‘radi.",
-"Sichqonlar kichkina otlarga, qovoq esa karetaga aylandi. Pari sehr yarim tunda tugashini aytib, soatni kuzatishni eslatdi.",
-"Shahzoda Zolushkani ko‘rib raqsga taklif etdi. Ular chiroyli liboslardan ko‘ra mehr va g‘amxo‘rlik muhimligi haqida suhbatlashishdi.",
-"Soat o‘n ikkini ura boshlaganda Zolushka ketishi kerakligini bildi. U shahzodaga rahmat aytib, zinalar tomon shoshildi.",
-"Zinada uning bir tuflisi qolib ketdi. Ertasi kuni shahzoda mehribon qiz bilan yana uchrashish uchun tufli egasini qidirdi.",
-"Tufli Zolushkaga to‘g‘ri keldi, shahzoda esa yangi do‘stini tanidi. Zolushka baxtli hayot boshladi va og‘ir kunlarda yordam berganlarni unutmadi."
+"Zoluşka erta tongdan ovqat tayyorlar, xonalarni yiğiştirar va boğga qarardi. Ögay opa-singillari uning mehnatini oddiy deb bilişardi, ammo siçqon döstlari unga dalda berardi.",
+"Podşohlik böylab yoşlar uçun balga taklifnomalar tarqatildi. Zoluşka eski köylagini bezamoqçi edi, lekin ögay onasi unga juda köp iş buyurdi.",
+"Pari Zoluşkaning tirişqoqligini körib, unga yordam berişga qaror qildi. U boğdan qovoq va kiçik jonivorlar olib kelişni söradi.",
+"Siçqonlar kiçkina otlarga, qovoq esa karetaga aylandi. Pari sehr yarim tunda tugaşini aytib, soatni kuzatişni eslatdi.",
+"Şahzoda Zoluşkani körib raqsga taklif etdi. Ular çiroyli liboslardan köra mehr va ğamxörlik muhimligi haqida suhbatlaşişdi.",
+"Soat ön ikkini ura boşlaganda Zoluşka ketişi kerakligini bildi. U şahzodaga rahmat aytib, zinalar tomon şoşildi.",
+"Zinada uning bir tuflisi qolib ketdi. Ertasi kuni şahzoda mehribon qiz bilan yana uçraşiş uçun tufli egasini qidirdi.",
+"Tufli Zoluşkaga töğri keldi, şahzoda esa yangi döstini tanidi. Zoluşka baxtli hayot boşladi va oğir kunlarda yordam berganlarni unutmadi."
 ],
 en:[
 "From early morning Cinderella cooked, cleaned, and cared for the garden. Her stepsisters took this work for granted, but her little mouse friends helped her stay hopeful.",
@@ -75,14 +75,14 @@ ru:[
 "Наутро поросята показали волку, как укреплять домик. Общая работа примирила соседей, а все трое братьев поняли, почему терпение и дружба важны."
 ],
 uz:[
-"Har bir cho‘chqacha uyini turlicha tasavvur qilardi. Birinchisi ishni tez bitirmoqchi, ikkinchisi yog‘och bilan ishlashni yaxshi ko‘rardi, uchinchisi esa mustahkamlikni afzal bilardi.",
-"Somon uy bir kunda qurildi. Birinchi cho‘chqacha dam olishga ulgurdi, ammo kechki shamolda tom shitirlay boshladi.",
-"Yog‘och uy ko‘proq vaqt oldi. Ikkinchi cho‘chqacha deraza va ayvonni bezadi, biroq yupqa taxtalarga qo‘shimcha tayanchlar kerak edi.",
-"G‘isht uy qurish sabr talab qildi. Devorlar tekis terildi, qorishma quritildi, eshik atrofiga esa mustahkam rom o‘rnatildi.",
-"Bo‘ri uylarga kuchli puflab ko‘rdi. Somon uchib ketdi, birinchi cho‘chqacha esa ukasining uyiga yugurdi.",
-"Yog‘och devorlar ham shamolga bardosh bera olmadi. Aka-ukalar muhim buyumlarni olib, uchinchi cho‘chqachaning uyiga o‘tishdi.",
-"G‘isht uy mustahkam turdi. Bo‘ri charchab, boshqalarning mehnatini buzishdan ko‘ra uy qurishni o‘rganish yaxshiroq ekanini tushundi.",
-"Ertalab cho‘chqachalar bo‘riga uyni mustahkamlashni ko‘rsatishdi. Birgalikdagi mehnat ularni do‘stlashtirdi, aka-ukalar esa sabrning qadrini bildi."
+"Har bir çöçqaça uyini turliça tasavvur qilardi. Birinçisi işni tez bitirmoqçi, ikkinçisi yoğoç bilan işlaşni yaxşi körardi, uçinçisi esa mustahkamlikni afzal bilardi.",
+"Somon uy bir kunda qurildi. Birinçi çöçqaça dam olişga ulgurdi, ammo keçki şamolda tom şitirlay boşladi.",
+"Yoğoç uy köproq vaqt oldi. Ikkinçi çöçqaça deraza va ayvonni bezadi, biroq yupqa taxtalarga qöşimça tayançlar kerak edi.",
+"Ğişt uy quriş sabr talab qildi. Devorlar tekis terildi, qorişma quritildi, eşik atrofiga esa mustahkam rom örnatildi.",
+"Böri uylarga kuçli puflab kördi. Somon uçib ketdi, birinçi çöçqaça esa ukasining uyiga yugurdi.",
+"Yoğoç devorlar ham şamolga bardoş bera olmadi. Aka-ukalar muhim buyumlarni olib, uçinçi çöçqaçaning uyiga ötişdi.",
+"Ğişt uy mustahkam turdi. Böri çarçab, boşqalarning mehnatini buzişdan köra uy qurişni örganiş yaxşiroq ekanini tuşundi.",
+"Ertalab çöçqaçalar böriga uyni mustahkamlaşni körsatişdi. Birgalikdagi mehnat ularni döstlaştirdi, aka-ukalar esa sabrning qadrini bildi."
 ],
 en:[
 "Each pig imagined a different kind of home. The first wanted to finish quickly, the second enjoyed working with wood, and the third believed that strength mattered more than speed.",
@@ -106,14 +106,14 @@ ru:[
 "Когда королева узнала, что Белоснежка жива и счастлива, её зависть потеряла власть над чужой жизнью. Белоснежка продолжила дружить с гномами и помогать соседям."
 ],
 uz:[
-"Oppog‘oy go‘zallik eng muhim hisoblangan qirollikda ulg‘aydi. Uning o‘zi esa odamlar va jonivorlarga yordam berishni, do‘stlarni mehriga qarab tanlashni yaxshi ko‘rardi.",
-"Sehrli oyna Oppog‘oy qirolichadan ham go‘zal ekanini aytdi. Qirolicha jahllanib qizni saroydan ketkazmoqchi bo‘ldi; do‘stlar Oppog‘oyga o‘rmonda xavfsiz yo‘l topishdi.",
-"O‘rmon qalin bo‘lib, Oppog‘oy adashishdan qo‘rqdi. Ammo qushlar uni yettita kichik derazasi bor uyga boshlab borishdi.",
-"Uyda yettita mehnatkash mitti yashardi. Ular ishdan qaytib mehmon bilan tanishishdi va bir-biriga yordam berish sharti bilan do‘st bo‘lishdi.",
-"O‘rmon uyida tinch kunlar boshlandi. Har kim o‘z ishini qilardi, Oppog‘oy esa o‘zini kerakli va sevimli his qildi.",
-"Qirolicha Oppog‘oy yashayotgan joyni bilib, olma sotuvchi bo‘lib keldi. Oppog‘oy mevaning bir bo‘lagini yegach, chuqur sehrli uyquga ketdi.",
-"Mittilar do‘stini topib, mehribon tabib va yo‘lovchilardan yordam so‘rashdi. Ular birga afsunni yechishdi, Oppog‘oy esa do‘stlari orasida uyg‘ondi.",
-"Qirolicha Oppog‘oyning baxtli ekanini bilib, hasadning foydasi yo‘qligini tushundi. Oppog‘oy mittilar bilan do‘st bo‘lib, boshqalarga yordam berishda davom etdi."
+"Oppoğoy gözallik eng muhim hisoblangan qirollikda ulğaydi. Uning özi esa odamlar va jonivorlarga yordam berişni, döstlarni mehriga qarab tanlaşni yaxşi körardi.",
+"Sehrli oyna Oppoğoy qiroliçadan ham gözal ekanini aytdi. Qiroliça jahllanib qizni saroydan ketkazmoqçi böldi; döstlar Oppoğoyga örmonda xavfsiz yöl topişdi.",
+"Örmon qalin bölib, Oppoğoy adaşişdan qörqdi. Ammo quşlar uni yettita kiçik derazasi bor uyga boşlab borişdi.",
+"Uyda yettita mehnatkaş mitti yaşardi. Ular işdan qaytib mehmon bilan tanişişdi va bir-biriga yordam beriş şarti bilan döst bölişdi.",
+"Örmon uyida tinç kunlar boşlandi. Har kim öz işini qilardi, Oppoğoy esa özini kerakli va sevimli his qildi.",
+"Qiroliça Oppoğoy yaşayotgan joyni bilib, olma sotuvçi bölib keldi. Oppoğoy mevaning bir bölagini yegaç, çuqur sehrli uyquga ketdi.",
+"Mittilar döstini topib, mehribon tabib va yölovçilardan yordam söraşdi. Ular birga afsunni yeçişdi, Oppoğoy esa döstlari orasida uyğondi.",
+"Qiroliça Oppoğoyning baxtli ekanini bilib, hasadning foydasi yöqligini tuşundi. Oppoğoy mittilar bilan döst bölib, boşqalarga yordam berişda davom etdi."
 ],
 en:[
 "Snow White grew up in a kingdom where many people treated beauty as the greatest achievement. She preferred caring for animals and neighbors, and chose her friends for their kindness.",
@@ -137,14 +137,14 @@ ru:[
 "Утёнок больше не стыдился своего прошлого. Он помнил тех, кто был добр к нему, и решил сам защищать тех, кто чувствует себя чужим."
 ],
 uz:[
-"Ona o‘rdak barcha jo‘jalarini sabr bilan kutardi. Oxirgi tuxum katta edi, undan chiqqan kulrang jo‘ja boshqalarga o‘xshamasdi.",
-"Avvaliga suzish qiyin bo‘ldi, ammo jo‘ja panjalarini harakatlantirib o‘rgandi. Ona o‘rdak u vaqt o‘tib kuchli bo‘lishiga ishonardi.",
-"Hovlidagi ba’zi qushlar uni ko‘rinishi uchun masxara qilishdi. Xafa bo‘lgan jo‘ja tanish hovuzdan ketib, mehribon do‘stlar izlay boshladi.",
-"Yo‘lda u yovvoyi g‘ozlarni ko‘rdi, bo‘rondan omon chiqdi va qish sovug‘idan boshpana topdi. U yana iliq hovuz va yaxshi do‘stlarni ko‘rishni orzu qildi.",
-"Qor eriy boshlaganda suvda oppoq oqqushlar paydo bo‘ldi. Jo‘ja ularga yaqinlashmoqchi bo‘ldi, ammo yana haydab yuborishlaridan qo‘rqdi.",
-"Suvga qarab, u o‘z aksida kulrang jo‘jani emas, yosh oqqushni ko‘rdi. Oylar davomida qanotlari o‘sib, u aslida kimligini tushundi.",
-"Oqqushlar yangi do‘stlarini quvonib kutib olishdi. Ular birga shamolga qarshi suzish va katta qanotlarini yozishni o‘rganishdi.",
-"U endi o‘tmishidan uyalmadi. O‘ziga mehr ko‘rsatganlarni eslab, o‘zini begona his qilganlarga doim yordam berishga qaror qildi."
+"Ona ördak barça jöjalarini sabr bilan kutardi. Oxirgi tuxum katta edi, undan çiqqan kulrang jöja boşqalarga öxşamasdi.",
+"Avvaliga suziş qiyin böldi, ammo jöja panjalarini harakatlantirib örgandi. Ona ördak u vaqt ötib kuçli bölişiga işonardi.",
+"Hovlidagi ba’zi quşlar uni körinişi uçun masxara qilişdi. Xafa bölgan jöja taniş hovuzdan ketib, mehribon döstlar izlay boşladi.",
+"Yölda u yovvoyi ğozlarni kördi, börondan omon çiqdi va qiş sovuğidan boşpana topdi. U yana iliq hovuz va yaxşi döstlarni körişni orzu qildi.",
+"Qor eriy boşlaganda suvda oppoq oqquşlar paydo böldi. Jöja ularga yaqinlaşmoqçi böldi, ammo yana haydab yuborişlaridan qörqdi.",
+"Suvga qarab, u öz aksida kulrang jöjani emas, yoş oqquşni kördi. Oylar davomida qanotlari ösib, u aslida kimligini tuşundi.",
+"Oqquşlar yangi döstlarini quvonib kutib olişdi. Ular birga şamolga qarşi suziş va katta qanotlarini yozişni örganişdi.",
+"U endi ötmişidan uyalmadi. Öziga mehr körsatganlarni eslab, özini begona his qilganlarga doim yordam berişga qaror qildi."
 ],
 en:[
 "Mother Duck waited patiently for all her eggs to hatch. The last egg was the largest, and the gray little bird that emerged looked different from the others.",

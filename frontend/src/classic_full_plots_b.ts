@@ -13,14 +13,14 @@ ru:[
 "Эльфы отправились навстречу новым приключениям. Сапожник не забывал их доброты и продолжил честно трудиться, а __HERO__ узнал, что благодарность лучше всего выражается заботой."
 ],
 uz:[
-"Kichik shaharda mehribon etikdo‘z xotini bilan yashardi. Ishlari yurishmay, ularning faqat bir juft tufliga yetadigan terisi qolgandi. __HERO__ ustaxonaga kirib yordam taklif qildi.",
-"Usta kechqurun terini ehtiyotkorlik bilan kesib, stolga qo‘ydi. Ertalab esa o‘rnida juda chiroyli tikilgan tayyor tuflilarni ko‘rdi.",
-"Xaridor tufliga yaxshi pul berdi, usta esa yangi teri oldi. U yana kechqurun ikki juftlik material tayyorladi va ertalab ikki juft ajoyib tufli topdi.",
-"Mo‘jiza har kecha davom etdi. Ustaxona ishlay boshladi, usta qo‘shnilarga ham yordam beradigan bo‘ldi. Ammo ular sirli yordamchilar kimligini bilishni istashdi.",
-"Qish bayrami oldidan __HERO__ va ustalar parda ortida yashirinishdi. Yarim tunda ikkita kichkina elf kelib, chaqqonlik bilan tufli tika boshladi.",
-"Elflar quvnoq ishlashardi, ammo yupqa kiyimlari sovuqda yetarli emasdi. Etikdo‘zning xotini ularga issiq kiyim va paypoq tikishni taklif qildi.",
-"Do‘stlar stolga kichkina kiyimlar va etikchalar qo‘yishdi. Elflar sovg‘alarni ko‘rib, kiyinishdi va xursand bo‘lib raqsga tushishdi.",
-"Elflar yangi sarguzashtlar sari ketishdi. Etikdo‘z mehnatni davom ettirdi, __HERO__ esa yaxshilikka yaxshilik bilan javob berish kerakligini bildi."
+"Kiçik şaharda mehribon etikdöz xotini bilan yaşardi. Işlari yurişmay, ularning faqat bir juft tufliga yetadigan terisi qolgandi. __HERO__ ustaxonaga kirib yordam taklif qildi.",
+"Usta keçqurun terini ehtiyotkorlik bilan kesib, stolga qöydi. Ertalab esa örnida juda çiroyli tikilgan tayyor tuflilarni kördi.",
+"Xaridor tufliga yaxşi pul berdi, usta esa yangi teri oldi. U yana keçqurun ikki juftlik material tayyorladi va ertalab ikki juft ajoyib tufli topdi.",
+"Möjiza har keça davom etdi. Ustaxona işlay boşladi, usta qöşnilarga ham yordam beradigan böldi. Ammo ular sirli yordamçilar kimligini bilişni istaşdi.",
+"Qiş bayrami oldidan __HERO__ va ustalar parda ortida yaşirinişdi. Yarim tunda ikkita kiçkina elf kelib, çaqqonlik bilan tufli tika boşladi.",
+"Elflar quvnoq işlaşardi, ammo yupqa kiyimlari sovuqda yetarli emasdi. Etikdözning xotini ularga issiq kiyim va paypoq tikişni taklif qildi.",
+"Döstlar stolga kiçkina kiyimlar va etikçalar qöyişdi. Elflar sovğalarni körib, kiyinişdi va xursand bölib raqsga tuşişdi.",
+"Elflar yangi sarguzaştlar sari ketişdi. Etikdöz mehnatni davom ettirdi, __HERO__ esa yaxşilikka yaxşilik bilan javob beriş kerakligini bildi."
 ],
 en:[
 "A kind shoemaker and his wife lived in a little town. Business had become so difficult that only enough leather for one pair of shoes remained. __HERO__ offered to lend a hand.",
@@ -44,14 +44,14 @@ ru:[
 "На рассвете море сияло серебряным светом. Русалочка обрела новое предназначение среди добрых духов воздуха, а __HERO__ понял, что любовь не должна лишать другого свободы."
 ],
 uz:[
-"Moviy dengiz tubida yosh suv parisi opa-singillari va dono buvisi bilan yashardi. __HERO__ marjon saroy haqidagi hikoyalarni tinglardi, suv parisi esa odamlar olamini ko‘rishni orzu qilardi.",
-"Bir kuni u suv yuziga chiqib, chiroqlar bilan bezatilgan kemani ko‘rdi. Kemada shahzodaning tug‘ilgan kuni nishonlanayotgan edi.",
-"To‘satdan bo‘ron ko‘tarildi va kema xavf ostida qoldi. Suv parisi shahzodani qirg‘oqqa olib chiqdi, odamlar yordamga kelguncha esa qoyalar orasiga yashirindi.",
-"Shahzoda uni kim qutqarganini bilmadi. Suv parisi uchrashuvni tez-tez eslab, buvisidan odamlar orasida yashash mumkinmi, deb so‘radi.",
-"U javob izlab dengiz sehrgariga bordi. Sehrgar ovozi evaziga unga oyoq berishini aytdi. __HERO__ bu juda jiddiy qaror ekanini eslatdi.",
-"Suv parisi quruqlikka chiqdi. Shahzoda u bilan do‘stlashdi va bog‘ini ko‘rsatdi, ammo qiz o‘z ovozini yo‘qotgani uchun uni qutqarganini aytolmadi.",
-"Shahzoda boshqasiga uylanishga qaror qilganda, suv parisi o‘z baxti uchun hech kimga yomonlik qilmaslikni tanladi. U do‘stiga erkinlik tiladi.",
-"Tongda dengiz kumushday yarqiradi. Suv parisi havo ruhlari orasida yangi hayot topdi, __HERO__ esa muhabbat boshqalarning erkinligini hurmat qilishini bildi."
+"Moviy dengiz tubida yoş suv parisi opa-singillari va dono buvisi bilan yaşardi. __HERO__ marjon saroy haqidagi hikoyalarni tinglardi, suv parisi esa odamlar olamini körişni orzu qilardi.",
+"Bir kuni u suv yuziga çiqib, çiroqlar bilan bezatilgan kemani kördi. Kemada şahzodaning tuğilgan kuni nişonlanayotgan edi.",
+"Tösatdan böron kötarildi va kema xavf ostida qoldi. Suv parisi şahzodani qirğoqqa olib çiqdi, odamlar yordamga kelgunça esa qoyalar orasiga yaşirindi.",
+"Şahzoda uni kim qutqarganini bilmadi. Suv parisi uçraşuvni tez-tez eslab, buvisidan odamlar orasida yaşaş mumkinmi, deb söradi.",
+"U javob izlab dengiz sehrgariga bordi. Sehrgar ovozi evaziga unga oyoq berişini aytdi. __HERO__ bu juda jiddiy qaror ekanini eslatdi.",
+"Suv parisi quruqlikka çiqdi. Şahzoda u bilan döstlaşdi va boğini körsatdi, ammo qiz öz ovozini yöqotgani uçun uni qutqarganini aytolmadi.",
+"Şahzoda boşqasiga uylanişga qaror qilganda, suv parisi öz baxti uçun heç kimga yomonlik qilmaslikni tanladi. U döstiga erkinlik tiladi.",
+"Tongda dengiz kumuşday yarqiradi. Suv parisi havo ruhlari orasida yangi hayot topdi, __HERO__ esa muhabbat boşqalarning erkinligini hurmat qilişini bildi."
 ],
 en:[
 "Deep beneath the sea a young mermaid lived with her sisters and wise grandmother. __HERO__ listened to tales of their coral palace while the mermaid dreamed of seeing the world above.",
@@ -75,14 +75,14 @@ ru:[
 "Кай узнал Герду и обнял её. Друзья вернулись домой через снежные равнины, и __HERO__ убедился: верность и любовь сильнее самых холодных чар."
 ],
 uz:[
-"Kay va Gerda eng yaqin do‘stlar edi. Ular deraza yonida atirgullar o‘stirishardi, __HERO__ esa ular bilan o‘ynardi. Bir kuni sehrli oynaning siniqlari Kayning ko‘zi va yuragiga tegdi.",
-"Kay sovuqqon va masxarachi bo‘lib qoldi. Qishda u chanasini Oq malikaning oppoq chanasiga bog‘ladi va qor uchqunlari orasida g‘oyib bo‘ldi.",
-"Gerda do‘stini yo‘qotganiga ishonmadi. __HERO__ bilan uni izlashga ketdi va daryo bo‘ylab sehrli bog‘i bor kampir uyiga yetib bordi.",
-"Kampir Gerda qolib Kayni unutishini istardi. Ammo atirgullar qizga do‘stini eslatdi va u safarini davom ettirdi.",
-"Mehribon qarg‘a shahzoda va malika saroyi haqida gapirib berdi. Kay u yerda yo‘q edi, ammo saroy egalari Gerdaga issiq kiyim va arava berishdi.",
-"O‘rmonda Gerda kichkina qaroqchi qiz bilan uchrashdi. Qiz uning sadoqatidan ta’sirlanib, shimol bug‘usini uni Oq malika saroyiga olib borishga qo‘yib yubordi.",
-"Muz saroyida Gerda Kayni topdi. U muz bo‘laklaridan so‘z yasardi. Gerdaning ko‘z yoshlari va atirgul haqidagi xotiralar Kayning yuragidagi sehrni eritdi.",
-"Kay Gerdani tanib, uni quchoqladi. Do‘stlar uyga qaytishdi, __HERO__ esa sadoqat va mehr eng sovuq sehrdan ham kuchli ekanini bildi."
+"Kay va Gerda eng yaqin döstlar edi. Ular deraza yonida atirgullar östirişardi, __HERO__ esa ular bilan öynardi. Bir kuni sehrli oynaning siniqlari Kayning közi va yuragiga tegdi.",
+"Kay sovuqqon va masxaraçi bölib qoldi. Qişda u çanasini Oq malikaning oppoq çanasiga boğladi va qor uçqunlari orasida ğoyib böldi.",
+"Gerda döstini yöqotganiga işonmadi. __HERO__ bilan uni izlaşga ketdi va daryo böylab sehrli boği bor kampir uyiga yetib bordi.",
+"Kampir Gerda qolib Kayni unutişini istardi. Ammo atirgullar qizga döstini eslatdi va u safarini davom ettirdi.",
+"Mehribon qarğa şahzoda va malika saroyi haqida gapirib berdi. Kay u yerda yöq edi, ammo saroy egalari Gerdaga issiq kiyim va arava berişdi.",
+"Örmonda Gerda kiçkina qaroqçi qiz bilan uçraşdi. Qiz uning sadoqatidan ta’sirlanib, şimol buğusini uni Oq malika saroyiga olib borişga qöyib yubordi.",
+"Muz saroyida Gerda Kayni topdi. U muz bölaklaridan söz yasardi. Gerdaning köz yoşlari va atirgul haqidagi xotiralar Kayning yuragidagi sehrni eritdi.",
+"Kay Gerdani tanib, uni quçoqladi. Döstlar uyga qaytişdi, __HERO__ esa sadoqat va mehr eng sovuq sehrdan ham kuçli ekanini bildi."
 ],
 en:[
 "Kay and Gerda were best friends who grew roses beside their windows. __HERO__ often played with them until fragments of an enchanted mirror entered Kay's eye and heart.",
@@ -106,14 +106,14 @@ ru:[
 "Когда волшебство рассеялось, Щелкунчик снова стал юношей. Мари и __HERO__ вернулись к ёлке с воспоминанием о том, что забота оживляет самые удивительные чудеса."
 ],
 uz:[
-"Rojdestvo kechasida Mari va akasi cho‘qintirgan otasi Drosselmeyerdan ajoyib sovg‘alar olishdi. O‘yinchoqlar orasida yog‘och Shchelkunchik bor edi; __HERO__ unga archa yonidan joy topdi.",
-"O‘yin paytida akasi tasodifan Shchelkunchikning jag‘ini sindirdi. Mari uni mehr bilan bog‘lab, qo‘g‘irchoq karavotiga yotqizdi.",
-"Yarim tunda soat o‘n ikkini urganda o‘yinchoqlar jonlandi. Pol ostidan sichqonlar shohi qo‘shini bilan chiqdi, Shchelkunchik esa yog‘och askarlarni himoyaga boshladi.",
-"Mari va __HERO__ sichqonlarni chalg‘itib, Shchelkunchikning qilichini topishga yordam berishdi. Sichqonlar chekingach, o‘yinchoqlar yana jim qoldi.",
-"Cho‘qintirgan ota Mari uchun malika Pirlipat va sehrli Krakatuk yong‘og‘i haqida hikoya qildi. Bir vaqtlar mehribon yigit sehr sababli Shchelkunchikka aylangan ekan.",
-"Do‘stlar afsunni yechish yo‘lini qidira boshlashdi. Shchelkunchik sichqonlar shohini yengib, ularni ajoyib o‘yinchoqlar mamlakatiga taklif qildi.",
-"Ular shakar daraxtlari o‘rmonidan, pryanik darvozadan va konfetlar shaharchasidan o‘tishdi. Shchelkunchik jasorat va sadoqat unga umid berganini aytdi.",
-"Sehr yo‘qolgach, Shchelkunchik yana yigitga aylandi. Mari va __HERO__ archa yoniga qaytib, g‘amxo‘rlik eng ajoyib mo‘jizani ham uyg‘ota olishini bildi."
+"Rojdestvo keçasida Mari va akasi çöqintirgan otasi Drosselmeyerdan ajoyib sovğalar olişdi. Öyinçoqlar orasida yoğoç Şçelkunçik bor edi; __HERO__ unga arça yonidan joy topdi.",
+"Öyin paytida akasi tasodifan Şçelkunçikning jağini sindirdi. Mari uni mehr bilan boğlab, qöğirçoq karavotiga yotqizdi.",
+"Yarim tunda soat ön ikkini urganda öyinçoqlar jonlandi. Pol ostidan siçqonlar şohi qöşini bilan çiqdi, Şçelkunçik esa yoğoç askarlarni himoyaga boşladi.",
+"Mari va __HERO__ siçqonlarni çalğitib, Şçelkunçikning qiliçini topişga yordam berişdi. Siçqonlar çekingaç, öyinçoqlar yana jim qoldi.",
+"Çöqintirgan ota Mari uçun malika Pirlipat va sehrli Krakatuk yonğoği haqida hikoya qildi. Bir vaqtlar mehribon yigit sehr sababli Şçelkunçikka aylangan ekan.",
+"Döstlar afsunni yeçiş yölini qidira boşlaşdi. Şçelkunçik siçqonlar şohini yengib, ularni ajoyib öyinçoqlar mamlakatiga taklif qildi.",
+"Ular şakar daraxtlari örmonidan, pryanik darvozadan va konfetlar şaharçasidan ötişdi. Şçelkunçik jasorat va sadoqat unga umid berganini aytdi.",
+"Sehr yöqolgaç, Şçelkunçik yana yigitga aylandi. Mari va __HERO__ arça yoniga qaytib, ğamxörlik eng ajoyib möjizani ham uyğota olişini bildi."
 ],
 en:[
 "On Christmas Eve Marie and her brother received marvelous gifts from their godfather Drosselmeyer. Among the toys was a wooden Nutcracker, and __HERO__ helped find him a place by the tree.",
@@ -137,14 +137,14 @@ ru:[
 "Во дворце снова засияли огни. Аладдин и принцесса решили использовать волшебство ответственно, а __HERO__ понял: ни одна лампа не заменит честность и заботу."
 ],
 uz:[
-"Katta sharq shahrida Alovuddin onasiga yordam berishni orzu qilardi. Bir kuni notanish sehrgar unga sirli g‘ordan eski chiroq olib kelishni taklif qildi. __HERO__ bu iltimosdan hayron qoldi.",
-"Sehrgar Alovuddinni tosh eshik oldiga boshlab bordi. G‘orda qimmatbaho toshlar porlardi, ammo yigit aytilganidek faqat chiroqni oldi.",
-"Sehrgar yigitga chiqishda yordam berishdan oldin chiroqni talab qildi. Alovuddin bunga rozi bo‘lmadi, eshik esa yopilib qoldi. __HERO__ unga umidni yo‘qotmaslikni aytdi.",
-"Alovuddin eski uzugini ishqalab, uni yorug‘likka olib chiqqan jinni chaqirib yubordi. Uyda chiroqni tozalab, yana bir kuchli jinni topdi.",
-"Yigit onasi va kambag‘al qo‘shnilari uchun ovqat so‘radi. Keyin aqlli malika Badrulbudur bilan tanishdi; ular bir-birining orzularini tinglab do‘stlashishdi.",
-"Alovuddinning yaxshiligi mashhur bo‘lganda, ochko‘z sehrgar qaytdi. U yangi chiroqni eskisiga almashtirib, sehrli saroyni uzoqqa olib ketdi.",
-"Alovuddin va __HERO__ aldovni bilib, malikani izlashga yo‘l olishdi. Uzuk va o‘z aql-zakovati yordamida chiroqni qaytarib, do‘stlarini ozod qilishdi.",
-"Saroyda yana chiroqlar yondi. Alovuddin va malika sehrdan oqilona foydalanishga qaror qilishdi, __HERO__ esa halollik va g‘amxo‘rlik haqiqiy boylikligini bildi."
+"Katta şarq şahrida Alovuddin onasiga yordam berişni orzu qilardi. Bir kuni notaniş sehrgar unga sirli ğordan eski çiroq olib kelişni taklif qildi. __HERO__ bu iltimosdan hayron qoldi.",
+"Sehrgar Alovuddinni toş eşik oldiga boşlab bordi. Ğorda qimmatbaho toşlar porlardi, ammo yigit aytilganidek faqat çiroqni oldi.",
+"Sehrgar yigitga çiqişda yordam berişdan oldin çiroqni talab qildi. Alovuddin bunga rozi bölmadi, eşik esa yopilib qoldi. __HERO__ unga umidni yöqotmaslikni aytdi.",
+"Alovuddin eski uzugini işqalab, uni yoruğlikka olib çiqqan jinni çaqirib yubordi. Uyda çiroqni tozalab, yana bir kuçli jinni topdi.",
+"Yigit onasi va kambağal qöşnilari uçun ovqat söradi. Keyin aqlli malika Badrulbudur bilan tanişdi; ular bir-birining orzularini tinglab döstlaşişdi.",
+"Alovuddinning yaxşiligi maşhur bölganda, oçköz sehrgar qaytdi. U yangi çiroqni eskisiga almaştirib, sehrli saroyni uzoqqa olib ketdi.",
+"Alovuddin va __HERO__ aldovni bilib, malikani izlaşga yöl olişdi. Uzuk va öz aql-zakovati yordamida çiroqni qaytarib, döstlarini ozod qilişdi.",
+"Saroyda yana çiroqlar yondi. Alovuddin va malika sehrdan oqilona foydalanişga qaror qilişdi, __HERO__ esa halollik va ğamxörlik haqiqiy boylikligini bildi."
 ],
 en:[
 "In a bustling eastern city a young man named Aladdin hoped to help his mother. A mysterious magician approached and asked him to fetch an old lamp from a secret cave. __HERO__ found the request strange.",
@@ -168,14 +168,14 @@ ru:[
 "Город снова стал спокойным. Али-Баба отблагодарил смелую Марджану, а __HERO__ понял: разумная осторожность, справедливость и верные друзья дороже любых сокровищ."
 ],
 uz:[
-"Kambag‘al o‘tinchi Ali Bobo oilasi bilan yashardi. Bir kuni o‘rmonda otliqlar tovushini eshitib, __HERO__ bilan daraxtlar ortiga yashirindi.",
-"Qirq qaroqchi katta qoya oldida «Sim-sim, ochil!» dedi va toshda eshik paydo bo‘ldi. Ular ketgach, Ali Bobo g‘orga kirib ko‘plab xazina ko‘rdi.",
-"U oilasiga ovqat olish uchun ozgina oltin oldi va uyga qaytdi. __HERO__ boylik yordam bilan birga xavf ham keltirishi mumkinligini eslatdi.",
-"Ali Boboning ochko‘z akasi Qosim g‘or sirini bilib, u yerga yolg‘iz bordi. Boylikka berilib sirli so‘zlarni unutdi va qaroqchilar qaytguncha chiqolmay qoldi.",
-"Ali Bobo akasi uchun qayg‘urdi. Aqlli yordamchi Marjona oila va uyni himoya qilish uchun ehtiyotkor reja tuzdi.",
-"Qaroqchilar katta ko‘zalar ichiga yashirinib uyga kirishga urinishdi. Marjona aldovni payqab, __HERO__ bilan soqchilarni chaqirdi.",
-"Qaroqchilar boshlig‘i boshqa ism bilan qaytdi. Marjona uni ovozidan tanib, Ali Boboni ogohlantirdi. Soqchilar xavfli odamni ushlashdi.",
-"Shaharga osoyishtalik qaytdi. Ali Bobo jasur Marjonaga rahmat aytdi, __HERO__ esa adolat va ishonchli do‘stlik har qanday xazinadan qadrli ekanini bildi."
+"Kambağal ötinçi Ali Bobo oilasi bilan yaşardi. Bir kuni örmonda otliqlar tovuşini eşitib, __HERO__ bilan daraxtlar ortiga yaşirindi.",
+"Qirq qaroqçi katta qoya oldida «Sim-sim, oçil!» dedi va toşda eşik paydo böldi. Ular ketgaç, Ali Bobo ğorga kirib köplab xazina kördi.",
+"U oilasiga ovqat oliş uçun ozgina oltin oldi va uyga qaytdi. __HERO__ boylik yordam bilan birga xavf ham keltirişi mumkinligini eslatdi.",
+"Ali Boboning oçköz akasi Qosim ğor sirini bilib, u yerga yolğiz bordi. Boylikka berilib sirli sözlarni unutdi va qaroqçilar qaytgunça çiqolmay qoldi.",
+"Ali Bobo akasi uçun qayğurdi. Aqlli yordamçi Marjona oila va uyni himoya qiliş uçun ehtiyotkor reja tuzdi.",
+"Qaroqçilar katta közalar içiga yaşirinib uyga kirişga urinişdi. Marjona aldovni payqab, __HERO__ bilan soqçilarni çaqirdi.",
+"Qaroqçilar boşliği boşqa ism bilan qaytdi. Marjona uni ovozidan tanib, Ali Boboni ogohlantirdi. Soqçilar xavfli odamni uşlaşdi.",
+"Şaharga osoyiştalik qaytdi. Ali Bobo jasur Marjonaga rahmat aytdi, __HERO__ esa adolat va işonçli döstlik har qanday xazinadan qadrli ekanini bildi."
 ],
 en:[
 "Ali Baba was a poor woodcutter who cared for his family. One day he heard riders in the forest and hid with __HERO__ behind the trees to see who was approaching.",
@@ -199,14 +199,14 @@ ru:[
 "Колобок наконец вернулся домой, где дедушка и бабушка очень обрадовались. __HERO__ рассказал о приключении, а Колобок пообещал больше не доверять каждому незнакомцу."
 ],
 uz:[
-"Bir bor ekan, bir yo‘q ekan, bobo bilan buvi yashagan ekan. Buvi qolgan unidan bo‘g‘irsoq pishirdi, __HERO__ esa uni sovitish uchun deraza tokchasiga qo‘ydi.",
-"Bo‘g‘irsoq dunyoni ko‘rishni istab, derazadan pastga, ostonadan hovliga va undan o‘rmon yo‘liga dumalab ketdi.",
-"U avval och quyonni uchratdi. Bo‘g‘irsoq quvnoq qo‘shiq aytib ketdi, __HERO__ esa uydan juda uzoqqa bormaslikni ogohlantirdi.",
-"Eski qarag‘ay yonida bo‘ri chiqdi. U ham bo‘g‘irsoqni to‘xtatmoqchi bo‘ldi, lekin bo‘g‘irsoq yana qo‘shiq aytib qochdi.",
-"Keyin yo‘lini katta ayiq to‘sdi. Bo‘g‘irsoq quyon va bo‘ridan qochganini maqtanib aytdi, tanish qo‘shig‘ini kuylab dumaladi.",
-"O‘rmon chetida ayyor tulki uchradi. U bo‘g‘irsoqning ovozini maqtadi, lekin yaxshi eshitmasligini aytib yaqinroq kelishni so‘radi.",
-"Bo‘g‘irsoq tulkining burniga chiqmoqchi bo‘ldi, ammo __HERO__ uni ehtiyot bo‘lishga chaqirdi. Tulki aldovi ish bermaganini ko‘rib ketdi.",
-"Bo‘g‘irsoq uyga qaytdi, bobo bilan buvi juda quvonishdi. __HERO__ sarguzashtni aytib berdi, bo‘g‘irsoq esa notanishlarga darhol ishonmaslikni o‘rgandi."
+"Bir bor ekan, bir yöq ekan, bobo bilan buvi yaşagan ekan. Buvi qolgan unidan böğirsoq pişirdi, __HERO__ esa uni sovitiş uçun deraza tokçasiga qöydi.",
+"Böğirsoq dunyoni körişni istab, derazadan pastga, ostonadan hovliga va undan örmon yöliga dumalab ketdi.",
+"U avval oç quyonni uçratdi. Böğirsoq quvnoq qöşiq aytib ketdi, __HERO__ esa uydan juda uzoqqa bormaslikni ogohlantirdi.",
+"Eski qarağay yonida böri çiqdi. U ham böğirsoqni töxtatmoqçi böldi, lekin böğirsoq yana qöşiq aytib qoçdi.",
+"Keyin yölini katta ayiq tösdi. Böğirsoq quyon va böridan qoçganini maqtanib aytdi, taniş qöşiğini kuylab dumaladi.",
+"Örmon çetida ayyor tulki uçradi. U böğirsoqning ovozini maqtadi, lekin yaxşi eşitmasligini aytib yaqinroq kelişni söradi.",
+"Böğirsoq tulkining burniga çiqmoqçi böldi, ammo __HERO__ uni ehtiyot bölişga çaqirdi. Tulki aldovi iş bermaganini körib ketdi.",
+"Böğirsoq uyga qaytdi, bobo bilan buvi juda quvonişdi. __HERO__ sarguzaştni aytib berdi, böğirsoq esa notanişlarga darhol işonmaslikni örgandi."
 ],
 en:[
 "Once a grandfather and grandmother lived in a cozy cottage. Grandmother used the last handfuls of flour to bake a golden round bun, and __HERO__ helped set it on the windowsill to cool.",

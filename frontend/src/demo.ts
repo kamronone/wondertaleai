@@ -307,14 +307,14 @@ const redHoodStory=(name:string,language:Lang):Story=>{
    "Вечером друзья пили чай, слушали бабушкины истории и радовались счастливому дню. "+name+" запомнил важное правило: в дороге нужно быть внимательным и просить помощи, если что-то кажется странным."
   ],
   uz:[
-   "Qizil qalpoqchaning onasi buvisiga non va murabbo solingan savat tayyorladi. "+name+" savatga qizil tasma bog‘lashga yordam berdi va yo‘ldan chetga chiqmaslikka so‘z berdi.",
-   "Qizil qalpoqcha va "+name+" quyoshli o‘rmon bo‘ylab yo‘lga tushdi. So‘qmoq chetida gullar ochilgan, soy ustida kapalaklar uchardi. Do‘stlar birga sayr qilishdi.",
-   "Yo‘l ayrilishida ayyor bo‘ri paydo bo‘ldi. U muloyim gapirsa-da, "+name+" uning shubhali tabassumini payqadi. Qizil qalpoqcha ehtiyotkor bo‘lishga qaror qildi.",
-   "Bo‘ri buvisining uyiga oldin yetib borib, ko‘rpaga burkandi. U buvining qalpog‘i va ko‘zoynagini taqib, mehmonlarni aldamoqchi bo‘ldi.",
-   "Qizil qalpoqcha xonaga kirib, «buvijon»ning katta quloqlari va ko‘zlariga hayron qoldi. "+name+" o‘rmonda uchratgan bo‘rini eslab, yordam chaqirishni maslahat berdi.",
-   "Mehribon o‘rmonchi uydan eshitilgan ovozlarni payqab, yordamga keldi. Bo‘rining hiylasi fosh bo‘ldi va u o‘rmonga qochdi. Hech kim zarar ko‘rmadi.",
-   "Haqiqiy buvijon Qizil qalpoqchani quchoqlab, "+name+"ga hushyorligi uchun rahmat aytdi. O‘rmonchi kulib qo‘ydi, sovg‘alar esa dasturxonga qo‘yildi.",
-   "Kechqurun do‘stlar birga choy ichib, buvijonning hikoyalarini tinglashdi. "+name+" muhim saboq oldi: yo‘lda ehtiyotkor bo‘lish va kerak bo‘lsa, yordam so‘rash lozim."
+   "Qizil qalpoqçaning onasi buvisiga non va murabbo solingan savat tayyorladi. "+name+" savatga qizil tasma boğlaşga yordam berdi va yöldan çetga çiqmaslikka söz berdi.",
+   "Qizil qalpoqça va "+name+" quyoşli örmon böylab yölga tuşdi. Söqmoq çetida gullar oçilgan, soy ustida kapalaklar uçardi. Döstlar birga sayr qilişdi.",
+   "Yöl ayrilişida ayyor böri paydo böldi. U muloyim gapirsa-da, "+name+" uning şubhali tabassumini payqadi. Qizil qalpoqça ehtiyotkor bölişga qaror qildi.",
+   "Böri buvisining uyiga oldin yetib borib, körpaga burkandi. U buvining qalpoği va közoynagini taqib, mehmonlarni aldamoqçi böldi.",
+   "Qizil qalpoqça xonaga kirib, «buvijon»ning katta quloqlari va közlariga hayron qoldi. "+name+" örmonda uçratgan börini eslab, yordam çaqirişni maslahat berdi.",
+   "Mehribon örmonçi uydan eşitilgan ovozlarni payqab, yordamga keldi. Börining hiylasi foş böldi va u örmonga qoçdi. Heç kim zarar körmadi.",
+   "Haqiqiy buvijon Qizil qalpoqçani quçoqlab, "+name+"ga huşyorligi uçun rahmat aytdi. Örmonçi kulib qöydi, sovğalar esa dasturxonga qöyildi.",
+   "Keçqurun döstlar birga çoy içib, buvijonning hikoyalarini tinglaşdi. "+name+" muhim saboq oldi: yölda ehtiyotkor böliş va kerak bölsa, yordam söraş lozim."
   ],
   en:[
    "Little Red Riding Hood's mother packed bread and jam for Grandma. "+name+" helped tie a ribbon onto the basket and promised to stay on the path.",
@@ -678,7 +678,7 @@ function makeClassicStoryBase(id:ClassicId,name:string,language:Lang):Story{
    language==="ru"
     ? ["попал в историю «"+classic.title.ru+"»","оказался в приключении: "+classic.summary.ru.toLowerCase(),"помог сказочным друзьям решить загадку","вместе с друзьями отпраздновал счастливое завершение"]
     : language==="uz"
-    ? ["«"+classic.title.uz+"» ertagiga tushib qoldi","sarguzashtni boshladi: "+classic.summary.uz.toLowerCase(),"ertakdagi do‘stlariga jumboqni yechishda yordam berdi","do‘stlari bilan quvonchli yakunni nishonladi"]
+    ? ["«"+classic.title.uz+"» ertagiga tuşib qoldi","sarguzaştni boşladi: "+classic.summary.uz.toLowerCase(),"ertakdagi döstlariga jumboqni yeçişda yordam berdi","döstlari bilan quvonçli yakunni nişonladi"]
     : ["entered the story of "+classic.title.en,"began an adventure: "+classic.summary.en.toLowerCase(),"helped the fairy tale friends solve a puzzle","celebrated the happy ending with new friends"]
  );
  const title=classic.title[language];
@@ -693,14 +693,14 @@ function makeClassicStoryBase(id:ClassicId,name:string,language:Lang):Story{
  "Волшебная книга закрылась. "+name+" понял, что помогать друзьям можно в любой сказке."
  ]} , "ru");
  if(language==="uz") return enrich({title:name+" va «"+title+"» ertagi",pages:[
- "Bir kuni "+name+" sehrli kitobni ochdi. Uning sahifalarida «"+title+"» ertagi porlab turardi.",
- "Kitob ohista shivirlagach, "+name+" ertak olamiga tushib qoldi.",
+ "Bir kuni "+name+" sehrli kitobni oçdi. Uning sahifalarida «"+title+"» ertagi porlab turardi.",
+ "Kitob ohista şivirlagaç, "+name+" ertak olamiga tuşib qoldi.",
  name+" "+beats[0]+".",
  "Oldinda muhim vazifa bor edi: "+name+" "+beats[1]+".",
- "Yo‘lda kichkina qiyinchilik tug‘ildi, ammo do‘stlar taslim bo‘lishmadi.",
+ "Yölda kiçkina qiyinçilik tuğildi, ammo döstlar taslim bölişmadi.",
  name+" "+beats[2]+". Mehr va aql yordam berdi.",
- "Sarguzasht oxirida "+name+" "+beats[3]+".",
- "Sehrli kitob yopildi. "+name+" do‘stlarga yordam berish eng katta mo‘jiza ekanini tushundi."
+ "Sarguzaşt oxirida "+name+" "+beats[3]+".",
+ "Sehrli kitob yopildi. "+name+" döstlarga yordam beriş eng katta möjiza ekanini tuşundi."
  ]} , "uz");
  return enrich({title:name+" in "+title,pages:[
  "One day, "+name+" opened a magical book. Its pages glowed with the story of "+title+".",
@@ -761,8 +761,8 @@ export const createDemoSequel=(previous:DemoBook):DemoBook=>{
     "Qahramon kiçik sumkasini olib, taniş yöldan ketdi. Yöl ayrilişida gapiradigan tulkiça uni kutib turardi.",
     "Vodiyda döstlar rangli toşlardan qurilgan köprikni topişdi. Har bir toş faqat yaxşi söz eşitganda yorişardi.",
     hero+" oldingi sarguzaştni eslab, döstlardan bir-birlariga minnatdorlik bildirişni söradi. Köprik oy nuridan ham yorqin porladi.",
-    "Narigi qirğoqda yulduzli daraxtlar ösadigan bog‘ bor edi. Bir niholga ğamxörlik va ozgina suv kerak edi.",
-    "Bog‘ minnatdorlik belgisi sifatida hammaga nurli urug‘ sovğa qildi. Döstlar ularni uyda ekişga kelişişdi.",
+    "Narigi qirğoqda yulduzli daraxtlar ösadigan boğ bor edi. Bir niholga ğamxörlik va ozgina suv kerak edi.",
+    "Boğ minnatdorlik belgisi sifatida hammaga nurli uruğ sovğa qildi. Döstlar ularni uyda ekişga kelişişdi.",
     "Uyiga qaytgan "+hero+" jilmaydi: möjiza faqat qasrlarda emas, oddiy yaxşiliklarda ham yaşaydi. Demak, oldinda yana köp ertaklar bor."
    ]},
    en:{suffix:" — a New Adventure",pages:[
