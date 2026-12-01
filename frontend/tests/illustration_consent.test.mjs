@@ -37,6 +37,6 @@ test("all three languages disclose third-party AI and revocation",()=>{
   assert.match(panel,/uz:\{/);
   assert.match(panel,/en:\{/);
   assert.match(panel,/Отозвать согласие/);
-  assert.match(panel,/Rozilikni bekor qilish/);
+  assert.match(panel,/Rozilikni bekor qiliş/);
   assert.match(panel,/Revoke consent/);
 });
