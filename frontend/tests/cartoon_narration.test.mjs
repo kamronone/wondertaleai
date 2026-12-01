@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import {transform} from "esbuild";
 const read=path=>readFileSync(new URL(path,import.meta.url),"utf8");
 const {code}=await transform(read("../src/cartoon_narration.ts"),{loader:"ts",format:"esm",target:"es2022"});
-const {narrationPlaybackSeconds,stopNarrationTracks,prepareNarration,playNarration,MAX_NARRATION_BYTES,prepareSceneNarrations,MAX_DECODED_NARRATION_BYTES}=await import("data:text/javascript;base64,"+Buffer.from(code).toString("base64"));
+const {narrationSyncRate,NarrationTimingError,narrationPlaybackSeconds,stopNarrationTracks,prepareNarration,playNarration,MAX_NARRATION_BYTES,prepareSceneNarrations,MAX_DECODED_NARRATION_BYTES}=await import("data:text/javascript;base64,"+Buffer.from(code).toString("base64"));
 test("voice duration is bounded by the video and recording limit",()=>{
  assert.equal(narrationPlaybackSeconds(30,10),10);
  assert.equal(narrationPlaybackSeconds(10,30),10);
@@ -48,7 +48,7 @@ test("recording is consent gated, local and cancelled on visibility change",()=>
  assert.match(component,/stopNarrationTracks\(job.stream\)/);
  assert.match(component,/URL.revokeObjectURL\(url\)/);
  assert.doesNotMatch(component,/fetch\(|localStorage|sessionStorage|indexedDB/);
- assert.match(studio,/playNarration\(audio,destination,narrationBuffer,totalSeconds\)/);
+ assert.match(studio,/playNarration\(audio,destination,narrationBuffer,totalSeconds,true\)/);
  assert.match(studio,/disabled=\{recording\}/);
 });
 
@@ -75,7 +75,7 @@ test("scene voice decoding rejects duplicates, excessive duration, memory and ca
 test("each voice clip is played for its scene and the two modes are exclusive",()=>{
  const studio=read("../src/CartoonStudio.tsx");
  assert.ok(studio.includes("sceneBuffers.get(scene.number)"));
- assert.ok(studio.includes("playNarration(audio,destination,clip,seconds)"));
+ assert.ok(studio.includes("playNarration(audio,destination,clip,seconds,true)"));
  assert.ok(studio.includes('if(narration&&sceneClips.size)throw Error'));
  assert.ok(studio.includes('narrationMode==="whole"?narration:null'));
  assert.ok(studio.includes("sceneText={selectedScene.text}"));
@@ -113,4 +113,28 @@ test("export stops scene voice even when the scene wait fails",()=>{
  const studio=read("../src/CartoonStudio.tsx");
  assert.ok(studio.includes("finally{window.clearInterval(refresh);stopSceneNarration?.();}"));
  assert.ok(studio.includes('if(audio&&audio.state!=="running")throw new Error("Audio interrupted")'));
+});
+
+
+test("narration timing fits small overruns without dropping words",()=>{
+ assert.equal(narrationSyncRate(4,6),1);
+ assert.equal(narrationSyncRate(6,6),1);
+ assert.ok(Math.abs(narrationSyncRate(6.3,6)-1.05)<1e-9);
+ for(const value of [7,NaN,Infinity,0,-1])assert.throws(()=>narrationSyncRate(value,6),NarrationTimingError);
+});
+test("fit playback uses full source and bounded playback rate",()=>{
+ let start;
+ const gain={gain:{value:0},connect:()=>{},disconnect:()=>{}};
+ const source={playbackRate:{value:1},connect:()=>gain,disconnect:()=>{},start:(...args)=>{start=args;}};
+ const audio={currentTime:2,createBufferSource:()=>source,createGain:()=>gain};
+ playNarration(audio,{}, {duration:6.3},6,true);
+ assert.ok(Math.abs(source.playbackRate.value-1.05)<1e-9);
+ assert.deepEqual(start,[2,0,6.3]);
+ assert.throws(()=>playNarration(audio,{}, {duration:8},6,true),NarrationTimingError);
+});
+test("all voice timing is checked before recording starts",()=>{
+ const studio=read("../src/CartoonStudio.tsx");
+ const check=studio.indexOf("narrationSyncRate(clip.duration,exportSceneSeconds(scene,duration))");
+ assert.ok(check>=0&&check<studio.indexOf("recorder=new MediaRecorder"));
+ assert.ok(studio.includes("reason instanceof NarrationTimingError"));
 });

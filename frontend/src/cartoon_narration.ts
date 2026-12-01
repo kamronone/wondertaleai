@@ -18,11 +18,22 @@ export async function prepareNarration(audio:AudioContext,blob:Blob):Promise<Aud
  if(!Number.isFinite(decoded.duration)||decoded.duration<=0||decoded.duration>MAX_NARRATION_SECONDS+2)throw Error("Invalid narration duration");
  return decoded;
 }
-export function playNarration(audio:AudioContext,destination:MediaStreamAudioDestinationNode,buffer:AudioBuffer,videoSeconds:number){
- const duration=narrationPlaybackSeconds(buffer.duration,videoSeconds);
+/** Fit short timing overruns without silently dropping spoken words. */
+export class NarrationTimingError extends Error {}
+export function narrationSyncRate(recorded:number,video:number):number{
+ if(!Number.isFinite(recorded)||!Number.isFinite(video)||recorded<=0||video<=0||recorded>MAX_NARRATION_SECONDS+2)
+  throw new NarrationTimingError("Invalid narration timing");
+ const rate=Math.max(1,recorded/video);
+ if(rate>1.10)throw new NarrationTimingError("Narration exceeds video duration");
+ return rate;
+}
+export function playNarration(audio:AudioContext,destination:MediaStreamAudioDestinationNode,buffer:AudioBuffer,videoSeconds:number,fit=false){
+ const rate=fit?narrationSyncRate(buffer.duration,videoSeconds):1;
+ const duration=fit?buffer.duration:narrationPlaybackSeconds(buffer.duration,videoSeconds);
  if(!duration)return;
  const source=audio.createBufferSource(),gain=audio.createGain();
  source.buffer=buffer;
+ if(fit)source.playbackRate.value=rate;
  gain.gain.value=.78;
  source.connect(gain).connect(destination);
  let closed=false;

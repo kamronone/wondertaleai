@@ -14,7 +14,7 @@ import SessionMontageLibrary,{montageLibraryCopy,addSessionMontage,type SessionM
 import {initialSceneEdits,moveScene,setSceneDuration,applySceneEdits,editedSceneSeconds,type ExportScene} from "./cartoon_scene_editor";
 import "./cartoon-scene-editor.css";
 import CartoonNarration from "./CartoonNarration";
-import {prepareNarration,playNarration,prepareSceneNarrations,MAX_SCENE_NARRATION_SECONDS,MAX_SCENE_NARRATION_BYTES} from "./cartoon_narration";
+import {prepareNarration,playNarration,prepareSceneNarrations,narrationSyncRate,NarrationTimingError,MAX_SCENE_NARRATION_SECONDS,MAX_SCENE_NARRATION_BYTES} from "./cartoon_narration";
 
 const filmModeLabels={
  ru:{film:"Мультфильмы",storyboard:"Сцены сказок",label:"Режим просмотра",catalog:"Готовые мультфильмы"},
@@ -157,6 +157,9 @@ async function recordLocalMontage(scenes:ExportScene[],duration:ExportDuration,c
    destination.stream.getAudioTracks().forEach(track=>stream.addTrack(track));
    if(narration)narrationBuffer=await prepareNarration(audio,narration);
    if(sceneClips.size)sceneBuffers=await prepareSceneNarrations(audio,sceneClips,scenes.map(scene=>scene.number),signal);
+   // Validate every recording before opening the video recorder.
+   if(narrationBuffer)narrationSyncRate(narrationBuffer.duration,totalSeconds);
+   for(const scene of scenes){const clip=sceneBuffers.get(scene.number);if(clip)narrationSyncRate(clip.duration,exportSceneSeconds(scene,duration));}
    if(signal.aborted||document.hidden)throw new Error("Cancelled");
   }
   recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1200000,...(withAudio?{audioBitsPerSecond:96000}:{})});
@@ -221,10 +224,10 @@ async function recordLocalMontage(scenes:ExportScene[],duration:ExportDuration,c
    if(i===0){
     active.start(1000);
     if(audio&&destination&&music!=="off")scheduleStoryMusic(audio,destination,music,totalSeconds+2);
-    if(audio&&destination&&narrationBuffer)playNarration(audio,destination,narrationBuffer,totalSeconds);
+    if(audio&&destination&&narrationBuffer)playNarration(audio,destination,narrationBuffer,totalSeconds,true);
    }
    const clip=sceneBuffers.get(scene.number);
-   const stopSceneNarration=audio&&destination&&clip?playNarration(audio,destination,clip,seconds):undefined;
+   const stopSceneNarration=audio&&destination&&clip?playNarration(audio,destination,clip,seconds,true):undefined;
    const refresh=window.setInterval(draw,motion==="cinematic"?42:100);
    try{await waitFrame(seconds*1000,signal);}
    finally{window.clearInterval(refresh);stopSceneNarration?.();}
@@ -271,6 +274,7 @@ function StoryboardVideoExport({scenes,lang,onStart,onSaveFilm,films}:{scenes:Ca
  const [busy,setBusy]=useState(false);
  const [progress,setProgress]=useState(0);
  const [error,setError]=useState(false);
+ const [timingError,setTimingError]=useState(false);
  const [result,setResult]=useState<{url:string;ext:string;blob:Blob}|null>(null);
  const supported=Boolean(localVideoFormat());
  const settings=exportSettings[lang];
@@ -290,7 +294,7 @@ function StoryboardVideoExport({scenes,lang,onStart,onSaveFilm,films}:{scenes:Ca
  const [edits,setEdits]=useState(()=>initialSceneEdits(scenes));
  const edited=applySceneEdits(scenes,edits);
  const editor=sceneEditorCopy[lang];
- const voiceMode={ru:{label:"Режим озвучки",whole:"Весь мультфильм",scenes:"По сценам",choose:"Сцена для записи",saved:"Записано",limit:"Лимит записей исчерпан. Удалите лишние записи.",note:"Голос привязан к сцене и обрезается по её длительности. Сцены без записи остаются без голоса."},uz:{label:"Ovoz rejimi",whole:"Butun multfilm",scenes:"Sahnalar böyiça",choose:"Yozuv uçun sahna",saved:"Yozilgan",limit:"Yozuv limiti tugadi. Ortiqça yozuvlarni öçiring.",note:"Ovoz sahnaga boglangan va uning davomiyligiga mos kesiladi. Yozuvsiz sahnalarda ovoz bölmaydi."},en:{label:"Narration mode",whole:"Entire film",scenes:"Per scene",choose:"Scene to record",saved:"Recorded",limit:"Recording limit reached. Delete unused recordings.",note:"Clips follow their scenes and are trimmed to scene length. Unrecorded scenes have no voice."}}[lang];
+ const voiceMode={ru:{label:"Режим озвучки",whole:"Весь мультфильм",scenes:"По сценам",choose:"Сцена для записи",saved:"Записано",limit:"Лимит записей исчерпан. Удалите лишние записи.",note:"Голос привязан к сцене. Небольшое превышение длительности компенсируется ускорением до 10%. Слишком длинную запись нужно заменить или увеличить сцену."},uz:{label:"Ovoz rejimi",whole:"Butun multfilm",scenes:"Sahnalar böyiça",choose:"Yozuv uçun sahna",saved:"Yozilgan",limit:"Yozuv limiti tugadi. Ortiqça yozuvlarni öçiring.",note:"Ovoz sahnaga boğlangan. Yozuv biroz uzun bölsa, tezligi 10% gaça oşiriladi. Juda uzun yozuvni almaştiring yoki sahnani uzaytiring."},en:{label:"Narration mode",whole:"Entire film",scenes:"Per scene",choose:"Scene to record",saved:"Recorded",limit:"Recording limit reached. Delete unused recordings.",note:"Clips follow their scenes. Small overruns are sped up by up to 10%. Extend the scene or replace longer recordings."}}[lang];
  const selectedScene=edited.find(scene=>scene.number===narrationScene)??edited[0];
  const activeClips=narrationMode==="scenes"?new Map(edited.flatMap(scene=>{const clip=sceneClips.get(scene.number);return clip?[[scene.number,clip] as const]:[];})):new Map<number,Blob>();
  const activeNarration=narrationMode==="whole"?narration:null;
@@ -298,7 +302,7 @@ function StoryboardVideoExport({scenes,lang,onStart,onSaveFilm,films}:{scenes:Ca
  const totalLabel=Math.floor(total/60)+":"+String(total%60).padStart(2,"0");
  useEffect(()=>{
   if(objectUrl.current){URL.revokeObjectURL(objectUrl.current);objectUrl.current=null;}
-  setResult(null);setError(false);setProgress(0);
+  setResult(null);setError(false);setTimingError(false);setProgress(0);
  },[scenes,duration,captions,music,motion,narration,narrationMode,sceneClips,edits]);
  useEffect(()=>{
   const hide=()=>{if(document.hidden)controller.current?.abort();};
@@ -307,14 +311,14 @@ function StoryboardVideoExport({scenes,lang,onStart,onSaveFilm,films}:{scenes:Ca
  },[]);
  async function save(){
   if(controller.current||!supported||!scenes.length||recording||((activeNarration||activeClips.size>0)&&!supportsMusic))return;
-  onStart();setBusy(true);setProgress(0);setError(false);setResult(null);
+  onStart();setBusy(true);setProgress(0);setError(false);setTimingError(false);setResult(null);
   if(objectUrl.current){URL.revokeObjectURL(objectUrl.current);objectUrl.current=null;}
   const job=new AbortController();controller.current=job;
   try{
    const blob=await recordLocalMontage(edited,duration,captions,music,job.signal,n=>{if(controller.current===job)setProgress(n);},motion,activeNarration,activeClips);
    if(controller.current!==job||job.signal.aborted)return;
    const url=URL.createObjectURL(blob);objectUrl.current=url;setResult({url,ext:blob.type.startsWith("video/mp4")?"mp4":"webm",blob});
-  }catch{if(controller.current===job&&!job.signal.aborted)setError(true);}
+  }catch(reason){if(controller.current===job&&!job.signal.aborted){if(reason instanceof NarrationTimingError)setTimingError(true);else setError(true);}}
   finally{if(controller.current===job){controller.current=null;setBusy(false);}}
  }
  return <section className="cartoon-export" aria-label={t.save}>
@@ -375,10 +379,11 @@ function StoryboardVideoExport({scenes,lang,onStart,onSaveFilm,films}:{scenes:Ca
     <CartoonNarration key={"scene:"+selectedScene.number} lang={lang} disabled={busy} blob={sceneClips.get(selectedScene.number)??null} maxSeconds={Math.min(MAX_SCENE_NARRATION_SECONDS,exportSceneSeconds(selectedScene,duration))} sceneText={selectedScene.text} onChange={blob=>{const next=new Map(sceneClips);if(blob)next.set(selectedScene.number,blob);else next.delete(selectedScene.number);if([...next.values()].reduce((sum,clip)=>sum+clip.size,0)>MAX_SCENE_NARRATION_BYTES){setClipLimit(true);return;}setClipLimit(false);setSceneClips(next);}} onStart={onStart} onActivity={setRecording}/>
     <p className="cartoon-notice">{voiceMode.note}</p>{clipLimit&&<p role="alert" className="cartoon-notice">{voiceMode.limit}</p>}
    </>}
-   {activeNarration&&<p className="cartoon-notice">{({ru:"Голос звучит с начала видео. Если запись длиннее видео, конец обрезается.",uz:"Ovoz video boşidan ešitiladi. Yozuv videodan uzun bölsa, oxiri kesiladi.",en:"Voice starts at the beginning. Audio longer than the video is trimmed."} as const)[lang]}</p>}
+   {activeNarration&&<p className="cartoon-notice">{({ru:"Голос звучит с начала видео. Допускается ускорение до 10%, без обрезки речи.",uz:"Ovoz video boşidan ešitiladi. Ovoz kesilmaydi, tezlik 10% gaça oşiriladi.",en:"Voice starts at the beginning. Playback may speed up by up to 10% without trimming."} as const)[lang]}</p>}
   </div>}
   {supported&&<button type="button" className="secondary-button cartoon-offline-button cartoon-export-action" disabled={recording} onClick={()=>busy?controller.current?.abort():void save()}>{busy?t.cancel:t.save}</button>}
   {busy&&<div className="cartoon-export-progress"><progress max={100} value={progress} aria-label={t.save}/><span aria-hidden="true">{progress}%</span></div>}
+  {timingError&&<p className="cartoon-notice" role="alert">{({ru:"Запись слишком длинная. Увеличьте длительность видео или сцены либо запишите голос заново.",uz:"Yozuv juda uzun. Video yoki sahna davomiyligini uzaytiring yoki ovozni qayta yozing.",en:"Recording is too long. Extend the video or scene, or record the voice again."} as const)[lang]}</p>}
   {error&&<p className="cartoon-notice" role="alert">{t.error}</p>}
   {result&&<div className="cartoon-export-result"><p className="cartoon-notice" role="status">{t.ready}</p><video aria-label={settings.preview} src={result.url} controls playsInline preload="metadata"/><a className="secondary-button cartoon-offline-button cartoon-export-action" href={result.url} download={"ertakcha-story."+result.ext}>{t.download}</a>
    <button type="button" className="secondary-button cartoon-offline-button cartoon-export-action" disabled={addSessionMontage(films,{id:"candidate",title:"",blob:result.blob})===films} onClick={()=>onSaveFilm(result.blob)}>{films.some(film=>film.blob===result.blob)?montageLibraryCopy[lang].added:montageLibraryCopy[lang].add}</button>
