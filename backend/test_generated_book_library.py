@@ -30,7 +30,7 @@ def api(tmp_path, monkeypatch):
         module.sql(
             conn,
             "INSERT INTO parents(id,email,password_hash,created_at) VALUES(?,?,?,?)",
-            (parent_id, "parent@test.invalid", "not-a-real-password-hash", "2026-01-01"),
+            (parent_id, "parent@test.invalid", module.password_hash("synthetic-library-password-2026"), "2026-01-01"),
         )
         conn.commit()
     token = module.make_token(parent_id)
@@ -333,7 +333,7 @@ def test_account_deletion_cascades_private_books_profiles_and_sessions(api):
     with module.connection() as conn:
         assert module.sql(conn, "SELECT COUNT(*) FROM login_attempts").fetchone()[0] == 1
 
-    deleted = client.delete("/api/me", headers=headers)
+    deleted = client.post("/api/me/delete", headers=headers, json={"password":"synthetic-library-password-2026"})
     assert deleted.status_code == 204, deleted.text
     assert client.get("/api/me", headers=headers).status_code == 401
     with module.connection() as conn:

@@ -23,7 +23,7 @@ permissions:
 jobs:
   frontend:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: frontend
@@ -42,6 +42,21 @@ jobs:
         run: npm run check:images:release
       - name: Verify built PWA distribution
         run: npm run check:dist
+      - name: Install isolated Playwright browser test tools
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright
+          npx playwright install --with-deps chromium webkit
+      - name: Browser smoke against local build (no external APIs)
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/wt-preview.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/ > /dev/null
+          node scripts/browser-ui-smoke.mjs http://127.0.0.1:4173
       - name: Keep isolated preview build for troubleshooting
         uses: actions/upload-artifact@v4
         with:

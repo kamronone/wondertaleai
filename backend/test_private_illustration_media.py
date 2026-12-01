@@ -124,7 +124,7 @@ def test_deleted_parent_cascades_private_media(api,monkeypatch):
         module.sql(c,"UPDATE illustration_jobs SET status='processing' WHERE id=?",(job_id,))
         c.commit()
     module.save_private_illustration_asset(job_id,fake_png())
-    assert client.delete("/api/me",headers=auth).status_code==204
+    assert client.post("/api/me/delete",headers=auth,json={"password":"private-media-test-password-2026"}).status_code==204
     assert client.get("/api/illustrations/media/"+job_id,headers=auth).status_code==401
     with module.connection() as c:
         assert module.sql(c,"SELECT COUNT(*) FROM illustration_assets WHERE job_id=?",(job_id,)).fetchone()[0]==0
@@ -538,7 +538,7 @@ def test_parent_consent_revocation_blocks_new_jobs_and_clears_queued(api,monkeyp
     second=client.post("/api/illustrations/jobs",headers=auth,json=data)
     assert second.status_code==202
     assert second.json()["id"]!=first.json()["id"]
-    assert client.delete("/api/me",headers=auth).status_code==204
+    assert client.post("/api/me/delete",headers=auth,json={"password":"private-media-test-password-2026"}).status_code==204
     with module.connection() as c:
         assert module.sql(c,"SELECT COUNT(*) FROM illustration_parent_consent WHERE owner_id NOT IN (SELECT id FROM parents)").fetchone()[0]==0
 
@@ -763,7 +763,7 @@ def test_photo_consent_deleted_with_parent_account(api):
     with module.connection() as c:
         parent=module.current_parent(auth["Authorization"])
         assert module.sql(c,"SELECT COUNT(*) FROM photo_parent_consent WHERE owner_id=?",(parent,)).fetchone()[0]==1
-    assert client.delete("/api/me",headers=auth).status_code==204
+    assert client.post("/api/me/delete",headers=auth,json={"password":"private-media-test-password-2026"}).status_code==204
     with module.connection() as c:
         assert module.sql(c,"SELECT COUNT(*) FROM photo_parent_consent WHERE owner_id=?",(parent,)).fetchone()[0]==0
 
@@ -843,7 +843,7 @@ def test_reference_storage_is_removed_when_parent_deleted(api,monkeypatch):
     },content=fake_png()).status_code==201
     with module.connection() as c:
         owner=module.current_parent(parent["Authorization"])
-    assert client.delete("/api/me",headers=parent).status_code==204
+    assert client.post("/api/me/delete",headers=parent,json={"password":"private-media-test-password-2026"}).status_code==204
     with module.connection() as c:
         assert module.sql(c,"SELECT COUNT(*) FROM photo_reference_temp WHERE owner_id=?",(owner,)).fetchone()[0]==0
 
@@ -1067,7 +1067,7 @@ def test_external_consent_revocation_clears_temporary_portrait(api,monkeypatch):
     with module.connection() as c:
         owner=module.current_parent(parent["Authorization"])
         assert module.external_photo_transfer_consent_active(owner,c) is False
-    assert client.delete("/api/me",headers=parent).status_code==204
+    assert client.post("/api/me/delete",headers=parent,json={"password":"private-media-test-password-2026"}).status_code==204
     with module.connection() as c:
         assert module.sql(c,"SELECT COUNT(*) FROM photo_external_transfer_consent WHERE owner_id=?",(owner,)).fetchone()[0]==0
 
@@ -1270,7 +1270,7 @@ def test_photo_review_requests_cancel_on_reference_replacement_expiry_and_accoun
         module.sql(c,"UPDATE photo_illustration_requests SET expires_at=0 WHERE owner_id=?",(parent,))
         c.commit()
     assert all(row["status"]=="cancelled" for row in client.get(endpoint,headers=owner).json())
-    assert client.delete("/api/me",headers=owner).status_code==204
+    assert client.post("/api/me/delete",headers=owner,json={"password":"private-media-test-password-2026"}).status_code==204
     with module.connection() as c:
         assert module.sql(c,"SELECT COUNT(*) FROM photo_illustration_requests WHERE owner_id=?",
                           (parent,)).fetchone()[0]==0
@@ -1563,7 +1563,7 @@ def test_photo_budget_global_limit_and_deletion_cannot_reset_spend(api,monkeypat
     req2=_make_photo_review_request(client,second_parent)
     from photo_illustration_budget import reserve_photo_attempt_budget,PhotoBudgetDenied
     assert reserve_photo_attempt_budget(req1)["state"]=="reserved"
-    assert client.delete("/api/me",headers=first_parent).status_code==204
+    assert client.post("/api/me/delete",headers=first_parent,json={"password":"private-media-test-password-2026"}).status_code==204
     with pytest.raises(PhotoBudgetDenied,match="Global photo budget"):
         reserve_photo_attempt_budget(req2)
     with module.connection() as c:

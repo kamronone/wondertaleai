@@ -1,4 +1,4 @@
-// Optional real-browser smoke, never part of Netlify or automatic CI.
+// Real-browser smoke against a local build or explicitly isolated Preview.
 // From frontend, install Playwright in an isolated checkout:
 // npm install --no-save --package-lock=false playwright
 // npx playwright install chromium webkit
@@ -9,7 +9,7 @@ const base=new URL(process.argv[2]??"http://localhost:4173");
 const local=["localhost","127.0.0.1","[::1]"].includes(base.hostname);
 const preview=base.hostname.endsWith("--wondertal.netlify.app")&&base.protocol==="https:";
 if(!local&&!preview)throw Error("Use only localhost or an isolated wondertal Netlify Preview");
-if(base.username||base.password)throw Error("Do not supply credentials");
+if(base.username||base.password||base.search||base.hash||base.pathname!=="/")throw Error("Use an origin without credentials, query or fragment");
 const {chromium,webkit}=await import("playwright");
 const configs=[
  {engine:webkit,name:"iPhone-sized WebKit",viewport:{width:390,height:844},isMobile:true,hasTouch:true},
@@ -43,7 +43,11 @@ for(const {engine,name,...options} of configs){
   await visible(".shell .hero");await geometry("home");
   await tap(".quick-actions > button:first-child");await visible(".library-page");await geometry("library");
   await tap(".header-actions .small-button");await visible(".profile-concept-three");await geometry("profile");
-  await tap('[aria-controls="profile-settings-panel"]');await visible("#profile-settings-panel");await geometry("settings");
+  await page.goto(base.origin+"/#legal/privacy",{waitUntil:"domcontentloaded"});
+  await visible(".legal-center");await geometry("privacy");
+  for(const section of await page.locator(".legal-tabs button").all()){
+   await section.click();assert.equal(await section.getAttribute("aria-current"),"page");await geometry("legal document");
+  }
   await page.goto(base.origin+"/",{waitUntil:"domcontentloaded"});
   await page.locator(".welcome-skip, .shell .hero").first().waitFor({state:"visible"});
   if(await page.locator(".welcome-skip").isVisible())await tap(".welcome-skip");
@@ -55,13 +59,19 @@ for(const {engine,name,...options} of configs){
   if(await page.locator(".welcome-skip").isVisible())await tap(".welcome-skip");
   await tap(".cartoon-entry");await visible(".cartoon-studio");await geometry("cartoons");
   await page.goto(base.origin+"/admin",{waitUntil:"domcontentloaded"});
-  await visible(".admin-shell");await geometry("admin");
-  const sections=page.locator(".admin-navigation button");
-  assert.equal(await sections.count(),6);
-  for(let i=0;i<6;i++){
-   await sections.nth(i).click();
-   assert.equal(await sections.nth(i).getAttribute("aria-pressed"),"true");
-   await geometry("admin section "+i);
+  if(preview){
+   await visible(".admin-shell");await geometry("admin");
+   const sections=page.locator(".admin-navigation button");
+   assert.equal(await sections.count(),6);
+   for(let i=0;i<6;i++){
+    await sections.nth(i).click();
+    assert.equal(await sections.nth(i).getAttribute("aria-pressed"),"true");
+    await geometry("admin section "+i);
+   }
+  }else{
+   // Admin demo is intentionally restricted to known preview hosts.
+   await page.locator(".welcome-skip, .shell .hero").first().waitFor({state:"visible"});
+   assert.equal(await page.locator(".admin-shell").count(),0);
   }
   assert.deepEqual(errors,[],"uncaught browser errors");
   console.log("PASS",name);
