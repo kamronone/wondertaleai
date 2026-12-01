@@ -99,3 +99,19 @@ navigation, and removal of duplicate runtime-cache images in the isolated
 browser only. No live API or real user storage is used. The extended art
 scenario remains pending CI. GIF playback and film downloads, actual worker
 update across two versions, and real device installation are not verified.
+
+
+## Verified classic PNG download and offline film candidate
+
+Revision c6a3bdad60fea7f268646d2805bce19db7835b80 passed frontend
+workflow 46581837902 (905 tests, all four online browser configurations,
+offline shell and eight explicitly downloaded Red Riding Hood PNGs with
+matching SHA-256). Backend workflow 46581837953 passed. Both Netlify
+previews succeeded; Vercel reported build-rate-limit.
+
+The new candidate uses the public Three Little Pigs English MP4, saves it
+through the studio UI, verifies three VTT subtitle tracks, reopens the lazy
+studio offline, compares the complete file SHA-256, checks HTTP 206 range
+bytes, and verifies real video playback and seeking. No external provider
+is called. These additional browser assertions have not yet run in CI.
+Physical device playback and actual worker updates remain separate gates.
