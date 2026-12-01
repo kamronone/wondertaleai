@@ -3,7 +3,7 @@ import type { Lang } from "./i18n";
 
 const copy={
   ru:{title:"Время чтения",intro:"Таймер сеанса",start:"Начать",pause:"Пауза",resume:"Продолжить",reset:"Сбросить",ready:"Выберите время для чтения.",finished:"Время чтения закончилось. Сделайте перерыв!",remaining:"Осталось",note:"Таймер только напоминает о перерыве и не блокирует приложение.",minute:"мин"},
-  uz:{title:"Oqish vaqti",intro:"Oqish taymeri",start:"Boshlash",pause:"Pauza",resume:"Davom ettirish",reset:"Qayta boshlash",ready:"Oqish vaqtini tanlang.",finished:"Oqish vaqti tugadi. Tanaffus qiling!",remaining:"Qoldi",note:"Taymer faqat eslatadi, ilovani bloklamaydi.",minute:"daq"},
+  uz:{title:"Oqiş vaqti",intro:"Oqiş taymeri",start:"Boşlaş",pause:"Pauza",resume:"Davom ettiriş",reset:"Qayta boşlaş",ready:"Oqiş vaqtini tanlang.",finished:"Oqiş vaqti tugadi. Tanaffus qiling!",remaining:"Qoldi",note:"Taymer faqat eslatadi, ilovani bloklamaydi.",minute:"daq"},
   en:{title:"Reading time",intro:"Session timer",start:"Start",pause:"Pause",resume:"Resume",reset:"Reset",ready:"Choose a reading session.",finished:"Reading time is up. Take a break!",remaining:"Remaining",note:"This is a reminder, not an app restriction.",minute:"min"}
 } as const;
 

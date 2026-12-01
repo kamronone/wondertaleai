@@ -4,7 +4,7 @@ type Language = 'ru' | 'uz' | 'en';
 type Quote = { code: string; plan_id: string; original_minor: number; discount_minor: number; total_minor: number; currency: 'UZS'; guaranteed: boolean };
 const labels = {
   ru: ['Промокод','Применить','Стоимость','Скидка','Итого','Промокод недоступен','Расчёт предварительный. Оплата отключена.'],
-  uz: ['Promokod','Qo‘llaş','Narxi','Çegirma','Jami','Promokod mavjud emas','Dastlabki hisob. To‘lov o‘çirilgan.'],
+  uz: ['Promokod','Qöllaş','Narxi','Çegirma','Jami','Promokod mavjud emas','Dastlabki hisob. Tölov öçirilgan.'],
   en: ['Promo code','Apply','Price','Discount','Total','Promotion unavailable','Estimate only. Payments disabled.'],
 };
 export default function PromotionQuote({ language, planId, requestQuote }: { language: Language; planId: string; requestQuote: (planId: string, code: string) => Promise<Quote> }) {

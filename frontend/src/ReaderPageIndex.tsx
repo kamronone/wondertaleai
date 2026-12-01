@@ -3,7 +3,7 @@ import type { Lang } from "./i18n";
 
 const labels={
   ru:{open:"Все страницы",close:"Скрыть страницы",jump:"Перейти к странице",page:"Страница",current:"Сейчас открыта",empty:"В книге пока нет страниц"},
-  uz:{open:"Barcha sahifalar",close:"Sahifalarni yashirish",jump:"Sahifaga otish",page:"Sahifa",current:"Hozir ochiq",empty:"Kitobda sahifalar yoq"},
+  uz:{open:"Barça sahifalar",close:"Sahifalarni yaşiriş",jump:"Sahifaga otiş",page:"Sahifa",current:"Hozir oçiq",empty:"Kitobda sahifalar yoq"},
   en:{open:"All pages",close:"Hide pages",jump:"Go to page",page:"Page",current:"Current page",empty:"There are no pages in this book"}
 } as const;
 

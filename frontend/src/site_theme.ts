@@ -3,7 +3,7 @@ export const SITE_THEME_KEY="wondertale_site_theme_v1";
 export const SITE_THEMES:readonly SiteTheme[]=["fairy","forest","night"];
 export const siteThemeLabels={
   ru:{fairy:"Сказочная",forest:"Лесная",night:"Ночная",heading:"Тема сайта",change:"Сменить оформление"},
-  uz:{fairy:"Sehrli",forest:"O‘rmon",night:"Tungi",heading:"Sayt mavzusi",change:"Ko‘rinishni o‘zgartirish"},
+  uz:{fairy:"Sehrli",forest:"Örmon",night:"Tungi",heading:"Sayt mavzusi",change:"Körinişni özgartiriş"},
   en:{fairy:"Fairy tale",forest:"Forest",night:"Night",heading:"Website theme",change:"Change appearance"}
 } as const;
 export function readSiteTheme():SiteTheme{

@@ -66,6 +66,6 @@ export function SceneReplyAudio({text,lang,onBeforeSpeak}:{text:string;lang:Lang
     {playing?({ru:"Остановить ответ",uz:"Javobni töxtatiş",en:"Stop reply"} as const)[lang]
       :({ru:"Озвучить ответ",uz:"Javobni tinglaş",en:"Hear the reply"} as const)[lang]}
    </button>
-   {unavailable&&<span role="status">{({ru:"Голос для этого языка недоступен на устройстве.",uz:"Bu til uchun ovoz qurilmada mavjud emas.",en:"No voice for this language is available on this device."} as const)[lang]}</span>}
+   {unavailable&&<span role="status">{({ru:"Голос для этого языка недоступен на устройстве.",uz:"Bu til uçun ovoz qurilmada mavjud emas.",en:"No voice for this language is available on this device."} as const)[lang]}</span>}
  </div>;
 }

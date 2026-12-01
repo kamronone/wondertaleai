@@ -167,7 +167,7 @@ export function StoryGiftInteraction({classicId,page,lang,onBeforeReply}:{classi
       <GiftEffect size={29} strokeWidth={2.2}/><GiftEffect size={19} strokeWidth={2.5}/>
     </div>}
     {!delivered&&<div className="wt-gift-guide" aria-hidden="true">
-      <img src={scene.asset} alt="" draggable={false}/><small>{selected?({ru:"Коснись светящейся цели",uz:"Yorqin nishonga teging",en:"Tap the glowing target"} as const)[lang]:scene.instruction[lang]}</small>
+      <img src={scene.asset} alt="" draggable={false}/><small>{selected?({ru:"Коснись светящейся цели",uz:"Yorqin nişonga teging",en:"Tap the glowing target"} as const)[lang]:scene.instruction[lang]}</small>
     </div>}
     <div
       className={"wt-gift-item"+(dragging?" is-dragging":"")+(selected?" is-selected":"")}

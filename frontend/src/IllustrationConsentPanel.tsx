@@ -15,13 +15,13 @@ const translations={
   },
   uz:{
     title:"AI rasmlar · ota-ona roziligi",
-    intro:"Sinov funksiyasi. Kelajakda ertakka AI rasmlar yaratish uchun ota-onaning alohida roziligi kerak.",
-    details:"Funksiya ishga tushirilsa, tashqi AI xizmatiga o‘ylab topilgan sahnaning tayyor tavsifi yuboriladi. Bu modul bolaning ismi, surati yoki shaxsiy ertak matnini yubormaydi. Natija va vazifalar tarixi yopiq akkauntingizda saqlanadi.",
-    note:"Rozilik AI ni ishga tushirmaydi va xarid emas. Hozir generatsiya va to‘lovlar o‘chiq. Rozilikni istalgan vaqtda bekor qilish mumkin. Bu yangi vazifalarni to‘xtatadi, ammo oldingi rasmlarni o‘chirmaydi.",
-    check:"Men ota-ona yoki qonuniy vakilman, tushuntirishni o‘qidim va shu shartlar asosida kelajakdagi AI rasmlariga roziman.",
-    grant:"Rozilik berish",revoke:"Rozilikni bekor qilish",active:"Rozilik berilgan",inactive:"Rozilik berilmagan",
-    loading:"Rozilik tekshirilmoqda…",saving:"Saqlanmoqda…",failed:"Rozilik holatini yuklab bo‘lmadi. Internetni tekshiring.",saveFailed:"Qarorni saqlab bo‘lmadi. Qayta urinib ko‘ring.",retry:"Qayta urinish",
-    privacy:"Maxfiylik siyosati",parents:"Ota-onalar uchun ma’lumot",notSigned:"Rozilikni boshqarish uchun ota-ona akkauntiga kiring."
+    intro:"Sinov funksiyasi. Kelajakda ertakka AI rasmlar yaratiş uçun ota-onaning alohida roziligi kerak.",
+    details:"Funksiya işga tuşirilsa, taşqi AI xizmatiga öylab topilgan sahnaning tayyor tavsifi yuboriladi. Bu modul bolaning ismi, surati yoki şaxsiy ertak matnini yubormaydi. Natija va vazifalar tarixi yopiq akkauntingizda saqlanadi.",
+    note:"Rozilik AI ni işga tuşirmaydi va xarid emas. Hozir generatsiya va tölovlar öçiq. Rozilikni istalgan vaqtda bekor qiliş mumkin. Bu yangi vazifalarni töxtatadi, ammo oldingi rasmlarni öçirmaydi.",
+    check:"Men ota-ona yoki qonuniy vakilman, tuşuntirişni öqidim va şu şartlar asosida kelajakdagi AI rasmlariga roziman.",
+    grant:"Rozilik beriş",revoke:"Rozilikni bekor qiliş",active:"Rozilik berilgan",inactive:"Rozilik berilmagan",
+    loading:"Rozilik tekşirilmoqda…",saving:"Saqlanmoqda…",failed:"Rozilik holatini yuklab bölmadi. Internetni tekşiring.",saveFailed:"Qarorni saqlab bölmadi. Qayta urinib köring.",retry:"Qayta uriniş",
+    privacy:"Maxfiylik siyosati",parents:"Ota-onalar uçun ma’lumot",notSigned:"Rozilikni boşqariş uçun ota-ona akkauntiga kiring."
   },
   en:{
     title:"AI illustrations · parental consent",

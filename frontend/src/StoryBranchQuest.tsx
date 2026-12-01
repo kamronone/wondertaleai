@@ -25,17 +25,17 @@ const copy:Record<Lang,StoryCopy>={
     }
   },
   uz:{
-    heading:"Sarguzashtni ozing tanla",note:"Qoshimcha hikoya: asl ertak ozgarmaydi.",
+    heading:"Sarguzaştni ozing tanla",note:"Qoşimça hikoya: asl ertak ozgarmaydi.",
     begin:"Ertakdan keyin qahramon qayerga boradi?",forest:"Sehrli ormonga",stars:"Yulduzli kolga",
-    forestScene:"Yashil darvozalar ortida chiroq miltillardi. Yaqindan yordam soragan ovoz eshitildi.",
+    forestScene:"Yaşil darvozalar ortida çiroq miltillardi. Yaqindan yordam soragan ovoz eşitildi.",
     starsScene:"Yulduzli kol boyida qayiq yaltirardi, osmonda esa sirli xarita paydo boldi.",
-    help:"Yangi dostga yordam berish",explore:"Sirni ochish",restart:"Qaytadan boshlash",back:"Orqaga",
+    help:"Yangi dostga yordam beriş",explore:"Sirni oçiş",restart:"Qaytadan boşlaş",back:"Orqaga",
     endingTitle:"Sening davomiy hikoyang",
     results:{
-      forest:{help:"Qahramon kichik ormon qorovuliga yoqolgan nurni topishga yordam berdi. Daraxtlar porladi va hamma bayram qildi.",
-        explore:"Qahramon chiroqlar ortidan borib, eski eman ostidagi kutubxonani topdi. Unda yangi sarguzasht xaritasi bor edi."},
-      stars:{help:"Qahramon adashgan yulduzga uyiga qaytishda yordam berdi. Kol unga kumush nur sovga qildi.",
-        explore:"Qahramon qayiqda xarita boylab suzib, kuylaydigan yulduzlar orolini kashf etdi. Har bir yulduz yangi ertak aytdi."}
+      forest:{help:"Qahramon kiçik ormon qorovuliga yoqolgan nurni topişga yordam berdi. Daraxtlar porladi va hamma bayram qildi.",
+        explore:"Qahramon çiroqlar ortidan borib, eski eman ostidagi kutubxonani topdi. Unda yangi sarguzaşt xaritasi bor edi."},
+      stars:{help:"Qahramon adaşgan yulduzga uyiga qaytişda yordam berdi. Kol unga kumuş nur sovga qildi.",
+        explore:"Qahramon qayiqda xarita boylab suzib, kuylaydigan yulduzlar orolini kaşf etdi. Har bir yulduz yangi ertak aytdi."}
     }
   },
   en:{

@@ -4,7 +4,7 @@ import GiftCardEditor from "./GiftCardEditor";
 type Lang = "ru" | "uz" | "en";
 const labels = {
   ru: ["Подарочные подписки","Купить подарок","Активировать код","Купленные","Полученные","Перевыпустить код","Тестовый режим. Реальной оплаты нет.","Операция недоступна","Код активирован","Загрузить историю","Далее","Скопируйте код и сохраните его"],
-  uz: ["Sovğa obunalari","Sovğa oliş","Kodni faollaştiriş","Sotib olingan","Qabul qilingan","Kodni yangilaş","Sinov rejimi. Haqiqiy to‘lov yo‘q.","Amal mavjud emas","Kod faollaştirildi","Tarixni yuklaş","Keyingi","Kodni nusxalab saqlang"],
+  uz: ["Sovğa obunalari","Sovğa oliş","Kodni faollaştiriş","Sotib olingan","Qabul qilingan","Kodni yangilaş","Sinov rejimi. Haqiqiy tölov yöq.","Amal mavjud emas","Kod faollaştirildi","Tarixni yuklaş","Keyingi","Kodni nusxalab saqlang"],
   en: ["Gift subscriptions","Buy a gift","Redeem code","Purchased","Received","Replace code","Test mode. No real payment.","Operation unavailable","Code redeemed","Load history","Next","Copy and save your code"]
 };
 type Gift = {gift_id:string;plan_id:string;state:string;can_rotate?:boolean;amount_minor?:number};

@@ -327,7 +327,7 @@ const redHoodStory=(name:string,language:Lang):Story=>{
    "That evening, everyone enjoyed tea and Grandma's stories. "+name+" remembered to stay alert while traveling and to ask for help whenever something feels wrong."
   ]
  };
- const title={ru:name+" и «Красная Шапочка»",uz:name+" va «Qizil qalpoqcha» ertagi",en:name+" and Little Red Riding Hood"}[language];
+ const title={ru:name+" и «Красная Шапочка»",uz:name+" va «Qizil qalpoqça» ertagi",en:name+" and Little Red Riding Hood"}[language];
  return {title,pages:pages[language]};
 };
 function threePigsStory(name:string,language:Lang):Story {
@@ -343,14 +343,14 @@ function threePigsStory(name:string,language:Lang):Story {
    `На следующий день друзья вместе починили домики и устроили чаепитие в саду. Поросята поблагодарили ${name} за помощь. Они поняли, что терпение, надёжная работа и дружба делают любой дом по-настоящему уютным.`
   ],
   uz:[
-   `Uchta quvnoq cho'chqacha o'zlariga uy qurishga qaror qildi. ${name} ularni gullarga to'la yaylovda uchratib, yordam berishni taklif qildi. Birinchisi somon, ikkinchisi taxta, uchinchisi esa mustahkam g'isht tanladi.`,
-   `Birinchi cho'chqacha tezda somondan kichik uy qurdi. Uychasi chiroyli edi, ammo ${name} kuchli shamol somonni uchirib ketishi mumkinligini payqadi. Cho'chqacha uyini yanada mustahkamlashga va'da berdi.`,
-   `Ikkinchi cho'chqacha taxtalardan uy yasadi. ${name} unga eshik va derazalarni o'rnatishda yordam berdi. Uy bejirim chiqdi, biroq shamol esganda ayrim taxtalar qimirlardi.`,
-   `Uchinchi cho'chqacha g'ishtlarni birma-bir terdi. ${name} unga qorishma uzatdi va devorlarning tekisligini tekshirdi. Kechgacha mustahkam tomli, issiq o'choqli qizil g'isht uy tayyor bo'ldi.`,
-   `O'rmon chetida bo'ri paydo bo'ldi. U somon uychaga qattiq pufladi va somonlar havoga uchdi. Birinchi cho'chqacha sog'-salomat qochib chiqdi. ${name} unga ikkinchi ukasining uyiga yetib olishga yordam berdi.`,
-   `Bo'ri taxta uyga ham kuchli pufladi. Taxtalar qulab tushdi, lekin do'stlar vaqtida tashqariga chiqishdi. ${name} va ikki cho'chqacha uchinchi akaning g'isht uyiga shoshilishdi.`,
-   `Hamma g'isht uyda xavfsiz edi. Bo'ri qancha puflamasin, devorlar qimirlamadi. ${name} unga derazadan xotirjam gapirishni taklif qildi. Bo'ri boshqalarni qo'rqitgani uchun uzr so'radi.`,
-   `Ertasi kuni do'stlar uylarni birga ta'mirlab, bog'da choy ichishdi. Cho'chqachalar ${name}ga rahmat aytishdi. Hamma sabr, puxta mehnat va do'stlikning qadrini bildi.`
+   `Uçta quvnoq çöçqaça özlariga uy qurişga qaror qildi. ${name} ularni gullarga töla yaylovda uçratib, yordam berişni taklif qildi. Birinçisi somon, ikkinçisi taxta, uçinçisi esa mustahkam ğişt tanladi.`,
+   `Birinçi çöçqaça tezda somondan kiçik uy qurdi. Uyçasi çiroyli edi, ammo ${name} kuçli şamol somonni uçirib ketişi mumkinligini payqadi. Çöçqaça uyini yanada mustahkamlaşga va'da berdi.`,
+   `Ikkinçi çöçqaça taxtalardan uy yasadi. ${name} unga eşik va derazalarni örnatişda yordam berdi. Uy bejirim çiqdi, biroq şamol esganda ayrim taxtalar qimirlardi.`,
+   `Uçinçi çöçqaça ğiştlarni birma-bir terdi. ${name} unga qorişma uzatdi va devorlarning tekisligini tekşirdi. Keçgaça mustahkam tomli, issiq öçoqli qizil ğişt uy tayyor böldi.`,
+   `Örmon çetida böri paydo böldi. U somon uyçaga qattiq pufladi va somonlar havoga uçdi. Birinçi çöçqaça soğ-salomat qoçib çiqdi. ${name} unga ikkinçi ukasining uyiga yetib olişga yordam berdi.`,
+   `Böri taxta uyga ham kuçli pufladi. Taxtalar qulab tuşdi, lekin döstlar vaqtida taşqariga çiqişdi. ${name} va ikki çöçqaça uçinçi akaning ğişt uyiga şoşilişdi.`,
+   `Hamma ğişt uyda xavfsiz edi. Böri qança puflamasin, devorlar qimirlamadi. ${name} unga derazadan xotirjam gapirişni taklif qildi. Böri boşqalarni qörqitgani uçun uzr söradi.`,
+   `Ertasi kuni döstlar uylarni birga ta'mirlab, boğda çoy içişdi. Çöçqaçalar ${name}ga rahmat aytişdi. Hamma sabr, puxta mehnat va döstlikning qadrini bildi.`
   ],
   en:[
    `Three cheerful little pigs decided to build houses of their own. ${name} met them in a flower-filled meadow and offered to help. The first pig chose straw, the second collected wood, and the third brought sturdy bricks.`,
@@ -363,7 +363,7 @@ function threePigsStory(name:string,language:Lang):Story {
    `The next morning everyone repaired the cottages and shared tea in the garden. The pigs thanked ${name} for helping. They learned that patience, careful work, and friendship make a house a home.`
   ]
  };
- const title=({ru:`Три поросёнка и ${name}`,uz:`${name} va Uch cho'chqacha`,en:`${name} and the Three Little Pigs`} as const)[language];
+ const title=({ru:`Три поросёнка и ${name}`,uz:`${name} va Uç çöçqaça`,en:`${name} and the Three Little Pigs`} as const)[language];
  return {title,pages:pages[language]};
 }
 
@@ -380,14 +380,14 @@ function cinderellaStory(name:string,language:Lang):Story {
    `На следующий день принц нашёл Золушку по хрустальной туфельке. Все радостно улыбались. ${name} был счастлив, что искренность и доброе сердце помогли друзьям найти друг друга.`
   ],
   uz:[
-   `Zolushka kichik uyda yashardi va har kuni ko'p ish qilardi. Bir kuni ${name} uning yoniga kelib, polni supurishga yordam berdi. Uchta kichik sichqoncha esa tasma va matolarni tashirdi.`,
-   `O'gay ona va opalar qirollik bazmiga tayyorlanishdi. Zolushka ham saroyni ko'rishni orzu qilardi. ${name} unga uy ishlarini tugatishda yordam berdi, sichqonchalar kiyimlarni yig'ishtirishdi.`,
-   `Kech tushganda bog'da mehribon pari paydo bo'ldi. U sehrli tayoqchasini silkitdi va katta qovoq oltin uchqunlar bilan porladi. ${name} bu mo'jizani hayrat bilan kuzatdi.`,
-   `Qovoq aravaga, oddiy ko'ylak esa yarqiragan havorang libosga aylandi. Pari Zolushkaga billur tuflichalar berdi va sehr yarim tunda tugashini eslatdi.`,
-   `Zolushka saroyga yetib keldi. Zalda musiqa yangrar, qandillar porlar, mehmonlar raqs tushardi. Shahzoda Zolushkani raqsga taklif qildi. ${name} ular bilan birga quvondi.`,
-   `Bazm davomida Zolushka va shahzoda ayvonda suhbatlashishdi. Ular mehr, orzular va do'stlik haqida gapirishdi. ${name} soat yarim tunni urayotganini eshitib, Zolushkani ogohlantirdi.`,
-   `Zolushka saroy zinapoyasidan shoshilib tushdi. Uning bir billur tuflichasi zinada qolib ketdi. ${name} unga aravaga boradigan yo'lni topishda yordam berdi.`,
-   `Ertasi kuni shahzoda billur tuflicha yordamida Zolushkani topdi. Hamma xursand bo'ldi. ${name} yaxshilik va samimiyat do'stlarni birlashtirganidan quvondi.`
+   `Zoluşka kiçik uyda yaşardi va har kuni köp iş qilardi. Bir kuni ${name} uning yoniga kelib, polni supurişga yordam berdi. Uçta kiçik siçqonça esa tasma va matolarni taşirdi.`,
+   `Ögay ona va opalar qirollik bazmiga tayyorlanişdi. Zoluşka ham saroyni körişni orzu qilardi. ${name} unga uy işlarini tugatişda yordam berdi, siçqonçalar kiyimlarni yiğiştirişdi.`,
+   `Keç tuşganda boğda mehribon pari paydo böldi. U sehrli tayoqçasini silkitdi va katta qovoq oltin uçqunlar bilan porladi. ${name} bu möjizani hayrat bilan kuzatdi.`,
+   `Qovoq aravaga, oddiy köylak esa yarqiragan havorang libosga aylandi. Pari Zoluşkaga billur tufliçalar berdi va sehr yarim tunda tugaşini eslatdi.`,
+   `Zoluşka saroyga yetib keldi. Zalda musiqa yangrar, qandillar porlar, mehmonlar raqs tuşardi. Şahzoda Zoluşkani raqsga taklif qildi. ${name} ular bilan birga quvondi.`,
+   `Bazm davomida Zoluşka va şahzoda ayvonda suhbatlaşişdi. Ular mehr, orzular va döstlik haqida gapirişdi. ${name} soat yarim tunni urayotganini eşitib, Zoluşkani ogohlantirdi.`,
+   `Zoluşka saroy zinapoyasidan şoşilib tuşdi. Uning bir billur tufliçasi zinada qolib ketdi. ${name} unga aravaga boradigan yölni topişda yordam berdi.`,
+   `Ertasi kuni şahzoda billur tufliça yordamida Zoluşkani topdi. Hamma xursand böldi. ${name} yaxşilik va samimiyat döstlarni birlaştirganidan quvondi.`
   ],
   en:[
    `Cinderella lived in a cozy cottage, but she had many chores each day. One morning ${name} visited and helped sweep the floor. Three little mice carried ribbons and cloths to make the work more cheerful.`,
@@ -400,7 +400,7 @@ function cinderellaStory(name:string,language:Lang):Story {
    `The next day the prince found Cinderella with the help of the glass slipper. Everyone smiled. ${name} was glad that kindness and honesty had brought the friends together.`
   ]
  };
- const title=({ru:`Золушка и ${name}`,uz:`${name} va Zolushka`,en:`${name} and Cinderella`} as const)[language];
+ const title=({ru:`Золушка и ${name}`,uz:`${name} va Zoluşka`,en:`${name} and Cinderella`} as const)[language];
  return {title,pages:pages[language]};
 }
 function snowWhiteStory(name:string,language:Lang):Story {
@@ -416,14 +416,14 @@ function snowWhiteStory(name:string,language:Lang):Story {
    `На следующий день у лесного домика устроили праздник дружбы. Белоснежка поблагодарила ${name} и семерых друзей за заботу. Теперь они знали: доброта и взаимная помощь важнее любого волшебного зеркала.`
   ],
   uz:[
-   `Go'zal qirollikda mehribon Oppog'oy yashardi. ${name} u bilan saroy bog'ida tanishdi. Ular birga gullarni parvarishlab, qushlarga don berishdi.`,
-   `Qirolicha sehrli oynaga tez-tez qarab, o'z go'zalligi haqida tashvishlanardi. Oppog'oy va ${name} esa yaxshilik qilish va sayrga chiqishni afzal ko'rishdi.`,
-   `Do'stlar yashil o'rmonga kirishdi. Qushlar ularga so'qmoqni ko'rsatdi. Ko'p o'tmay daraxtlar orasida yettita derazali kichik, shinam uy ko'rindi.`,
-   `Uyda yetti nafar do'stona hunarmand yashardi. ${name} ularni Oppog'oy bilan tanishtirdi. Yangi do'stlar mehmonlarga dam olishni taklif qilishdi.`,
-   `Oppog'oy, ${name} va yetti do'st uyni yig'ishtirib, mazali kechki ovqat tayyorlashdi. Kechqurun hamma hikoyalar aytib, orzularini bo'lishdi.`,
-   `Bir kuni o'rmon yo'lida qizil olmali notanish ayol paydo bo'ldi. ${name} notanishlardan sovg'a olishda ehtiyot bo'lish kerakligini eslab, Oppog'oyga avval do'stlaridan maslahat so'rashni aytdi.`,
-   `Do'stlar uyga qaytishganida Oppog'oy uzoq kundan keyin uxlab qolgan edi. Ular uni mehr bilan yopib, shifokorni chaqirishdi. Tez orada Oppog'oy uyg'onib, tabassum qildi.`,
-   `Ertasi kuni o'rmon uyida do'stlik bayrami bo'ldi. Oppog'oy ${name}ga va yetti do'stiga g'amxo'rligi uchun rahmat aytdi. Ular mehr va yordam sehrli oynadan ham muhimligini tushunishdi.`
+   `Gözal qirollikda mehribon Oppoğoy yaşardi. ${name} u bilan saroy boğida tanişdi. Ular birga gullarni parvarişlab, quşlarga don berişdi.`,
+   `Qiroliça sehrli oynaga tez-tez qarab, öz gözalligi haqida taşvişlanardi. Oppoğoy va ${name} esa yaxşilik qiliş va sayrga çiqişni afzal körişdi.`,
+   `Döstlar yaşil örmonga kirişdi. Quşlar ularga söqmoqni körsatdi. Köp ötmay daraxtlar orasida yettita derazali kiçik, şinam uy körindi.`,
+   `Uyda yetti nafar döstona hunarmand yaşardi. ${name} ularni Oppoğoy bilan taniştirdi. Yangi döstlar mehmonlarga dam olişni taklif qilişdi.`,
+   `Oppoğoy, ${name} va yetti döst uyni yiğiştirib, mazali keçki ovqat tayyorlaşdi. Keçqurun hamma hikoyalar aytib, orzularini bölişdi.`,
+   `Bir kuni örmon yölida qizil olmali notaniş ayol paydo böldi. ${name} notanişlardan sovğa olişda ehtiyot böliş kerakligini eslab, Oppoğoyga avval döstlaridan maslahat söraşni aytdi.`,
+   `Döstlar uyga qaytişganida Oppoğoy uzoq kundan keyin uxlab qolgan edi. Ular uni mehr bilan yopib, şifokorni çaqirişdi. Tez orada Oppoğoy uyğonib, tabassum qildi.`,
+   `Ertasi kuni örmon uyida döstlik bayrami böldi. Oppoğoy ${name}ga va yetti döstiga ğamxörligi uçun rahmat aytdi. Ular mehr va yordam sehrli oynadan ham muhimligini tuşunişdi.`
   ],
   en:[
    `Kind Snow White lived in a beautiful kingdom. ${name} met her in the palace garden, where they cared for flowers and offered seeds to friendly birds.`,
@@ -436,7 +436,7 @@ function snowWhiteStory(name:string,language:Lang):Story {
    `The next day everyone held a friendship celebration outside the cottage. Snow White thanked ${name} and the seven friends for their kindness. They knew that helping others mattered more than any magic mirror.`
   ]
  };
- const title=({ru:`${name} и Белоснежка`,uz:`${name} va Oppog'oy`,en:`${name} and Snow White`} as const)[language];
+ const title=({ru:`${name} и Белоснежка`,uz:`${name} va Oppoğoy`,en:`${name} and Snow White`} as const)[language];
  return {title,pages:pages[language]};
 }
 function uglyDucklingStory(name:string,language:Lang):Story {
@@ -452,14 +452,14 @@ function uglyDucklingStory(name:string,language:Lang):Story {
    `В солнечный день молодой лебедь расправил большие белые крылья. Он поблагодарил ${name} за поддержку и понял, что настоящая красота начинается с доброты и принятия себя.`
   ],
   uz:[
-   `Ko'l yonidagi issiq uyada noodatiy kulrang o'rdakcha tuxumdan chiqdi. ${name} uning sariq jo'jalardan biroz farq qilishini payqab, mehr bilan salom berdi.`,
-   `O'rdakchalar ko'lda suzishga chiqishdi. Kulrang kichkintoy avval qiynaldi, ammo ${name} uni qirg'oqdan qo'llab-quvvatladi, ona o'rdak esa qamishlar orasidan xavfsiz yo'lni ko'rsatdi.`,
-   `Ba'zi qushlar o'rdakchaning nega boshqacha ko'rinishini tushunishmadi. U xafa bo'lib, o'rmon so'qmog'i bo'ylab ketdi. ${name} har kim mehrga loyiq ekanini eslatdi.`,
-   `Sovuq qish keldi. ${name} o'rdakchaga iliq ombor yonida pana joy topdi va unga yem olib keldi. Do'stlar bahorni intizorlik bilan kutishdi.`,
-   `Bahorda qor eridi, ko'lda chiroyli oqqushlar paydo bo'ldi. Kulrang o'rdakcha ularni hayrat bilan kuzatdi. ${name} ularga yaqinlashib, salom berishni taklif qildi.`,
-   `O'rdakcha tiniq suvdagi aksiga qarab, o'zi ham go'zal oqqushga aylanganini ko'rdi! ${name} quvonib jilmaydi: do'sti shu vaqt davomida o'sib, o'zgargan edi.`,
-   `Oqqushlar yangi do'stlarini iliq kutib olib, birga suzishga taklif qilishdi. ${name} ularning suvda qanot qoqib, ahil suzishini qirg'oqdan kuzatdi.`,
-   `Quyoshli kunda yosh oqqush katta oq qanotlarini yoydi. U ${name}ga yordami uchun rahmat aytdi va haqiqiy go'zallik mehr hamda o'zini qabul qilishdan boshlanishini tushundi.`
+   `Köl yonidagi issiq uyada noodatiy kulrang ördakça tuxumdan çiqdi. ${name} uning sariq jöjalardan biroz farq qilişini payqab, mehr bilan salom berdi.`,
+   `Ördakçalar kölda suzişga çiqişdi. Kulrang kiçkintoy avval qiynaldi, ammo ${name} uni qirğoqdan qöllab-quvvatladi, ona ördak esa qamişlar orasidan xavfsiz yölni körsatdi.`,
+   `Ba'zi quşlar ördakçaning nega boşqaça körinişini tuşunişmadi. U xafa bölib, örmon söqmoği böylab ketdi. ${name} har kim mehrga loyiq ekanini eslatdi.`,
+   `Sovuq qiş keldi. ${name} ördakçaga iliq ombor yonida pana joy topdi va unga yem olib keldi. Döstlar bahorni intizorlik bilan kutişdi.`,
+   `Bahorda qor eridi, kölda çiroyli oqquşlar paydo böldi. Kulrang ördakça ularni hayrat bilan kuzatdi. ${name} ularga yaqinlaşib, salom berişni taklif qildi.`,
+   `Ördakça tiniq suvdagi aksiga qarab, özi ham gözal oqquşga aylanganini kördi! ${name} quvonib jilmaydi: dösti şu vaqt davomida ösib, özgargan edi.`,
+   `Oqquşlar yangi döstlarini iliq kutib olib, birga suzişga taklif qilişdi. ${name} ularning suvda qanot qoqib, ahil suzişini qirğoqdan kuzatdi.`,
+   `Quyoşli kunda yoş oqquş katta oq qanotlarini yoydi. U ${name}ga yordami uçun rahmat aytdi va haqiqiy gözallik mehr hamda özini qabul qilişdan boşlanişini tuşundi.`
   ],
   en:[
    `A very unusual gray duckling hatched in a warm nest beside the pond. ${name} noticed that the little one looked different from the yellow ducklings and gave him a kind welcome.`,
@@ -472,7 +472,7 @@ function uglyDucklingStory(name:string,language:Lang):Story {
    `On a sunny day the young swan spread his magnificent wings. He thanked ${name} for always being there and learned that true beauty begins with kindness and accepting yourself.`
   ]
  };
- const title=({ru:`${name} и Гадкий утёнок`,uz:`${name} va Xunuk o'rdakcha`,en:`${name} and the Ugly Duckling`} as const)[language];
+ const title=({ru:`${name} и Гадкий утёнок`,uz:`${name} va Xunuk ördakça`,en:`${name} and the Ugly Duckling`} as const)[language];
  return {title,pages:pages[language]};
 }
 function bremenStory(name:string,language:Lang):Story {
@@ -488,14 +488,14 @@ function bremenStory(name:string,language:Lang):Story {
    `Утром друзья выступили перед лесными соседями. Все хлопали в ладоши и подпевали. Ослик понял, что музыка и настоящая дружба уже подарили ему счастье, даже без большого концертного зала.`
   ],
   uz:[
-   `Qari eshak Bremen shahrida musiqachi bo'lishni orzu qilardi. Bir kuni ${name} uning qo'shig'ini eshitib, birga yo'lga chiqishni taklif qildi. Ular yashil o'tloqlar orasidan yurishdi.`,
-   `Yo'lda ular yangi do'st izlayotgan mehribon itni uchratishdi. It mamnun bo'lib ularga qo'shildi va dumini likillatib, kuyga ritm berdi.`,
-   `Ko'p o'tmay butalar orasidan mushuk chiqdi. U yog'och ustiga sakrab, quvnoq kuy xirgoyi qildi. ${name} uni kichik orkestrga taklif qildi.`,
-   `Kechga yaqin do'stlar ovozi jarangdor xo'rozni uchratishdi. Endi eshak, it, mushuk va xo'roz birga qo'shiq kuylay olardi. ${name} ularga yangi kuy topishda yordam berdi.`,
-   `O'rmonda qorong'i tushdi. Uzoqda derazalari yoritilgan uy ko'rindi. Do'stlar tunashga ruxsat so'rashni o'ylashdi, ammo avval uyda kim borligini bilishga qaror qilishdi.`,
-   `Do'stlar deraza yonida baland ovozda qo'shiq aytishdi. Uydagi notanishlar kutilmagan konsertdan cho'chib chiqib ketishdi. ${name} ichkariga qarab, joy xavfsiz ekanini tekshirdi.`,
-   `Musiqachilar shinam uyga joylashib, kamin yonida isinishdi. ${name} asboblarni tartibga soldi, xo'roz esa deraza yonida turib qo'shiqni boshqardi.`,
-   `Ertalab do'stlar o'rmondagi qo'shnilarga konsert berishdi. Hamma xursand bo'lib, ularga qo'shilib kuyladi. Eshak katta sahnasiz ham musiqa va do'stlik baxt keltirishini tushundi.`
+   `Qari eşak Bremen şahrida musiqaçi bölişni orzu qilardi. Bir kuni ${name} uning qöşiğini eşitib, birga yölga çiqişni taklif qildi. Ular yaşil ötloqlar orasidan yurişdi.`,
+   `Yölda ular yangi döst izlayotgan mehribon itni uçratişdi. It mamnun bölib ularga qöşildi va dumini likillatib, kuyga ritm berdi.`,
+   `Köp ötmay butalar orasidan muşuk çiqdi. U yoğoç ustiga sakrab, quvnoq kuy xirgoyi qildi. ${name} uni kiçik orkestrga taklif qildi.`,
+   `Keçga yaqin döstlar ovozi jarangdor xörozni uçratişdi. Endi eşak, it, muşuk va xöroz birga qöşiq kuylay olardi. ${name} ularga yangi kuy topişda yordam berdi.`,
+   `Örmonda qoronği tuşdi. Uzoqda derazalari yoritilgan uy körindi. Döstlar tunaşga ruxsat söraşni öylaşdi, ammo avval uyda kim borligini bilişga qaror qilişdi.`,
+   `Döstlar deraza yonida baland ovozda qöşiq aytişdi. Uydagi notanişlar kutilmagan konsertdan çöçib çiqib ketişdi. ${name} içkariga qarab, joy xavfsiz ekanini tekşirdi.`,
+   `Musiqaçilar şinam uyga joylaşib, kamin yonida isinişdi. ${name} asboblarni tartibga soldi, xöroz esa deraza yonida turib qöşiqni boşqardi.`,
+   `Ertalab döstlar örmondagi qöşnilarga konsert berişdi. Hamma xursand bölib, ularga qöşilib kuyladi. Eşak katta sahnasiz ham musiqa va döstlik baxt keltirişini tuşundi.`
   ],
   en:[
    `An old donkey dreamed of becoming a musician in Bremen. One day ${name} heard him singing and suggested traveling together. A broad road stretched through green meadows ahead.`,
@@ -508,7 +508,7 @@ function bremenStory(name:string,language:Lang):Story {
    `In the morning they performed for their forest neighbors. Everyone clapped and sang along. The donkey realized that music and friendship had already brought him joy, even without a grand concert hall.`
   ]
  };
- const title=({ru:`${name} и Бременские музыканты`,uz:`${name} va Bremen musiqachilari`,en:`${name} and the Bremen Town Musicians`} as const)[language];
+ const title=({ru:`${name} и Бременские музыканты`,uz:`${name} va Bremen musiqaçilari`,en:`${name} and the Bremen Town Musicians`} as const)[language];
  return {title,pages:pages[language]};
 }
 function hanselGretelStory(name:string,language:Lang):Story {
@@ -524,14 +524,14 @@ function hanselGretelStory(name:string,language:Lang):Story {
    `Дома их встретили с объятиями. Гензель и Гретель поблагодарили ${name} за дружбу и внимательность. В тот вечер они узнали: вместе легче найти дорогу и справиться с любой неожиданностью.`
   ],
   uz:[
-   `Bir kuni aka-singil Genzel va Gretel o'rmon so'qmog'iga chiqishdi. ${name} ham ularga qo'shildi. Do'stlar oziq-ovqat solingan savatni olib, bir-biridan uzoqlashmaslikka kelishishdi.`,
-   `Genzel uyga qaytish yo'lini topish uchun so'qmoqqa oq toshchalar tashlab bordi. ${name} burilishlarni eslab qoldi, Gretel esa qushlarning ovoziga quloq soldi.`,
-   `Daraxtlar orasidan ajoyib shirinlik uyi ko'rindi. Tomi shirin sir bilan qoplangan, derazalari esa konfetlar bilan bezatilgan edi. ${name} begonaning uyiga ruxsatsiz kirmaslikni eslatdi.`,
-   `Uyning egasi tashqariga chiqib, mehmonlarni shirinlikka taklif qildi. Do'stlar muloyim rahmat aytishdi, ammo avval uyga qaytish yo'lini so'rashga qaror qilishdi.`,
-   `Genzel va Gretel uy egasi ularni qo'yib yuborgisi kelmayotganini sezishdi. ${name} xotirjam harakat qilishni taklif qildi. Ular birga ochiq derazani topib, bog'ga chiqishdi.`,
-   `Tashqarida quyosh porlardi. Do'stlar shirinlik devori ortida tanish so'qmoqni ko'rishdi. Ular g'alati uydan uzoqlashib, o'rmon yo'liga qaytishdi.`,
-   `Genzel so'qmoqqa tashlagan toshchalarni esladi. ${name} oxirgi burilishni topdi, Gretel esa tanish katta eman daraxtini ko'rdi. Oldinda qishloq ko'rina boshladi.`,
-   `Uyda ularni quvonch bilan kutib olishdi. Genzel va Gretel ${name}ga do'stligi va e'tibori uchun rahmat aytishdi. Ular hamjihatlik bilan qiyinchiliklarni yengish mumkinligini bilishdi.`
+   `Bir kuni aka-singil Genzel va Gretel örmon söqmoğiga çiqişdi. ${name} ham ularga qöşildi. Döstlar oziq-ovqat solingan savatni olib, bir-biridan uzoqlaşmaslikka kelişişdi.`,
+   `Genzel uyga qaytiş yölini topiş uçun söqmoqqa oq toşçalar taşlab bordi. ${name} burilişlarni eslab qoldi, Gretel esa quşlarning ovoziga quloq soldi.`,
+   `Daraxtlar orasidan ajoyib şirinlik uyi körindi. Tomi şirin sir bilan qoplangan, derazalari esa konfetlar bilan bezatilgan edi. ${name} begonaning uyiga ruxsatsiz kirmaslikni eslatdi.`,
+   `Uyning egasi taşqariga çiqib, mehmonlarni şirinlikka taklif qildi. Döstlar muloyim rahmat aytişdi, ammo avval uyga qaytiş yölini söraşga qaror qilişdi.`,
+   `Genzel va Gretel uy egasi ularni qöyib yuborgisi kelmayotganini sezişdi. ${name} xotirjam harakat qilişni taklif qildi. Ular birga oçiq derazani topib, boğga çiqişdi.`,
+   `Taşqarida quyoş porlardi. Döstlar şirinlik devori ortida taniş söqmoqni körişdi. Ular ğalati uydan uzoqlaşib, örmon yöliga qaytişdi.`,
+   `Genzel söqmoqqa taşlagan toşçalarni esladi. ${name} oxirgi burilişni topdi, Gretel esa taniş katta eman daraxtini kördi. Oldinda qişloq körina boşladi.`,
+   `Uyda ularni quvonç bilan kutib olişdi. Genzel va Gretel ${name}ga döstligi va e'tibori uçun rahmat aytişdi. Ular hamjihatlik bilan qiyinçiliklarni yengiş mumkinligini bilişdi.`
   ],
   en:[
    `One day Hansel and Gretel set off along a forest path. ${name} joined them, carrying a basket of snacks. They promised to stay together and watch out for one another.`,
@@ -560,14 +560,14 @@ function rapunzelStory(name:string,language:Lang):Story {
    `Рапунцель больше не была одинока. Она гуляла по саду, училась новому и пела любимые песни вместе с друзьями. ${name} понял: дружба помогает найти путь к самым светлым мечтам.`
   ],
   uz:[
-   `O'rmon ustida kichik derazali baland minora turardi. Unda nihoyatda uzun oltin sochli Rapunsel yashardi. ${name} uzoqdan uning chiroyli qo'shig'ini eshitdi.`,
-   `Rapunsel yulduzlarni tomosha qilishni va gullardan gulchambar yasashni yaxshi ko'rardi. U minoradan tashqaridagi olamni ko'rishni orzu qilardi. ${name} unga xavfsiz chiqish yo'lini topishga qaror qildi.`,
-   `Bir kuni mehribon yigit o'rmondan o'tayotib Rapunselning qo'shig'ini eshitdi. ${name} unga qizning o'rmonni ko'rish va do'stlar orttirish orzusi haqida aytdi.`,
-   `Rapunsel mehmonlar bilan gaplashish uchun uzun oltin sochlarini derazadan tushirdi. Ammo ${name} avval mustahkam narvon topishni taklif qildi, chunki xavfsizlik hammasidan muhim.`,
-   `Do'stlar mustahkam narvon olib kelib, minoraga ehtiyotkorlik bilan o'rnatishdi. Rapunsel pastdagi gullarga qarab, tez orada sayrga chiqa olishidan quvondi.`,
-   `Tong otganda Rapunsel minoradan tushdi. ${name} va yigit uni o'rmon maydonida kutib olishdi. Ular qushlar sayragan va bahor gullari ochilgan yo'ldan yurishdi.`,
-   `Do'stlar o'rmon yonidagi kichik uyga yetib borishdi. Ular dam olib, choy ichishdi va bir-biriga yordam berishga kelishishdi. Rapunsel ilk erkin kunidan xursand edi.`,
-   `Rapunsel endi yolg'iz emasdi. U bog'da sayr qilar, yangi narsalarni o'rganar va do'stlari bilan qo'shiq aytardi. ${name} do'stlik eng yorqin orzularga yo'l ochishini tushundi.`
+   `Örmon ustida kiçik derazali baland minora turardi. Unda nihoyatda uzun oltin soçli Rapunsel yaşardi. ${name} uzoqdan uning çiroyli qöşiğini eşitdi.`,
+   `Rapunsel yulduzlarni tomoşa qilişni va gullardan gulçambar yasaşni yaxşi körardi. U minoradan taşqaridagi olamni körişni orzu qilardi. ${name} unga xavfsiz çiqiş yölini topişga qaror qildi.`,
+   `Bir kuni mehribon yigit örmondan ötayotib Rapunselning qöşiğini eşitdi. ${name} unga qizning örmonni köriş va döstlar orttiriş orzusi haqida aytdi.`,
+   `Rapunsel mehmonlar bilan gaplaşiş uçun uzun oltin soçlarini derazadan tuşirdi. Ammo ${name} avval mustahkam narvon topişni taklif qildi, çunki xavfsizlik hammasidan muhim.`,
+   `Döstlar mustahkam narvon olib kelib, minoraga ehtiyotkorlik bilan örnatişdi. Rapunsel pastdagi gullarga qarab, tez orada sayrga çiqa olişidan quvondi.`,
+   `Tong otganda Rapunsel minoradan tuşdi. ${name} va yigit uni örmon maydonida kutib olişdi. Ular quşlar sayragan va bahor gullari oçilgan yöldan yurişdi.`,
+   `Döstlar örmon yonidagi kiçik uyga yetib borişdi. Ular dam olib, çoy içişdi va bir-biriga yordam berişga kelişişdi. Rapunsel ilk erkin kunidan xursand edi.`,
+   `Rapunsel endi yolğiz emasdi. U boğda sayr qilar, yangi narsalarni örganar va döstlari bilan qöşiq aytardi. ${name} döstlik eng yorqin orzularga yöl oçişini tuşundi.`
   ],
   en:[
    `High above the forest stood a tower with a tiny window. A girl named Rapunzel lived there, with wonderfully long golden hair. One day ${name} heard her beautiful singing from afar.`,
@@ -596,14 +596,14 @@ function sleepingBeautyStory(name:string,language:Lang):Story {
    `Во дворце устроили радостный праздник. Аврора, принц и ${name} танцевали среди цветов и смеха. Все поняли, что терпение, смелость и забота о друзьях помогают преодолеть долгие испытания.`
   ],
   uz:[
-   `Uzoq qirollikda Avrora ismli malika tug'ildi. Saroyda katta bayram bo'ldi. ${name} bir dasta gul olib keldi, mehribon parilar esa chaqaloqqa baxt, sog'lik va jasorat tilashdi.`,
-   `Avrora mehribon va qiziquvchan bo'lib ulg'aydi. U qirollik bog'ida sayr qilishni va qushlarning sayrashini tinglashni yaxshi ko'rardi. ${name} unga gullarni parvarish qilishda yordam berdi.`,
-   `Bir kuni Avrora eski minoradan notanish charxni topdi. U yaqinlashib, tasodifan charxning o'tkir qismiga tegdi. Sehrli afsun malikani chuqur uyquga ketkazdi.`,
-   `Mehribon parilar nima bo'lganini bilib, qirollikni himoya qilishdi. Ular Avrorani issiq ko'rpa bilan yopib, uyg'onish vaqti kelguncha butun saroyni sokin uyquga cho'mdirishdi.`,
-   `Yillar o'tdi. Saroy atrofida qalin atirgul butalari o'sdi. ${name} uxlayotgan malika haqidagi afsonani eshitib, jasur shahzoda bilan birga saroyga yo'l izlashga tushdi.`,
-   `Shahzoda va ${name} atirgullar orasidagi so'qmoqni topishdi. Ular bir-biriga yordam berib, saroy darvozalariga yetishdi. Kerakli vaqt kelganda, darvozalar ochildi.`,
-   `Sokin xonada shahzoda va ${name} Avrorani ko'rishdi. Mehribon parilar afsunni bekor qilishdi va malika ko'zlarini ochdi. U bilan birga saroy ahli ham uyg'ondi.`,
-   `Saroyda quvonchli bayram uyushtirildi. Avrora, shahzoda va ${name} gullar orasida raqsga tushishdi. Hamma sabr, jasorat va do'stlarga g'amxo'rlik qiyinchiliklarni yengishga yordam berishini tushundi.`
+   `Uzoq qirollikda Avrora ismli malika tuğildi. Saroyda katta bayram böldi. ${name} bir dasta gul olib keldi, mehribon parilar esa çaqaloqqa baxt, soğlik va jasorat tilaşdi.`,
+   `Avrora mehribon va qiziquvçan bölib ulğaydi. U qirollik boğida sayr qilişni va quşlarning sayraşini tinglaşni yaxşi körardi. ${name} unga gullarni parvariş qilişda yordam berdi.`,
+   `Bir kuni Avrora eski minoradan notaniş çarxni topdi. U yaqinlaşib, tasodifan çarxning ötkir qismiga tegdi. Sehrli afsun malikani çuqur uyquga ketkazdi.`,
+   `Mehribon parilar nima bölganini bilib, qirollikni himoya qilişdi. Ular Avrorani issiq körpa bilan yopib, uyğoniş vaqti kelgunça butun saroyni sokin uyquga çömdirişdi.`,
+   `Yillar ötdi. Saroy atrofida qalin atirgul butalari ösdi. ${name} uxlayotgan malika haqidagi afsonani eşitib, jasur şahzoda bilan birga saroyga yöl izlaşga tuşdi.`,
+   `Şahzoda va ${name} atirgullar orasidagi söqmoqni topişdi. Ular bir-biriga yordam berib, saroy darvozalariga yetişdi. Kerakli vaqt kelganda, darvozalar oçildi.`,
+   `Sokin xonada şahzoda va ${name} Avrorani körişdi. Mehribon parilar afsunni bekor qilişdi va malika közlarini oçdi. U bilan birga saroy ahli ham uyğondi.`,
+   `Saroyda quvonçli bayram uyuştirildi. Avrora, şahzoda va ${name} gullar orasida raqsga tuşişdi. Hamma sabr, jasorat va döstlarga ğamxörlik qiyinçiliklarni yengişga yordam berişini tuşundi.`
   ],
   en:[
    `In a faraway kingdom a princess named Aurora was born. The palace held a wonderful celebration. ${name} brought a bouquet of flowers, and the kind fairies wished the baby happiness, health, and courage.`,
@@ -616,7 +616,7 @@ function sleepingBeautyStory(name:string,language:Lang):Story {
    `A joyful celebration filled the palace. Aurora, the prince, and ${name} danced among flowers and laughter. Everyone learned that patience, courage, and caring for friends can overcome a long and difficult trial.`
   ]
  };
- const title=({ru:`${name} и Спящая красавица`,uz:`${name} va Uyqudagi go'zal`,en:`${name} and Sleeping Beauty`} as const)[language];
+ const title=({ru:`${name} и Спящая красавица`,uz:`${name} va Uyqudagi gözal`,en:`${name} and Sleeping Beauty`} as const)[language];
  return {title,pages:pages[language]};
 }
 function pussBootsStory(name:string,language:Lang):Story{
@@ -632,14 +632,14 @@ function pussBootsStory(name:string,language:Lang):Story{
  `В конце дня все встретились у замка на дружеском празднике. Мельник благодарил ${name} и кота за поддержку, а кот гордо шагал в своих новых сапогах. Друзья поняли, что ум лучше всего служит доброте и честности.`
  ],
  uz:[
- `Tegirmonchining kenja o'g'liga aqlli malla mushuk meros bo'lib qoldi. ${name} uni tegirmon yonida uchratdi. Mushuk mustahkam etik va kichik xalta so'rab, ajoyib sarguzashtni va'da qildi.`,
- `Etik va shlyapa olgan mushuk hovlida mag'rur yurdi. ${name} uning xaltasini tayyorlashga yordam berdi. Yosh tegirmonchi do'stining qanchalik dadil bo'lib qolganiga hayron bo'ldi.`,
- `Mushuk dalaga borib, qirollik dasturxoni uchun pishgan mevalar yig'di. ${name} sovg'alarni darvozagacha olib borishga yordam berdi va soqchilar ularni saroyga kiritishdi.`,
- `Qirol sovg'alarni mamnuniyat bilan qabul qilib, mushukning xo'jayini haqida so'radi. Mushuk tegirmonchini Karabas markizi deb tanishtirdi. ${name} do'stiga doimo rost gapirish muhimligini eslatdi.`,
- `Bir kuni qirollik aravasi daryo yonidan o'tdi. Tegirmonchi yo'lovchilarga quruq so'qmoqni ko'rsatdi. ${name} uni qirol va malikaga tanishtirdi. Hamma yigitga yaxshiligi uchun rahmat aytdi.`,
- `Uzoqda katta eski qasr ko'rindi. Mushuk uning oldiga borib, yo'lni bilmoqchi bo'ldi. ${name} hamroh bo'lib, qasrda kim yashashini va mehmon bo'lish mumkinligini so'rashga yordam berdi.`,
- `Qasr egasiga mushukning topqirligi va do'stlarining odobi yoqdi. U mehmonlarni bog'ga taklif qildi. Tegirmonchi qirolga o'zining haqiqiy hayoti haqida aytdi, mushuk esa endi unvon o'ylab topmadi.`,
- `Kun oxirida do'stlar qasr oldida bayram qilishdi. Tegirmonchi ${name} va mushukka yordamlari uchun rahmat aytdi. Mushuk esa yangi etiklarida mag'rur yurdi. Hamma aql halollik va mehr bilan ishlatilsa, foydali ekanini tushundi.`
+ `Tegirmonçining kenja öğliga aqlli malla muşuk meros bölib qoldi. ${name} uni tegirmon yonida uçratdi. Muşuk mustahkam etik va kiçik xalta sörab, ajoyib sarguzaştni va'da qildi.`,
+ `Etik va şlyapa olgan muşuk hovlida mağrur yurdi. ${name} uning xaltasini tayyorlaşga yordam berdi. Yoş tegirmonçi döstining qançalik dadil bölib qolganiga hayron böldi.`,
+ `Muşuk dalaga borib, qirollik dasturxoni uçun pişgan mevalar yiğdi. ${name} sovğalarni darvozagaça olib borişga yordam berdi va soqçilar ularni saroyga kiritişdi.`,
+ `Qirol sovğalarni mamnuniyat bilan qabul qilib, muşukning xöjayini haqida söradi. Muşuk tegirmonçini Karabas markizi deb taniştirdi. ${name} döstiga doimo rost gapiriş muhimligini eslatdi.`,
+ `Bir kuni qirollik aravasi daryo yonidan ötdi. Tegirmonçi yölovçilarga quruq söqmoqni körsatdi. ${name} uni qirol va malikaga taniştirdi. Hamma yigitga yaxşiligi uçun rahmat aytdi.`,
+ `Uzoqda katta eski qasr körindi. Muşuk uning oldiga borib, yölni bilmoqçi böldi. ${name} hamroh bölib, qasrda kim yaşaşini va mehmon böliş mumkinligini söraşga yordam berdi.`,
+ `Qasr egasiga muşukning topqirligi va döstlarining odobi yoqdi. U mehmonlarni boğga taklif qildi. Tegirmonçi qirolga özining haqiqiy hayoti haqida aytdi, muşuk esa endi unvon öylab topmadi.`,
+ `Kun oxirida döstlar qasr oldida bayram qilişdi. Tegirmonçi ${name} va muşukka yordamlari uçun rahmat aytdi. Muşuk esa yangi etiklarida mağrur yurdi. Hamma aql halollik va mehr bilan işlatilsa, foydali ekanini tuşundi.`
  ],
  en:[
  `A clever ginger cat was all the youngest miller's son inherited. ${name} met the cat beside the old mill. The cat asked for a sturdy pair of boots and a little bag, promising an extraordinary adventure.`,
@@ -651,7 +651,7 @@ function pussBootsStory(name:string,language:Lang):Story{
  `The castle's owner admired the cat's cleverness and the visitors' good manners. He welcomed them into his garden. The miller honestly told the king about his life, and the cat stopped inventing grand titles.`,
  `Everyone gathered near the castle for a friendly celebration. The miller thanked ${name} and the cat for their support, while the cat proudly strode about in his boots. They learned that cleverness works best alongside honesty and kindness.`
  ]};
- const title=({ru:`${name} и Кот в сапогах`,uz:`${name} va Etik kiygan mushuk`,en:`${name} and Puss in Boots`} as const)[language];
+ const title=({ru:`${name} и Кот в сапогах`,uz:`${name} va Etik kiygan muşuk`,en:`${name} and Puss in Boots`} as const)[language];
  return {title,pages:pages[language]};
 }
 function makeClassicStoryBase(id:ClassicId,name:string,language:Lang):Story{

@@ -4,7 +4,7 @@ import {createMemory,revealMemory,hideMemory,type PairCount} from "./story_memor
 import type {GameLang} from "./story_mini_games";
 const labels={
  ru:{difficulty:"Количество пар",prompt:"Открой две одинаковые картинки.",card:"Карточка",closed:"закрыта",matched:"найдена пара",pairs:"Пары",moves:"Ходы",again:"Новая игра",hide:"Продолжить",mismatch:"Картинки разные. Запомни их!",done:"Все пары найдены!",art:["Три поросёнка","Красная Шапочка","Золушка","Рапунцель"]},
- uz:{difficulty:"Juftliklar soni",prompt:"Ikkita bir xil rasmni oç.",card:"Kartochka",closed:"yopiq",matched:"juft topildi",pairs:"Juftliklar",moves:"Yurişlar",again:"Yangi öyin",hide:"Davom etiş",mismatch:"Rasmlar har xil. Ularni eslab qol!",done:"Barça juftliklar topildi!",art:["Uç çoçqa","Qizil qalpoqça","Zoluşka","Rapunsel"]},
+ uz:{difficulty:"Juftliklar soni",prompt:"Ikkita bir xil rasmni oç.",card:"Kartoçka",closed:"yopiq",matched:"juft topildi",pairs:"Juftliklar",moves:"Yurişlar",again:"Yangi öyin",hide:"Davom etiş",mismatch:"Rasmlar har xil. Ularni eslab qol!",done:"Barça juftliklar topildi!",art:["Uç çoçqa","Qizil qalpoqça","Zoluşka","Rapunsel"]},
  en:{difficulty:"Number of pairs",prompt:"Find two matching pictures.",card:"Card",closed:"hidden",matched:"matched",pairs:"Pairs",moves:"Moves",again:"New game",hide:"Continue",mismatch:"Different pictures. Remember them!",done:"All pairs found!",art:["Three little pigs","Little Red Riding Hood","Cinderella","Rapunzel"]}
 } as const;
 const ids=["three-pigs","red-hood","cinderella","rapunzel"] as const;
