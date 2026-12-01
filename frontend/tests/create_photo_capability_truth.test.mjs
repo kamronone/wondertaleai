@@ -12,7 +12,7 @@ test("creator cannot pretend to accept a child's photo without image generation"
  assert.match(first,/className="create-photo-unavailable"/);
  assert.doesNotMatch(first,/type="file"|onChange=\{e=>setPhoto|accept="image\/jpeg/);
  assert.ok(first.includes("Загрузка фото отключена"));
- assert.ok(first.includes("Surat yuklash"));
+ assert.ok(first.includes("Surat yuklaş"));
  assert.ok(first.includes("Photo upload is disabled"));
 });
 

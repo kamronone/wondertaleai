@@ -28,5 +28,5 @@ test("author Komron Giyosov is consistently attributed in profile legal texts an
   assert.match(main,/WonderTale AI · Komron Giyosov/);
   assert.match(legal,/Разработчик проекта: Komron Giyosov/);
   assert.match(legal,/Project developer: Komron Giyosov/);
-  assert.match(legal,/Loyiha ishlab chiquvchisi: Komron Giyosov/);
+  assert.match(legal,/Loyiha işlab çiquvçisi: Komron Giyosov/);
 });

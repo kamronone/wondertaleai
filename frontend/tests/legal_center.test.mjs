@@ -7,7 +7,7 @@ const css=readFileSync(new URL("../src/reader-polish.css",import.meta.url),"utf8
 const menu=readFileSync(new URL("../src/ProfileLegalMenu.tsx",import.meta.url),"utf8");
 
 test("RU/UZ/EN legal pages include terms privacy copyright and child protection",()=>{
-  for(const title of ["Условия использования","Политика конфиденциальности","Авторские права","Правила для родителей и детей","Foydalanish shartlari","Maxfiylik siyosati","Mualliflik huquqi","Ota-onalar uchun qoidalar","Terms of use","Privacy policy","Copyright and intellectual property","Parents and child safety"]){
+  for(const title of ["Условия использования","Политика конфиденциальности","Авторские права","Правила для родителей и детей","Foydalaniş şartlari","Maxfiylik siyosati","Mualliflik huquqi","Ota-onalar uçun qoidalar","Terms of use","Privacy policy","Copyright and intellectual property","Parents and child safety"]){
     assert.ok(legal.includes(title),title);
   }
   for(const id of ["terms","privacy","copyright","parents"])assert.ok(legal.includes(id));
