@@ -32,3 +32,23 @@ Date of draft: 20 November 2026. Scope: frontend legal copy only in `fix/private
 - Electronic Commerce Act ZRU-792: https://lex.uz/ru/docs/6213428
 
 This is a preparation checklist, not legal advice and not a certification of compliance.
+
+
+## Operational disclosure update — 1 December 2026
+
+The UI now includes localized draft notes about sandbox billing, local
+storage, book deletion, signing out, and conditional OpenAI processing.
+This records actual implementation boundaries, not a legal determination.
+
+| Data or operation | Implemented boundary | Evidence still required |
+| --- | --- | --- |
+| Browser demo books and settings | Local storage; book deletion in reader | Real-device deletion and PWA storage cleanup |
+| Account books and progress | Authenticated API; owner-scoped database | Live preview isolation, backup/retention and location |
+| Account deletion | Authenticated DELETE /api/me exists in backend | Parent UI and confirmation flow; end-to-end deletion including offline records and backups |
+| Text AI | Opt-in pilot, moderation, store=false | Provider terms, retention, budget, synthetic pilot and guardian consent |
+| Photos and AI video | Public feature disabled; isolated development contracts | Separate approval, data protection and provider assessment |
+| Payments | Sandbox only | Verified seller identity, merchant agreement and refund/cancellation terms |
+| Requests and complaints | Draft legal screens | Verified contact, identity, response procedure and legal review |
+
+Do not treat the new draft date as an effective date or evidence of consent.
+No legal operator, address, or support mailbox has been fabricated.

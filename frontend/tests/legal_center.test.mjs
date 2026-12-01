@@ -44,3 +44,12 @@ test("legal screens do not claim unverified compliance or registered trademarks"
   assert.match(legal,/The current AI generator does not accept child photos/);
   assert.match(css,/\.legal-center \.legal-tabs/);
 });
+
+
+test("draft disclosures distinguish test payments, account sign-out and provider retention",()=>{
+ for(const marker of ["Тестовые тарифы и возвраты","Sinov tariflari va qaytaruvlar","Sandbox plans and refunds","Практические правила хранения и удаления","Saqlaniş va öçiriş","Practical storage and deletion","Выход из аккаунта не равнозначен удалению книг","Signing out is not the same as deleting books","do not charge or return real money","Do not enter bank details","store=false","does not guarantee the absence of all provider logging or retention","Draft date: 1 Dec 2026"]){
+  assert.ok(legal.includes(marker),marker);
+ }
+ assert.match(legal,/const sections=note\?\[\.\.\.t\.sections,note\]:t\.sections/);
+ assert.match(legal,/\{sections\.map\(section=>/);
+});

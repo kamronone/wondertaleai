@@ -96,6 +96,21 @@ parents:{title:"Parents and child safety",intro:"WonderTale AI is intended for f
 ]}
 }
 };
+// Operational disclosures, not a certification of legal compliance.
+const operationalNotes:Record<Lang,Partial<Record<LegalDocument,Section>>>={
+ ru:{
+  terms:{heading:"Тестовые тарифы и возвраты",paragraphs:["Тарифы Free, Plus и Family в демонстрации являются примерами. Тестовые платежи, промокоды, подарки и возвраты не означают списание или возврат настоящих денег. Не вводите банковские реквизиты в демонстрационные формы. До платного запуска потребуется отдельная проверенная оферта с ценами, сроками подписки, отменой и условиями возврата."]},
+  privacy:{heading:"Практические правила хранения и удаления",paragraphs:["Локальная библиотека и настройки могут оставаться в хранилище браузера. PWA также может сохранять общедоступные иллюстрации и скачанные классические мультфильмы. Выход из аккаунта не равнозначен удалению книг. Книгу можно удалить в читалке кнопкой удаления; для серверной книги потребуется подключение и действующая сессия. Отдельные резервные копии, другие устройства и сроки очистки серверных данных требуют проверки.","При включении текстового AI запрос и контекст сказки могут передаваться OpenAI для генерации и модерации. Параметр store=false не является гарантией отсутствия всех журналов или хранения данных провайдером. Используйте вымышленные имена; не отправляйте адреса, контакты и фотографии детей. Реальные AI-вызовы и условия обработки ещё не подтверждены для публичного запуска."]}
+ },
+ uz:{
+  terms:{heading:"Sinov tariflari va qaytaruvlar",paragraphs:["Free, Plus va Family tariflari demo misollaridir. Sinov tölovlari, promokodlar, sovğalar va qaytaruvlar haqiqiy pul yeçilişi yoki qaytişini anglatmaydi. Demo shakllariga bank ma’lumotlarini kiritmang. Pullik xizmatdan oldin narxlar, obuna muddati, bekor qiliş va qaytaruv qoidalari alohida tekşiriladi."]},
+  privacy:{heading:"Saqlaniş va öçiriş",paragraphs:["Mahalliy kutubxona va sozlamalar brauzer xotirasida qolişi mumkin. PWA ommaviy rasmlar va yuklangan klassik multfilmlarni saqlaşi mumkin. Akkauntdan çiqiş kitoblarni öçirmaydi. Kitobni öqiş sahifasidagi öçiriş tugmasi bilan öçiring; serverdagi kitob uçun internet va amaldagi sessiya kerak. Nusxalar, boşqa qurilmalar va server ma’lumotlarini öçiriş muddatlari tekşirilişi kerak.","Matnli AI yoqilsa, sörov va ertak konteksti generatsiya hamda moderatsiya uçun OpenAI xizmatiga yuborilişi mumkin. store=false parametri barcha jurnallar yoki saqlaniş mavjud emasligini kafolatlamaydi. Töqima ism işlating; bolalarning manzili, aloqa ma’lumotlari va suratlarini yubormang. Ommaviy işga tuşiriş uçun haqiqiy AI sörovlari va işlaş qoidalari hali tasdiqlanmagan."]}
+ },
+ en:{
+  terms:{heading:"Sandbox plans and refunds",paragraphs:["Free, Plus and Family in the demonstration are examples. Sandbox payments, promotions, gifts and refunds do not charge or return real money. Do not enter bank details in demonstration forms. Before paid launch, separate verified terms must disclose prices, subscription duration, cancellation and refunds."]},
+  privacy:{heading:"Practical storage and deletion",paragraphs:["Local books and settings may remain in browser storage. The PWA may also store public illustrations and downloaded classic films. Signing out is not the same as deleting books. Use the delete button in the reader to remove a book; server books require an active session and connection. Backups, other devices and server deletion timelines still require verification.","If text AI is enabled, prompts and story context may be sent to OpenAI for generation and moderation. The store=false parameter does not guarantee the absence of all provider logging or retention. Use fictional names and do not send children's addresses, contact details or photographs. Real provider calls and processing conditions are not yet verified for public launch."]}
+ }
+};
 const navigation:Record<Lang,Record<LegalDocument,string>>={
 ru:{terms:"Условия",privacy:"Конфиденциальность",copyright:"Авторские права",parents:"Для родителей"},
 uz:{terms:"Shartlar",privacy:"Maxfiylik",copyright:"Mualliflik huquqi",parents:"Ota-onalar"},
@@ -104,9 +119,11 @@ en:{terms:"Terms",privacy:"Privacy",copyright:"Copyright",parents:"Parents"}
 
 export function LegalCenter({lang,document,onSelect,onBack}:{lang:Lang;document:LegalDocument;onSelect:(doc:LegalDocument)=>void;onBack:()=>void}){
  const t=docs[lang][document];
+ const note=operationalNotes[lang][document];
+ const sections=note?[...t.sections,note]:t.sections;
  return <section className="legal-center" aria-label={t.title}>
   <button className="legal-back" type="button" onClick={onBack}>{({ru:"Назад",uz:"Orqaga",en:"Back"} as const)[lang]}</button>
-  <header><h1>{t.title}</h1><p>{t.intro}</p><small>{({ru:"Проект редакции: 20.11.2026",uz:"Loyiha sanasi: 20.11.2026",en:"Draft date: 20 Nov 2026"} as const)[lang]}</small></header>
+  <header><h1>{t.title}</h1><p>{t.intro}</p><small>{({ru:"Проект редакции: 01.12.2026",uz:"Loyiha sanasi: 01.12.2026",en:"Draft date: 1 Dec 2026"} as const)[lang]}</small></header>
   <aside className="legal-release-notice" role="note">
    <strong>{({ru:"Документы ещё не утверждены",uz:"Hujjatlar hali tasdiqlanmagan",en:"These documents are not finalized"} as const)[lang]}</strong>
    <p>{({ru:"WonderTale AI находится на этапе подготовки. Юридический оператор, контакт для обращений, порядок родительского согласия, местонахождение и сроки хранения данных должны быть подтверждены до публичного запуска. Платежи не подключены.",uz:"WonderTale AI tayyorgarlik bosqichida. Ommaviy ishga tushirishdan oldin yuridik operator, murojaat manzili, ota-ona roziligi tartibi, ma'lumotlar saqlanadigan joy va muddati tasdiqlanishi kerak. To'lovlar ulanmagan.",en:"WonderTale AI is in preparation. The legal operator, contact channel, guardian consent process, data storage location and retention period require confirmation before public launch. Payments are not enabled."} as const)[lang]}</p>
@@ -114,7 +131,7 @@ export function LegalCenter({lang,document,onSelect,onBack}:{lang:Lang;document:
   <nav className="legal-tabs" aria-label={({ru:"Юридические документы",uz:"Huquqiy hujjatlar",en:"Legal documents"} as const)[lang]}>
    {(["terms","privacy","copyright","parents"] as const).map(id=><button key={id} type="button" aria-current={document===id?"page":undefined} onClick={()=>onSelect(id)}>{navigation[lang][id]}</button>)}
   </nav>
-  <div className="legal-sections">{t.sections.map(section=><section key={section.heading}><h2>{section.heading}</h2>{section.paragraphs.map((p,i)=><p key={i}>{p}</p>)}</section>)}</div>
+  <div className="legal-sections">{sections.map(section=><section key={section.heading}><h2>{section.heading}</h2>{section.paragraphs.map((p,i)=><p key={i}>{p}</p>)}</section>)}</div>
   <aside className="legal-laws"><strong>{({ru:"Законодательные источники",uz:"Qonun manbalari",en:"Legal references"} as const)[lang]}</strong>
    <ul>{laws.map(law=><li key={law.url}><a href={law.url} target="_blank" rel="noopener noreferrer">{law.label}</a></li>)}</ul>
   </aside>
