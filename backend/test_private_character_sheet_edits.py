@@ -147,3 +147,80 @@ def test_revocation_during_output_review_blocks_return(context):
     with pytest.raises(PermissionError):
         make_sheet(kwargs)
     assert len(images.calls) == len(reservations) == 1
+
+
+def test_character_sheet_multipart_sdk_reuses_only_approved_reference(context):
+    """Actual SDK wire encoding, synthetic images, no external transfer."""
+    import hashlib
+    import httpx
+    import openai
+    from email.parser import BytesParser
+    from email.policy import default
+    from private_reference_image_edits import PHOTO_EDIT_MODEL
+
+    _, reservations, kwargs = context
+    calls = []
+
+    def handler(request):
+        assert request.url.host == "wondertale-provider.invalid"
+        assert request.url.path == "/v1/images/edits"
+        assert request.method == "POST"
+        assert request.headers["Authorization"] == "Bearer synthetic-test-key"
+        message = BytesParser(policy=default).parsebytes(
+            b"Content-Type: " + request.headers["Content-Type"].encode("ascii")
+            + b"\r\nMIME-Version: 1.0\r\n\r\n" + request.read()
+        )
+        assert message.is_multipart()
+        fields = {}
+        uploads = []
+        for part in message.iter_parts():
+            name = part.get_param("name", header="content-disposition")
+            payload = part.get_payload(decode=True)
+            if part.get_filename():
+                uploads.append((name, part.get_filename(), payload))
+            else:
+                fields[name] = payload.decode("utf-8")
+        assert len(uploads) == 1
+        assert uploads[0][0] in ("image", "image[]")
+        assert fields["model"] == PHOTO_EDIT_MODEL
+        assert fields["size"] == "1024x1024"
+        assert fields["n"] == "1"
+        assert fields["output_format"] == "png"
+        assert len(reservations) == len(calls) + 1
+        calls.append((uploads[0], fields["prompt"]))
+        result = picture("blue" if len(calls) == 1 else "green", "OUTPUT_METADATA_SENTINEL")
+        return httpx.Response(200, json={
+            "created": 1700000000,
+            "data": [{"b64_json": base64.b64encode(result).decode("ascii")}],
+        })
+
+    with openai.OpenAI(api_key="synthetic-test-key",
+                       base_url="https://wondertale-provider.invalid/v1",
+                       max_retries=0, timeout=90,
+                       http_client=httpx.Client(transport=httpx.MockTransport(handler),
+                                                trust_env=False)) as client:
+        kwargs["client"] = client
+        sheet = make_sheet(kwargs)
+        assert hashlib.sha256(sheet.png).hexdigest() == sheet.sha256
+        for page in (1, 8):
+            result = edit_character_sheet_page(sheet, scene_number=page, **kwargs)
+            assert b"OUTPUT_METADATA_SENTINEL" not in result
+            with Image.open(BytesIO(result)) as image:
+                assert image.convert("RGB").getpixel((0, 0)) == (0, 128, 0)
+        assert len(calls) == len(reservations) == 3
+        assert calls[0][0][1] == "reference.jpg"
+        original = calls[0][0][2]
+        assert b"PRIVATE_METADATA_SENTINEL" not in original
+        with Image.open(BytesIO(original)) as image:
+            assert image.format == "JPEG"
+            assert not image.getexif()
+        assert b"OUTPUT_METADATA_SENTINEL" not in sheet.png
+        assert calls[1][0][1] == calls[2][0][1] == "character-sheet.png"
+        assert calls[1][0][2] == calls[2][0][2] == sheet.png
+        assert original != sheet.png
+        assert calls[1][1] != calls[2][1]
+        # Revoked permission prevents a new multipart request or reservation.
+        kwargs["permission"] = lambda: False
+        with pytest.raises(PermissionError):
+            edit_character_sheet_page(sheet, scene_number=3, **kwargs)
+        assert len(calls) == len(reservations) == 3

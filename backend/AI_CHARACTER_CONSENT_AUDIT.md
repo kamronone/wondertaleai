@@ -29,3 +29,18 @@ still be configured without retries by the trusted operator. Actual
 illustration consistency and human safety review remain outstanding.
 Local development-only feature gates unchanged. No external image or
 moderation request, real child image, deployment, database or main change.
+
+
+## Character reference SDK transport candidate (2026-12-01)
+
+The new synthetic multipart test uses the installed OpenAI Python SDK
+with httpx.MockTransport, a synthetic key and a .invalid host. It verifies
+the first edit carries a normalized JPEG without original metadata, then
+two different page prompts upload only the same approved PNG character
+reference. It checks reserved attempts, output metadata removal, reference
+SHA-256 and revoked permission blocking another request. The test never
+uses a real portrait or external provider. Actual visual continuity is
+not demonstrated by synthetic colored squares. Local-only feature gates
+are unchanged; real consent and paid activation remain blocked.
+New test pending CI. Previous revision ca71edb94bb1306c577478f58c0001eddbcb1461
+passed frontend and backend workflows including six Images SDK transport cases.
