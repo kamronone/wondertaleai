@@ -44,7 +44,7 @@ This records actual implementation boundaries, not a legal determination.
 | --- | --- | --- |
 | Browser demo books and settings | Local storage; book deletion in reader | Real-device deletion and PWA storage cleanup |
 | Account books and progress | Authenticated API; owner-scoped database | Live preview isolation, backup/retention and location |
-| Account deletion | Authenticated DELETE /api/me exists in backend | Parent UI and confirmation flow; end-to-end deletion including offline records and backups |
+| Account deletion | Password-confirmed POST /api/me/delete and parent UI; legacy DELETE returns 410 | End-to-end deletion including offline records and backups |
 | Text AI | Opt-in pilot, moderation, store=false | Provider terms, retention, budget, synthetic pilot and guardian consent |
 | Photos and AI video | Public feature disabled; isolated development contracts | Separate approval, data protection and provider assessment |
 | Payments | Sandbox only | Verified seller identity, merchant agreement and refund/cancellation terms |
@@ -60,8 +60,10 @@ The parent cabinet now offers a deliberate password-confirmed deletion
 flow against POST /api/me/delete, with the existing login-attempt budget.
 Only a confirmed 204 clears account state and its local pending metadata.
 Independent demo books, public downloads and other accounts are preserved.
-The legacy bearer-only DELETE /api/me route remains for compatibility:
-review all its callers and retire or harden it before public release.
+The legacy bearer-only DELETE /api/me route now returns 410 without mutation.
+The internal deletion helper requires the checked password hash. Existing
+SQLite deletion tests use the confirmed route; a new disposable PostgreSQL
+test verifies cascade deletion and isolation of a second account.
 Storage cleanup is best effort; an interrupted request may have an
 uncertain result and is not retried automatically. Backup retention and
 cross-device cleanup remain unverified. Test using disposable accounts only.

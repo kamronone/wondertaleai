@@ -2191,13 +2191,13 @@ def delete_account_confirmed(body:AccountDeletionConfirmation,owner:str=Depends(
     _delete_account_locked(owner,sid,expected_hash=row[1])
 
 
-@app.delete("/api/me",status_code=204)
-def delete_account(owner:str=Depends(current_parent),authorization:str|None=Header(default=None)):
-    # Existing API compatibility. New parent UI uses the password-confirmed route.
-    _delete_account_locked(owner,_authenticated_session(authorization))
+@app.delete("/api/me",status_code=410)
+def delete_account(owner:str=Depends(current_parent)):
+    # Retired route: never delete on bearer authentication alone.
+    raise HTTPException(410,"Use password-confirmed account deletion")
 
 
-def _delete_account_locked(owner,sid,expected_hash=None):
+def _delete_account_locked(owner,sid,expected_hash):
     with connection() as c:
         if not lock_active_parent_session(c,sql,IS_PG,owner,sid,int(time.time())):
             raise HTTPException(401,"Invalid session")
@@ -2206,7 +2206,7 @@ def _delete_account_locked(owner,sid,expected_hash=None):
         row=sql(c,"SELECT email,password_hash FROM parents WHERE id=?",(owner,)).fetchone()
         if not row:
             raise HTTPException(404,"Account not found")
-        if expected_hash is not None and not hmac.compare_digest(row[1],expected_hash):
+        if not isinstance(expected_hash,str) or not hmac.compare_digest(row[1],expected_hash):
             raise HTTPException(401,"Credentials changed")
         sql(c,"DELETE FROM login_attempts WHERE email_key=?",(_email_key(row[0]),))
         sql(c,"DELETE FROM parents WHERE id=?",(owner,))

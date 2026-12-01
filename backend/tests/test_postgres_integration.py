@@ -281,3 +281,41 @@ def test_postgres_manual_illustration_charge_review_is_immutable(monkeypatch):
     if book_id:
         with secure_main.connection() as c:
             assert secure_main.sql(c,"SELECT COUNT(*) FROM illustration_billing_reviews WHERE job_id=?",(job_id,)).fetchone()[0]==0
+
+
+def test_postgres_password_confirmed_account_deletion():
+    suffix=uuid.uuid4().hex
+    emails=[f"pg-delete-a-{suffix}@example.com",f"pg-delete-b-{suffix}@example.com"]
+    try:
+        tokens=[]
+        for email in emails:
+            registered=client.post("/api/auth/register",json={"email":email,"password":PASSWORD})
+            assert registered.status_code==201,registered.text
+            tokens.append(registered.json()["access_token"])
+        a,b=tokens
+        owner=client.get("/api/me",headers=bearer(a)).json()["id"]
+        other=client.get("/api/me",headers=bearer(b)).json()["id"]
+        body={"title":"Synthetic deletion test","child_name":"Fictional","age":6,"story":"A fictional story"}
+        own_book=client.post("/api/books",headers=bearer(a),json=body)
+        other_book=client.post("/api/books",headers=bearer(b),json=body)
+        assert own_book.status_code==other_book.status_code==201
+        own_id=own_book.json()["id"]
+        child=client.post("/api/children",headers=bearer(a),json={"nickname":"Fictional","age":6})
+        assert child.status_code==201
+        assert client.delete("/api/me",headers=bearer(a)).status_code==410
+        assert client.post("/api/me/delete",headers=bearer(a),json={"password":"incorrect-password-2026"}).status_code==403
+        assert client.get("/api/books/"+own_id,headers=bearer(a)).status_code==200
+        response=client.post("/api/me/delete",headers=bearer(a),json={"password":PASSWORD})
+        assert response.status_code==204,response.text
+        assert client.get("/api/me",headers=bearer(a)).status_code==401
+        assert client.get("/api/books/"+other_book.json()["id"],headers=bearer(b)).status_code==200
+        with secure_main.connection() as c:
+            for table in ("books","children","sessions"):
+                assert secure_main.sql(c,f"SELECT COUNT(*) FROM {table} WHERE owner_id=?",(owner,)).fetchone()[0]==0
+            assert secure_main.sql(c,"SELECT COUNT(*) FROM parents WHERE id=?",(owner,)).fetchone()[0]==0
+            assert secure_main.sql(c,"SELECT COUNT(*) FROM parents WHERE id=?",(other,)).fetchone()[0]==1
+    finally:
+        with secure_main.connection() as c:
+            for email in emails:
+                secure_main.sql(c,"DELETE FROM parents WHERE email=?",(email,))
+            c.commit()

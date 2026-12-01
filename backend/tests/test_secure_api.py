@@ -56,7 +56,7 @@ def test_parent_isolation_and_revocation():
     assert all(row["id"]!=bid for row in client.get("/api/books",headers=headers(b)).json())
     assert client.delete("/api/books/"+bid,headers=headers(b)).status_code==404
     assert client.get("/api/books/"+bid,headers=headers(a)).status_code==200
-    assert client.delete("/api/me",headers=headers(a)).status_code==204
+    assert client.post("/api/me/delete",headers=headers(a),json={"password":PASSWORD}).status_code==204
     assert client.get("/api/me",headers=headers(a)).status_code==401
     assert client.get("/api/books/"+bid,headers=headers(b)).status_code==404
 
@@ -665,7 +665,7 @@ def test_illustration_jobs_deny_invalid_page_and_stop_at_two(monkeypatch):
     })
     assert limited.status_code==429
     assert len(client.get("/api/illustrations/jobs",headers=headers(token)).json())==2
-    assert client.delete("/api/me",headers=headers(token)).status_code==204
+    assert client.post("/api/me/delete",headers=headers(token),json={"password":PASSWORD}).status_code==204
     with secure_main.connection() as c:
         count=secure_main.sql(c,"SELECT COUNT(*) FROM illustration_jobs WHERE book_id=?",(bid,)).fetchone()[0]
     assert count==0
@@ -787,4 +787,15 @@ def test_confirmed_account_deletion_attempt_limit():
     for _ in range(5):
         assert client.post("/api/me/delete",headers=headers(token),json={"password":"wrong-password-0000"}).status_code==403
     assert client.post("/api/me/delete",headers=headers(token),json={"password":PASSWORD}).status_code==429
+    assert client.get("/api/me",headers=headers(token)).status_code==200
+
+
+def test_legacy_deletion_cannot_remove_account():
+    token=signup("legacy-delete-disabled@example.com")
+    assert client.delete("/api/me").status_code==401
+    response=client.delete("/api/me",headers=headers(token))
+    assert response.status_code==410
+    assert response.headers["Cache-Control"]=="private, no-store"
+    assert client.get("/api/me",headers=headers(token)).status_code==200
+    assert client.post("/api/me/delete",headers=headers(token),json={}).status_code==422
     assert client.get("/api/me",headers=headers(token)).status_code==200
