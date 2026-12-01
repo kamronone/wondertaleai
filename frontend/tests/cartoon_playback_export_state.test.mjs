@@ -14,7 +14,7 @@ test("storyboard pause preserves elapsed time and resumes local speech",()=>{
 test("export invalidates stale video when settings or story change",()=>{
  assert.ok(studio.includes("[scenes,duration,captions,music,motion,narration,narrationMode,sceneClips,edits]"));
  assert.ok(studio.includes("URL.revokeObjectURL(objectUrl.current);objectUrl.current=null;"));
- assert.ok(studio.includes("setResult(null);setError(false);setProgress(0)"));
+ assert.ok(studio.includes("setResult(null);setError(false);setTimingError(false);setProgress(0)"));
  assert.ok(studio.includes("checked={captions} disabled={busy||recording}"));
  assert.ok(studio.includes("JSON.stringify(scenes.map(scene=>[scene.number,scene.text,scene.image]))"));
 });
