@@ -65,3 +65,55 @@ def test_cloud_metadata_rejects_duplicate_generation(pilot):
            b'"md5Hash":"eHh4eHh4eHh4eHh4eHh4eA=="}')
     with pytest.raises(pilot.VeoPilotDenied, match="Unverified object metadata"):
         result._metadata(raw, "test-bucket", "sample.mp4")
+
+
+@pytest.mark.parametrize("stage",["metadata","download","frame","clip"])
+def test_stop_prevents_further_retrieval_or_review(pilot,monkeypatch,stage):
+    import cartoon_veo_result as result
+    monkeypatch.setenv("ENABLE_DEV_VEO_RESULT_IMPORT","true")
+    project="wondertale-test"
+    bucket="wondertale-test-private"
+    operation=pilot._resource(project)+"/operations/mock-stop"
+    monkeypatch.setattr(pilot,"_post",lambda *args:{"name":operation})
+    pilot.submit_once(approval=pilot.APPROVAL)
+    attempt,_=result._claim(project)
+    name=f"wondertale-fictional-pilot/{attempt}/sample.mp4"
+    done={"name":operation,"done":True,"response":{
+        "@type":"type.googleapis.com/cloud.ai.large_models.vision.GenerateVideoResponse",
+        "raiMediaFilteredCount":0,"videos":[{"gcsUri":f"gs://{bucket}/{name}","mimeType":"video/mp4"}]}}
+    monkeypatch.setattr(pilot,"_post",lambda *args:done)
+    data=b"0000ftyp-mocked-video"
+    meta={"bucket":bucket,"name":name,"contentType":"video/mp4","size":str(len(data)),
+          "generation":"12345","md5Hash":base64.b64encode(hashlib.md5(data).digest()).decode()}
+    calls=[]
+    def stop():
+        monkeypatch.setenv("CARTOON_EMERGENCY_STOP","true")
+    def get(b,n,t,params,limit):
+        kind="metadata" if params["alt"]=="json" else "download"
+        calls.append(kind)
+        if stage==kind:
+            stop()
+        return json.dumps(meta).encode() if kind=="metadata" else data
+    def frame(data):
+        calls.append("frame")
+        if stage=="frame":
+            stop()
+        return True
+    def clip(data):
+        calls.append("clip")
+        if stage=="clip":
+            stop()
+        return True
+    def screen(data,seconds,frame_moderator):
+        for _ in range(2):
+            assert frame_moderator(b"synthetic-frame")
+        return 2
+    monkeypatch.setattr(result,"_get",get)
+    monkeypatch.setattr(result,"validate_mp4",lambda *args:None)
+    monkeypatch.setattr(result,"screen_synthetic_frames",screen)
+    with pytest.raises(pilot.VeoPilotDenied):
+        result.retrieve_reviewed_clip(frame_moderator=frame,clip_moderator=clip)
+    expected={"metadata":["metadata"],"download":["metadata","download"],
+              "frame":["metadata","download","frame"],
+              "clip":["metadata","download","frame","frame","clip"]}
+    assert calls==expected[stage]

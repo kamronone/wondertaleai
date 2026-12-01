@@ -102,23 +102,37 @@ def retrieve_reviewed_clip(*,frame_moderator,clip_moderator):
     if not callable(frame_moderator) or not callable(clip_moderator):
         raise pilot.VeoPilotDenied("Independent review required")
     attempt,operation=_claim(project)
+
+    def guard():
+        if _gate()!=(project,bucket,token,amount) or _claim(project)!=(attempt,operation):
+            raise pilot.VeoPilotDenied("Pilot changed during retrieval or review")
+
+    def guarded_frame(frame):
+        guard()
+        approved=frame_moderator(frame)
+        guard()
+        return approved is True
+
+    guard()
     result=pilot._post(project,token,"fetchPredictOperation",{"operationName":operation})
     name=_object_name(result,operation,bucket,attempt)
-    if _gate()!=(project,bucket,token,amount):
-        raise pilot.VeoPilotDenied("Configuration changed")
+    guard()
     raw=_get(bucket,name,token,{"alt":"json"},65536)
     size,generation,md5=_metadata(raw,bucket,name)
+    guard()
     data=_get(bucket,name,token,{"alt":"media","generation":generation,"ifGenerationMatch":generation},size)
     if len(data)!=size or not hmac.compare_digest(hashlib.md5(data,usedforsecurity=False).digest(),md5):
         raise pilot.VeoPilotDenied("Object integrity mismatch")
+    guard()
     try:
         validate_mp4(data,pilot.SECONDS)
-        screen_synthetic_frames(data,pilot.SECONDS,frame_moderator=frame_moderator)
+        guard()
+        screen_synthetic_frames(data,pilot.SECONDS,frame_moderator=guarded_frame)
+        guard()
         if clip_moderator(data) is not True:
             raise pilot.VeoPilotDenied("Full clip review denied")
     except (SyntheticAssetDenied,FrameScreeningDenied):
         raise pilot.VeoPilotDenied("Video validation or screening failed") from None
-    if _gate()!=(project,bucket,token,amount) or _claim(project)!=(attempt,operation):
-        raise pilot.VeoPilotDenied("Pilot changed during review")
+    guard()
     # Do not persist or publish; operator receives reviewed bytes only.
     return data
