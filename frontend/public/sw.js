@@ -167,7 +167,7 @@ async function servePublicAsset(request, pathname) {
 
 self.addEventListener("fetch", event => {
   const request = event.request;
-  if (request.method !== "GET" || request.headers.has("Authorization")) return;
+  if (request.method !== "GET" || request.headers.has("Authorization") || request.cache === "no-store" || request.cache === "reload") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || PRIVATE_PATH.test(url.pathname)) return;
 

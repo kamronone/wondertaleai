@@ -37,7 +37,7 @@ def test_parallel_billing(scenario):
             if scenario=="quota":
                 assert confirm_sandbox_order(conn,"alice",order,"race-event","race-tx",3900000,now)
                 for i in range(19):
-                    key=f"race_seed_{i:04}"
+                    key=f"race_quota_seed_{i:04}"
                     reserve_generation(conn,"alice",key,now)
                     settle_generation(conn,"alice",key,"saved")
             elif scenario=="promotion":

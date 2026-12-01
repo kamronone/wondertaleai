@@ -22,8 +22,8 @@ function harness({network=response(), cached, failure, keys=[]} = {}) {
   };
   const self = {location:{origin},addEventListener(name,fn){handlers[name]=fn;},clients:{async claim(){}}};
   vm.runInNewContext(source,{self,caches,URL,Response,fetch:async()=>{calls.push("fetch");return network;}});
-  return {writes,deletes,calls,dispatch(url=path,headers={},method="GET"){
-    let result;handlers.fetch({request:{url:origin+url,method,mode:"cors",headers:new Headers(headers)},respondWith(p){result=p;}});return result;
+  return {writes,deletes,calls,dispatch(url=path,headers={},method="GET",cache="default"){
+    let result;handlers.fetch({request:{url:origin+url,method,cache,mode:"cors",headers:new Headers(headers)},respondWith(p){result=p;}});return result;
   },activate(){let result;handlers.activate({waitUntil(p){result=p;}});return result;}};
 }
 
@@ -72,3 +72,12 @@ for(const [imagePath,mime] of [[pngPath,"image/png"],[gifPath,"image/gif"]]){
   const cached=response(mime);assert.equal(await harness({network,cached}).dispatch(imagePath),cached);
  });
 }
+
+test("explicit refresh and no-store requests bypass the service worker cache",()=>{
+  const h=harness({cached:response()});
+  for(const mode of ["reload","no-store"]){
+    assert.equal(h.dispatch(path,{},"GET",mode),undefined);
+    assert.equal(h.dispatch(pngPath,{},"GET",mode),undefined);
+  }
+  assert.deepEqual(h.calls,[]);
+});
