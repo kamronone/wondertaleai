@@ -133,3 +133,76 @@ def test_real_catalog_grammar_matches_planner():
     for style in STYLES:
         for page in range(1,21):
             assert is_curated_illustration_prompt(illustration_brief(str(uuid.uuid4()),page,style).prompt)
+
+
+@pytest.mark.parametrize("scenario",["success","invalid_png","missing_payload","multiple_images","timeout","rate_limit"])
+def test_real_image_sdk_wire_contract_without_network(enabled,monkeypatch,scenario):
+    """Exercise real SDK serialization/deserialization using MockTransport only."""
+    import json
+    import httpx
+    import openai
+
+    real_openai=openai.OpenAI
+    calls=[]
+    clients=[]
+    constructor_calls=[]
+    encoded=base64.b64encode(sample_png()).decode("ascii")
+
+    def handler(request):
+        assert request.url.host=="wondertale-provider.invalid"
+        assert request.url.path=="/v1/images/generations"
+        assert request.method=="POST"
+        assert request.headers["Authorization"]=="Bearer synthetic-test-key"
+        body=json.loads(request.content)
+        calls.append(body)
+        assert body=={
+            "model":"gpt-image-1.5","prompt":enabled,
+            "size":"1024x1024","n":1,"output_format":"png"
+        }
+        if scenario=="timeout":
+            raise httpx.ReadTimeout("synthetic timeout",request=request)
+        if scenario=="rate_limit":
+            return httpx.Response(429,json={"error":{"message":"synthetic limit","type":"rate_limit_error"}})
+        images=[{"b64_json":encoded}]
+        if scenario=="invalid_png":
+            images=[{"b64_json":base64.b64encode(b"not a png").decode("ascii")}]
+        elif scenario=="missing_payload":
+            images=[{"url":"https://not-allowed.invalid/image.png"}]
+        elif scenario=="multiple_images":
+            images*=2
+        return httpx.Response(200,json={"created":1700000000,"data":images})
+
+    def isolated_constructor(**kwargs):
+        constructor_calls.append(kwargs)
+        assert kwargs=={"timeout":90,"max_retries":0}
+        client=real_openai(api_key="synthetic-test-key",
+            base_url="https://wondertale-provider.invalid/v1",
+            http_client=httpx.Client(transport=httpx.MockTransport(handler),trust_env=False),
+            **kwargs)
+        clients.append(client)
+        return client
+
+    monkeypatch.setattr(openai,"OpenAI",isolated_constructor)
+    monkeypatch.setenv("OPENAI_API_KEY","synthetic-test-key")
+    try:
+        if scenario=="success":
+            result=generate_private_illustration(enabled)
+            assert b"REMOVE-THIS-EXIF-LIKE-COMMENT" not in result
+            with Image.open(BytesIO(result)) as image:
+                assert image.format=="PNG"
+                assert image.size==(128,128)
+                assert image.convert("RGB").getpixel((0,0))==(75,130,180)
+        elif scenario=="timeout":
+            with pytest.raises(openai.APITimeoutError):
+                generate_private_illustration(enabled)
+        elif scenario=="rate_limit":
+            with pytest.raises(openai.RateLimitError):
+                generate_private_illustration(enabled)
+        else:
+            with pytest.raises(ValueError):
+                generate_private_illustration(enabled)
+        assert len(constructor_calls)==1
+        assert len(calls)==1
+    finally:
+        for client in clients:
+            client.close()

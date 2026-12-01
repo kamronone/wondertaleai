@@ -347,3 +347,20 @@ Tests use a fake PostgreSQL connection to check read-only mode, query scope,
 locking order, and target rejection. No PostgreSQL server or psycopg was
 available in the local test environment. Real database tests, approved
 remote-preview adaptation and scheduling remain outstanding.
+
+
+## SDK wire verification (candidate, 2026-12-01)
+
+Six additional tests exercise the installed OpenAI Images SDK constructor,
+request JSON and response decoding via httpx.MockTransport only. The host
+is .invalid, the key is synthetic, and no real network transport is
+available. Scenarios: valid metadata-stripped PNG, invalid image bytes,
+URL-only payload rejection, multiple images, timeout and rate-limit.
+The adapter's one-call policy remains unchanged; independent moderation
+and operator-approved spending controls remain mandatory. These tests
+cover only generic curated fictional briefs, not child-photo generation
+or personalized character continuity. Pending CI.
+
+The preceding revision e89b90478a74a42f47a76a012a32af0cd74e25ec passed
+frontend and backend CI, including 56 tests in tests/test_ai_generation.py
+and five real-SDK synthetic transport cases. No real API calls were made.
