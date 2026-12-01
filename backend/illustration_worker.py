@@ -90,6 +90,35 @@ def private_storyboard_prompt(book_id:str,owner:str,page_number:int,style:str)->
         raise ValueError("Invalid private story format") from exc
 
 
+
+def _processing_job_authorized(job_id:str,owner:str,book_id:str)->bool:
+    """Recheck the exact claimed job, not only the current consent flag.
+
+    Revocation may mark a processing job needs_review even if the parent
+    grants consent again. A deleted book, removed pilot permission or stopped
+    worker must not initiate a new provider request. This check narrows, but
+    cannot eliminate, the race with a concurrent change after the transaction.
+    Never hold a database lock across an external provider request.
+    """
+    if (os.getenv("ENABLE_AI_ILLUSTRATIONS","false").lower()!="true"
+            or os.getenv("ENABLE_AI_ILLUSTRATIONS_WORKER","false").lower()!="true"):
+        return False
+    try:
+        with db.connection() as c:
+            if illustration_emergency_paused(c):
+                return False
+            row=db.sql(c,(
+                "SELECT p.email FROM illustration_jobs j "
+                "JOIN parents p ON p.id=j.owner_id "
+                "JOIN books b ON b.id=j.book_id AND b.owner_id=j.owner_id "
+                "WHERE j.id=? AND j.owner_id=? AND j.book_id=? AND j.status='processing'"
+            ),(job_id,owner,book_id)).fetchone()
+            allowed={e.strip().lower() for e in os.getenv("AI_ALLOWED_EMAILS","").split(",") if e.strip()}
+            return bool(row and row[0].lower() in allowed and db.illustration_consent_active(owner,c))
+    except Exception:
+        return False
+
+
 def process_one_illustration_job(
     *,renderer:Callable[[str],bytes],moderator:Callable[[str],bool],
     image_moderator:Callable[[bytes],bool],
@@ -185,7 +214,7 @@ def process_one_illustration_job(
             _finish(job_id,"failed")
             return job_id
         # Persistent stop can change while text moderation is in flight.
-        if illustration_emergency_paused() or not db.illustration_consent_active(owner):
+        if not _processing_job_authorized(job_id,owner,book_id):
             _finish(job_id,"needs_review")
             return job_id
         image=renderer(prompt)
@@ -194,7 +223,7 @@ def process_one_illustration_job(
         if image_moderator(image) is not True:
             _finish(job_id,"failed")
             return job_id
-        if illustration_emergency_paused() or not db.illustration_consent_active(owner):
+        if not _processing_job_authorized(job_id,owner,book_id):
             _finish(job_id,"needs_review")
             return job_id
         db.save_private_illustration_asset(job_id,image)

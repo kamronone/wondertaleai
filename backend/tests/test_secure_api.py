@@ -731,6 +731,54 @@ def test_unauthenticated_text_ai_never_reaches_provider(monkeypatch):
     assert calls == []
 
 
+
+def test_illustration_processing_job_cannot_resume_after_consent_revocation(monkeypatch):
+    import json
+    import uuid
+    import illustration_worker as worker
+    email="image-revocation-"+uuid.uuid4().hex+"@example.com"
+    token=signup(email)
+    monkeypatch.setenv("ENABLE_AI_ILLUSTRATIONS","true")
+    monkeypatch.setenv("ENABLE_AI_ILLUSTRATIONS_WORKER","true")
+    monkeypatch.setenv("AI_ALLOWED_EMAILS",email)
+    # This test controls the emergency switch independently of the persisted
+    # default. No worker is started and no renderer is called.
+    monkeypatch.setattr(worker,"illustration_emergency_paused",lambda connection=None:False)
+    def consent(agreed):
+        response=client.post("/api/illustrations/consent",headers=headers(token),
+            json={"agreed":agreed,"policy_version":"illustration-pilot-v1"})
+        assert response.status_code==200,response.text
+    consent(True)
+    saved=client.post("/api/books",headers=headers(token),json={
+        "title":"Fictional garden","child_name":"Amir","age":7,
+        "story":json.dumps({"pages":[{"number":1,"text":"A friendly fox visits a garden."}]})
+    })
+    assert saved.status_code==201,saved.text
+    book_id=saved.json()["id"]
+    queued=client.post("/api/illustrations/jobs",headers=headers(token),json={
+        "book_id":book_id,"page_number":1,"style":"watercolor"})
+    assert queued.status_code==202,queued.text
+    job_id=queued.json()["id"]
+    with secure_main.connection() as c:
+        owner=secure_main.sql(c,"SELECT owner_id FROM illustration_jobs WHERE id=?",(job_id,)).fetchone()[0]
+        secure_main.sql(c,"UPDATE illustration_jobs SET status='processing' WHERE id=?",(job_id,))
+        c.commit()
+    assert worker._processing_job_authorized(job_id,owner,book_id)
+    monkeypatch.setenv("AI_ALLOWED_EMAILS","")
+    assert not worker._processing_job_authorized(job_id,owner,book_id)
+    monkeypatch.setenv("AI_ALLOWED_EMAILS",email)
+    monkeypatch.setenv("ENABLE_AI_ILLUSTRATIONS_WORKER","false")
+    assert not worker._processing_job_authorized(job_id,owner,book_id)
+    monkeypatch.setenv("ENABLE_AI_ILLUSTRATIONS_WORKER","true")
+    assert not worker._processing_job_authorized(job_id,owner,str(uuid.uuid4()))
+    consent(False)
+    consent(True)
+    assert secure_main.illustration_consent_active(owner)
+    assert not worker._processing_job_authorized(job_id,owner,book_id)
+    with secure_main.connection() as c:
+        assert secure_main.sql(c,"SELECT status FROM illustration_jobs WHERE id=?",(job_id,)).fetchone()[0]=="needs_review"
+
+
 def test_invalid_private_input_never_echoes_submitted_values():
     # Synthetic sentinels only. No real credentials or child data.
     secret = "synthetic-password-marker"
