@@ -139,3 +139,39 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: PostgreSQL owner-isolation and concurrency integration
         run: python -m pytest -q tests/test_postgres_integration.py
+
+  billing-sandbox-integration:
+    # Separate disposable database. Never use Neon or real payment credentials.
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: billing_test
+          POSTGRES_PASSWORD: local_billing_test_only
+          POSTGRES_DB: wondertale_billing_test
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U billing_test -d wondertale_billing_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      APP_ENV: development
+      ENABLE_TEXT_AI: 'false'
+      ENABLE_REGISTRATION: 'false'
+      PYTHONPATH: backend
+      BILLING_LOCAL_TEST_DSN: postgresql://billing_test:local_billing_test_only@127.0.0.1:55432/wondertale_billing_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install test dependencies
+        run: python -m pip install -r backend/requirements.txt
+      - name: Verify billing contracts and PostgreSQL lifecycle without external providers
+        run: bash scripts/test-billing-local.sh --ci-service

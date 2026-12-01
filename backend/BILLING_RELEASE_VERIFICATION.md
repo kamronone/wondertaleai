@@ -59,3 +59,14 @@ The Docker branch and JUnit no-skip check have not been executed.
 All nine earlier audit work items have code changes. The tenth work item,
 full integration verification, remains blocked. Do not represent this
 report as a production-ready billing system.
+
+## CI extension (2026-12-01)
+
+The private backend workflow now defines a separate PostgreSQL 16 billing
+service on port 55432. The runner's `--ci-service` mode requires the exact
+disposable CI DSN and GitHub Actions context, clears inherited connection
+settings, runs the contract and full billing suites, and fails for skipped
+tests. The refund entitlement-link tests are included in both local and CI
+runs. This does not enable payment routes or use external credentials.
+Results must be confirmed from the workflow run; the configuration alone
+is not evidence of a successful integration test.
