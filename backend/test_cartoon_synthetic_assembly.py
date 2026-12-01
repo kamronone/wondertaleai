@@ -96,3 +96,45 @@ def test_real_ffmpeg_assembles_silent_scenes(context, monkeypatch, tmp_path):
         assert len(pixel) == 12
         assert pixel[expected] > 180
         assert all(pixel[i] < 80 for i in range(3) if i != expected)
+
+
+@pytest.mark.parametrize("change",["cancel","expire","replace"])
+def test_changed_scene_set_during_assembly_never_reaches_review(context,monkeypatch,change):
+    db,owner,book,rid=context
+    import cartoon_synthetic_assembly as assembly
+    from cartoon_synthetic_adapter import submit_synthetic_scene
+    from cartoon_reservations import reserve_cartoon_review
+    from cartoon_synthetic_storage import SyntheticAssetDenied
+    monkeypatch.setenv("ENABLE_DEV_CARTOON_SYNTHETIC_STORAGE","true")
+    monkeypatch.setenv("ENABLE_DEV_CARTOON_SYNTHETIC_ASSEMBLY","true")
+    reserve_cartoon_review(owner,rid)
+    class Adapter:
+        def submit(self,clip):
+            return "synthetic-local"
+    for page in range(1,9):
+        submit_synthetic_scene(owner,rid,page,adapter=Adapter(),prompt_moderator=lambda _:True)
+    with db.connection() as c:
+        for page in range(1,9):
+            data=f"synthetic-{page}".encode()
+            db.sql(c,"INSERT INTO cartoon_synthetic_assets(job_id,page_number,video_bytes,sha256,byte_count,expires_at) VALUES(?,?,?,?,?,?)",
+                   (rid,page,data,hashlib.sha256(data).hexdigest(),len(data),int(time.time())+3600))
+        c.commit()
+    def render(clips,seconds):
+        if change=="cancel":
+            db.cancel_cartoon_review(rid,owner)
+        else:
+            with db.connection() as c:
+                if change=="expire":
+                    db.sql(c,"UPDATE cartoon_synthetic_assets SET expires_at=? WHERE job_id=? AND page_number=1",
+                           (int(time.time())-1,rid))
+                else:
+                    data=b"changed-synthetic-scene"
+                    db.sql(c,"UPDATE cartoon_synthetic_assets SET video_bytes=?,sha256=?,byte_count=? WHERE job_id=? AND page_number=1",
+                           (data,hashlib.sha256(data).hexdigest(),len(data),rid))
+                c.commit()
+        return b"assembled-synthetic-fixture"
+    monkeypatch.setattr(assembly,"_assemble",render)
+    reviews=[]
+    with pytest.raises(SyntheticAssetDenied):
+        assembly.assemble_synthetic_film(owner,rid,film_moderator=lambda data:reviews.append(data) or True)
+    assert reviews==[]

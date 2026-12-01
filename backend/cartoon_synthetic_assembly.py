@@ -134,7 +134,11 @@ def assemble_synthetic_film(owner,job_id,*,film_moderator:Callable[[bytes],bool]
         raise storage.SyntheticAssetDenied("Full film review required")
     before,clips,seconds=_snapshot(owner,job_id)
     film=_assemble(clips,seconds)
-    _gate()
+    # Assembly can take minutes. Recheck the complete owned scene set
+    # before exposing the film to an independent review callback.
+    current,_,_=_snapshot(owner,job_id)
+    if current!=before:
+        raise storage.SyntheticAssetDenied("Scene set changed during assembly")
     if film_moderator(film) is not True:
         raise storage.SyntheticAssetDenied("Full film review denied")
     after,_,_=_snapshot(owner,job_id)
