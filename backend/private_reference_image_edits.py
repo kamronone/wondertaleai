@@ -29,6 +29,13 @@ PHOTO_EDIT_MODES={
 OUTPUT_MAX_BASE64=((MAX_INPUT_BYTES+2)//3)*4
 
 
+
+def require_zero_retry_client(client: Any) -> None:
+    """Reject ambiguous or retry-enabled clients before any media transfer."""
+    if type(getattr(client, "max_retries", None)) is not int or client.max_retries != 0:
+        raise ValueError("Image provider retries must be disabled")
+
+
 def build_reference_edit_prompt(page_number:int,style:str,hero_mode:str)->str:
     """Pure, curated description that contains no account or child information."""
     if type(page_number) is not int or not 1<=page_number<=20:
@@ -80,6 +87,7 @@ def edit_private_reference_portrait(
             raise RuntimeError("OPENAI_API_KEY is not configured")
         from openai import OpenAI
         client=OpenAI(timeout=90,max_retries=0)
+    require_zero_retry_client(client)
     # Name is file metadata required by the SDK; no source filename is reused.
     upload=BytesIO(clean)
     upload.name="reference.jpg"

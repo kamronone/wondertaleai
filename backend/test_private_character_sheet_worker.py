@@ -20,7 +20,7 @@ def worker_context(fixture, monkeypatch):
     monkeypatch.setenv("PHOTO_EDIT_DAILY_PARENT_MICRO_USD", "300000")
     worker = importlib.import_module("private_character_sheet_worker")
     images = FakeImages()
-    kwargs = dict(client=SimpleNamespace(images=images), transfer_permission=lambda: True,
+    kwargs = dict(client=SimpleNamespace(max_retries=0, images=images), transfer_permission=lambda: True,
                   source_moderator=lambda _: True, prompt_moderator=lambda _: True,
                   image_moderator=lambda _: True)
     return fixture, worker, images, kwargs
@@ -46,7 +46,7 @@ def test_failed_provider_is_not_retried_on_other_page(worker_context):
     def fail(**_):
         calls.append(True)
         raise TimeoutError("synthetic timeout")
-    kwargs["client"] = SimpleNamespace(images=SimpleNamespace(edit=fail))
+    kwargs["client"] = SimpleNamespace(max_retries=0, images=SimpleNamespace(edit=fail))
     with pytest.raises(TimeoutError):
         worker.process_character_sheet_request(owner, source, **kwargs)
     with pytest.raises(PermissionError):

@@ -211,7 +211,7 @@ def test_failed_character_sheet_is_visible_as_review_not_pending(worker_context,
     assert db.private_illustration_for_page(book, 1, owner) == {"status": "pending_review"}
     def fail(**_):
         raise TimeoutError("Synthetic provider timeout")
-    kwargs["client"] = SimpleNamespace(images=SimpleNamespace(edit=fail))
+    kwargs["client"] = SimpleNamespace(max_retries=0, images=SimpleNamespace(edit=fail))
     with pytest.raises(TimeoutError):
         sheet_worker.process_character_sheet_request(owner, source, **kwargs)
     assert db.private_illustration_for_page(book, 1, owner) == {"status": "needs_review"}

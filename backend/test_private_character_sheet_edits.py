@@ -41,7 +41,7 @@ def context(monkeypatch):
     def reserve():
         reservations.append(True)
         return True
-    return images, reservations, dict(client=SimpleNamespace(images=images),
+    return images, reservations, dict(client=SimpleNamespace(max_retries=0, images=images),
         permission=lambda: True, reserve_attempt=reserve,
         source_moderator=lambda _: True, prompt_moderator=lambda _: True,
         image_moderator=lambda _: True)
@@ -115,7 +115,7 @@ def test_provider_failure_is_not_retried(context):
     def fail(**_):
         calls.append(True)
         raise TimeoutError("simulated uncertain charge")
-    kwargs["client"] = SimpleNamespace(images=SimpleNamespace(edit=fail))
+    kwargs["client"] = SimpleNamespace(max_retries=0, images=SimpleNamespace(edit=fail))
     with pytest.raises(TimeoutError):
         make_sheet(kwargs)
     assert len(calls) == len(reservations) == 1
@@ -224,3 +224,23 @@ def test_character_sheet_multipart_sdk_reuses_only_approved_reference(context):
         with pytest.raises(PermissionError):
             edit_character_sheet_page(sheet, scene_number=3, **kwargs)
         assert len(calls) == len(reservations) == 3
+
+
+@pytest.mark.parametrize("retries",[None,1,2,True,False,"0"])
+def test_sheet_rejects_retry_enabled_client_before_moderation_or_reservation(context,retries):
+    images,reservations,kwargs=context
+    kwargs["client"].max_retries=retries
+    reviews=[]
+    kwargs["source_moderator"]=lambda data: reviews.append(True) or True
+    with pytest.raises(ValueError,match="retries must be disabled"):
+        make_sheet(kwargs)
+    assert not reviews and not reservations and not images.calls
+
+
+def test_page_rejects_retry_enabled_client_before_transfer(context):
+    images,reservations,kwargs=context
+    sheet=make_sheet(kwargs)
+    kwargs["client"].max_retries=2
+    with pytest.raises(ValueError,match="retries must be disabled"):
+        edit_character_sheet_page(sheet,scene_number=2,**kwargs)
+    assert len(reservations)==len(images.calls)==1

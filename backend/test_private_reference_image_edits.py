@@ -51,7 +51,7 @@ def test_mock_edit_normalizes_photo_and_uses_only_curated_scene(enabled):
     result=edit_private_reference_portrait(fake_photo(),page_number=1,
         style="storybook",hero_mode="astronaut",
         explicit_external_transfer_consent=True,
-        client=SimpleNamespace(images=images))
+        client=SimpleNamespace(max_retries=0, images=images))
     assert result.startswith(bytes((137,80,78,71,13,10,26,10)))
     assert len(images.calls)==1
     args=images.calls[0]
@@ -98,7 +98,7 @@ def test_all_edit_flags_required(enabled,monkeypatch,flag):
         edit_private_reference_portrait(fake_photo(),page_number=1,
             style="storybook",hero_mode="explorer",
             explicit_external_transfer_consent=True,
-            client=SimpleNamespace(images=images))
+            client=SimpleNamespace(max_retries=0, images=images))
     assert images.calls==[]
 
 
@@ -110,7 +110,7 @@ def test_never_calls_provider_outside_local_development(enabled,monkeypatch,env)
         edit_private_reference_portrait(fake_photo(),page_number=1,
             style="storybook",hero_mode="explorer",
             explicit_external_transfer_consent=True,
-            client=SimpleNamespace(images=images))
+            client=SimpleNamespace(max_retries=0, images=images))
     assert images.calls==[]
 
 
@@ -121,7 +121,7 @@ def test_parent_must_explicitly_consent_to_external_transfer(enabled):
             edit_private_reference_portrait(fake_photo(),page_number=1,
                 style="storybook",hero_mode="storybook",
                 explicit_external_transfer_consent=consent,
-                client=SimpleNamespace(images=images))
+                client=SimpleNamespace(max_retries=0, images=images))
     assert not images.calls
 
 
@@ -137,7 +137,7 @@ def test_bad_provider_response_rejected(enabled,bad):
         edit_private_reference_portrait(fake_photo(),page_number=1,
             style="storybook",hero_mode="storybook",
             explicit_external_transfer_consent=True,
-            client=SimpleNamespace(images=images))
+            client=SimpleNamespace(max_retries=0, images=images))
     assert len(images.calls)==1
 
 
@@ -152,7 +152,7 @@ def test_provider_error_has_no_automatic_paid_retry(enabled):
         edit_private_reference_portrait(fake_photo(),page_number=1,
             style="storybook",hero_mode="storybook",
             explicit_external_transfer_consent=True,
-            client=SimpleNamespace(images=images))
+            client=SimpleNamespace(max_retries=0, images=images))
     assert images.count==1
 
 
@@ -164,3 +164,14 @@ def test_adapter_has_no_api_route_or_implicit_database_access():
     assert "import secure_main" not in source
     assert "private_reference_image_edits" not in backend
     assert "write_bytes(" not in source
+
+
+@pytest.mark.parametrize("retries",[None,1,2,True,False,"0"])
+def test_reference_edit_rejects_clients_without_explicit_zero_retries(enabled,retries):
+    images=FakeImages()
+    with pytest.raises(ValueError,match="retries must be disabled"):
+        edit_private_reference_portrait(fake_photo(),page_number=1,
+            style="storybook",hero_mode="storybook",
+            explicit_external_transfer_consent=True,
+            client=SimpleNamespace(max_retries=retries,images=images))
+    assert images.calls==[]

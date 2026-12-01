@@ -59,7 +59,7 @@ def test_failed_attempt_cannot_retry(page_context):
         calls.append(True)
         raise TimeoutError("synthetic timeout")
     from types import SimpleNamespace
-    kwargs["client"] = SimpleNamespace(images=SimpleNamespace(edit=fail))
+    kwargs["client"] = SimpleNamespace(max_retries=0, images=SimpleNamespace(edit=fail))
     with pytest.raises(TimeoutError):
         worker.process_character_page_request(owner, page, **kwargs)
     with pytest.raises(budget.PhotoBudgetDenied):

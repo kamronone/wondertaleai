@@ -18,7 +18,7 @@ from typing import Any, Callable
 from private_character_continuity import (
     build_character_sheet_prompt, build_character_sheet_page_prompt,
 )
-from private_reference_image_edits import PHOTO_EDIT_MODEL, OUTPUT_MAX_BASE64
+from private_reference_image_edits import PHOTO_EDIT_MODEL, OUTPUT_MAX_BASE64, require_zero_retry_client
 from private_photo_reference import normalize_private_reference_photo
 from private_illustration_media import normalize_private_illustration
 from character_review_guard import review_with_permission
@@ -61,6 +61,7 @@ def _edit(source: bytes, filename: str, prompt: str, *, client: Any,
         reserve_attempt, source_moderator, prompt_moderator, image_moderator,
     )):
         raise ValueError("Explicit client and independent checks required")
+    require_zero_retry_client(client)
     def guard():
         _permission(permission)
 
