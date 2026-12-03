@@ -5,7 +5,6 @@ import "./style.css";
 import "./storybook-theme.css";
 import "./reader-polish.css";
 import "./bedtime-games.css";
-import StoryMiniGames from "./StoryMiniGames";
 import "./profile-concept-three.css";
 import "./illustration-consent.css";
 import "./library-concept-two.css";
@@ -97,6 +96,7 @@ import {voicesForStoryLanguage,preferredStoryVoice,parseStoredVoiceChoices,STORY
 
 import {DeferredPanel} from "./DeferredPanel";
 
+const StoryMiniGames=React.lazy(()=>import("./StoryMiniGames"));
 const CartoonStudio=React.lazy(()=>import("./CartoonStudio"));
 const CartoonReviewPanel=React.lazy(()=>import("./CartoonReviewPanel"));
 const PersonalBookStatus=React.lazy(()=>import("./PersonalBookStatus"));
@@ -1790,7 +1790,7 @@ function App(){
           <div role="group" aria-label={t.interactiveEnding}>{(["friendship","discovery"] as const).map(id=><button type="button" key={id} className={active.endingChoice===id?"active":""} aria-pressed={active.endingChoice===id} onClick={()=>selectEnding(id)}>{endings[active.language||storyLang][id].title}</button>)}</div>
         </div>}
         {readerEndActivity==="adventure"&&<StoryBranchQuest key={active.id} lang={active.language||lang}/>}
-        {readerEndActivity==="game"&&<StoryMiniGames key={active.id+":"+(active.language||lang)} pages={active.pages} lang={lang} storyLang={active.language||lang}/>}
+        {readerEndActivity==="game"&&<DeferredPanel key={active.id+":"+(active.language||lang)} lang={lang}><StoryMiniGames pages={active.pages} lang={lang} storyLang={active.language||lang}/></DeferredPanel>}
         {isDemoBook(active)&&<button type="button" className="sequel-action" onClick={continueAdventure}><BookOpen size={17}/>{t.sequel}<ArrowRight size={17}/></button>}
         </section>}
         {<article className="print-book" aria-hidden="true">

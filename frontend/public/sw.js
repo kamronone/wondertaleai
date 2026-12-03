@@ -40,10 +40,10 @@ self.addEventListener("install", event => {
           const entry = await cache.match(path);
           return entry ? entry.text() : "";
         }));
-        // Vite's dependency map includes the lazy studio JS and its CSS.
-        // Both are necessary for a styled first visit to the studio offline.
-        const studioAssets = [...new Set(scripts.join("").match(/CartoonStudio-[a-zA-Z0-9_-]+\.(?:js|css)/g) || [])];
-        if (studioAssets.length) await cache.addAll(studioAssets.map(name => "/assets/" + name));
+        // Preinstall deferred public activities for the first offline visit.
+        // Online account and administrative modules remain on demand.
+        const activityAssets = [...new Set(scripts.join("").match(/(?:CartoonStudio|StoryMiniGames)-[a-zA-Z0-9_-]+\.(?:js|css)/g) || [])];
+        if (activityAssets.length) await cache.addAll(activityAssets.map(name => "/assets/" + name));
         // Decorative art is optional and cannot block installation.
         await Promise.allSettled(OPTIONAL_ART.map(path => cache.add(path)));
       })

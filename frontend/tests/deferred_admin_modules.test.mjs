@@ -55,3 +55,11 @@ test("online-only panels own their styles instead of growing the initial CSS bun
   assert.ok(main.includes('React.lazy(()=>import("./'+component+'")'));
  }
 });
+
+
+test("reader mini-games load on demand with a local suspense boundary",()=>{
+ assert.ok(main.includes('React.lazy(()=>import("./StoryMiniGames"))'));
+ assert.ok(!main.includes('from "./StoryMiniGames"'));
+ assert.ok(main.includes('readerEndActivity==="game"&&<DeferredPanel'));
+ assert.ok(main.includes('<StoryMiniGames pages={active.pages} lang={lang} storyLang={active.language||lang}/>'));
+});

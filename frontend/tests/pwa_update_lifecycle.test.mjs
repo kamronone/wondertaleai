@@ -48,3 +48,13 @@ test("offline shell installs lazy studio JS and CSS without preloading online ad
  const broken=harness({entry,failStudio:true});await assert.rejects(broken.dispatch("install"),/studio failed/);
  assert.equal(broken.forced(),0);assert.deepEqual(broken.deleted,[]);
 });
+
+
+test("offline installation includes deferred story mini-games without fetching admin modules",async()=>{
+ const entry='["assets/StoryMiniGames-abc123.js","assets/StoryMiniGames-xyz789.css","assets/StoryMiniGames-abc123.js","assets/AdminOverviewPanel-abc123.js"]';
+ const h=harness({entry});await h.dispatch("install");
+ assert.equal(h.installed.filter(path=>path==="/assets/StoryMiniGames-abc123.js").length,1);
+ assert.ok(h.installed.includes("/assets/StoryMiniGames-xyz789.css"));
+ assert.ok(!h.installed.some(path=>path.includes("AdminOverviewPanel")));
+ assert.equal(h.forced(),0);
+});
