@@ -73,7 +73,7 @@ import { LegalCenter, type LegalDocument } from "./LegalCenter";
 import { ProfileLegalMenu } from "./ProfileLegalMenu";
 import { ProfileHeader } from "./ProfileHeader";
 import { StoryChildPicker } from "./StoryChildPicker";
-import { loadPrivateBooks, transferLocalBooks, validateSession, deleteParentAccount, setPrivateFavorite, updatePrivateReadingProgress, PrivateBookNotFoundError, FamilyTimeRequiredError, type RemoteBook } from "./private_library";
+import { loadPrivateBooks, transferLocalBooks, deleteParentAccount, setPrivateFavorite, updatePrivateReadingProgress, PrivateBookNotFoundError, FamilyTimeRequiredError, type RemoteBook } from "./private_library";
 import { endings, storyPresets, type EndingId } from "./story_interactions";
 import { canAppendStoryEnding } from "./ending_length";
 import { translateSelectedStoryPrompt, leaveClassicStoryPrompt, shouldDetachClassicOnEdit } from "./story_language";
@@ -573,9 +573,11 @@ function App(){
     persistPending();
     const attempt=++loginAttempt.current;
     // Keep the current account and its sync workers intact if login fails.
-    if(!API||!await validateSession(API,token)||loginAttempt.current!==attempt)return false;
+    if(!API||loginAttempt.current!==attempt)return false;
     try{
+      // The authenticated owner lookup validates the session in the same request.
       const owner=await getAuthenticatedOwner(API,token);
+      if(loginAttempt.current!==attempt)return false;
       const remote=timeLimitEnabled?[]:await loadPrivateBooks(API,token);
       if(loginAttempt.current!==attempt)return false;
       aiRetry.current=null;

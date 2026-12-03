@@ -43,6 +43,8 @@ test("account verification uses fresh response before loading owner queue",async
   try{
     assert.equal(await getAuthenticatedOwner("https://preview.example","parent-secret"),"owner-123");
     assert.equal(options.cache,"no-store");
+    assert.equal(options.redirect,"error");
+    assert.equal(options.credentials,"omit");
     assert.equal(options.headers.Authorization,"Bearer parent-secret");
   }finally{globalThis.fetch=previous;}
 });
@@ -60,5 +62,26 @@ test("private write refuses redirect and does not retry the mutation",async()=>{
  try{
   await assert.rejects(updatePrivateReadingProgress("https://preview.example","parent-secret","book-1",2),/Redirect blocked/);
   assert.equal(calls,1);
+ }finally{globalThis.fetch=previous;}
+});
+
+
+test("login verifies the authenticated owner once before requesting the library",()=>{
+ const main=readFileSync(new URL("../src/main.tsx",import.meta.url),"utf8");
+ const login=main.slice(main.indexOf("const loginParent=async"),main.indexOf("const logoutParent="));
+ assert.equal((login.match(/getAuthenticatedOwner\(API,token\)/g)||[]).length,1);
+ assert.doesNotMatch(login,/validateSession\(/);
+ assert.match(login,/const owner=await getAuthenticatedOwner\(API,token\);\s*if\(loginAttempt.current!==attempt\)return false;\s*const remote=/);
+});
+
+test("owner lookup rejects revoked sessions and invalid owner responses without retry",async()=>{
+ const previous=globalThis.fetch;
+ try{
+  for(const response of [new Response(null,{status:401}),data({id:"__proto__"}),data({id:123})]){
+   let calls=0;
+   globalThis.fetch=async()=>{calls++;return response;};
+   await assert.rejects(getAuthenticatedOwner("https://preview.example","parent-secret"));
+   assert.equal(calls,1);
+  }
  }finally{globalThis.fetch=previous;}
 });

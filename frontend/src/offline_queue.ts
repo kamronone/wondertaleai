@@ -45,6 +45,8 @@ export async function getAuthenticatedOwner(api:string,token:string):Promise<str
  const response=await fetch(api+"/api/me",{
   cache:"no-store",
   headers:{Authorization:"Bearer "+token},
+  redirect:"error",
+  credentials:"omit",
   signal:AbortSignal.timeout(15000)
  });
  if(!response.ok)throw Error("Unable to verify account");
