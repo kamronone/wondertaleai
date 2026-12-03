@@ -63,3 +63,14 @@ test("reader mini-games load on demand with a local suspense boundary",()=>{
  assert.ok(main.includes('readerEndActivity==="game"&&<DeferredPanel'));
  assert.ok(main.includes('<StoryMiniGames pages={active.pages} lang={lang} storyLang={active.language||lang}/>'));
 });
+
+
+test("cartoon studio styles load with the deferred studio and stay in the offline activity cache",()=>{
+ const studio=read("../src/CartoonStudio.tsx");
+ const sw=read("../public/sw.js");
+ assert.ok(!main.includes('import "./cartoon-studio.css"'));
+ assert.ok(studio.includes('import "./cartoon-studio.css"'));
+ assert.ok(main.includes('React.lazy(()=>import("./CartoonStudio"))'));
+ assert.ok(sw.includes('(?:CartoonStudio|StoryMiniGames)-'));
+ assert.ok(sw.includes('if (activityAssets.length) await cache.addAll(activityAssets.map(name => "/assets/" + name))'));
+});

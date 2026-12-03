@@ -12,6 +12,7 @@ import {montageFrame,type MontageMotion} from "./montage_motion";
 import {createMontageBuffer} from "./montage_recording_buffer";
 import SessionMontageLibrary,{montageLibraryCopy,addSessionMontage,type SessionMontage} from "./SessionMontageLibrary";
 import {initialSceneEdits,moveScene,setSceneDuration,applySceneEdits,editedSceneSeconds,type ExportScene} from "./cartoon_scene_editor";
+import "./cartoon-studio.css";
 import "./cartoon-scene-editor.css";
 import CartoonNarration from "./CartoonNarration";
 import {prepareNarration,playNarration,prepareSceneNarrations,narrationSyncRate,NarrationTimingError,MAX_SCENE_NARRATION_SECONDS,MAX_SCENE_NARRATION_BYTES} from "./cartoon_narration";

@@ -38,7 +38,6 @@ import {StorySceneInteraction} from "./StorySceneInteraction";
 import {readFamilyReadingPreferences,saveFamilyReadingPreferences} from "./reader_family_preferences";
 import {readSiteTheme,saveSiteTheme,type SiteTheme} from "./site_theme";
 import "./site-appearance.css";
-import "./cartoon-studio.css";
 import {CharacterHotspot,characterHotspotForPage} from "./CharacterHotspot";
 import {BrickPassInteraction} from "./BrickPassInteraction";
 import {StoryGiftInteraction} from "./StoryGiftInteraction";
