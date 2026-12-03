@@ -18,7 +18,7 @@ test("final story page presents one set of optional activities",()=>{
 test("only the selected story activity shows its detailed panel",()=>{
   assert.match(app,/readerEndActivity==="ending"&&<div className="interactive-endings"/);
   assert.match(app,/readerEndActivity==="adventure"&&<StoryBranchQuest/);
-  assert.match(app,/readerEndActivity==="game"&&<StoryMiniGames key=\{active\.id\+":"\+\(active\.language\|\|lang\)\} pages=\{active\.pages\}/);
+  assert.match(app,/readerEndActivity==="game"&&<DeferredPanel key=\{active\.id\+":"\+\(active\.language\|\|lang\)\} lang=\{lang\}><StoryMiniGames pages=\{active\.pages\} lang=\{lang\} storyLang=\{active\.language\|\|lang\}\/><\/DeferredPanel>/);
   assert.match(app,/page===active\.pages\.length-1&&familyReadingPreferences\.extraActivities&&!readerFocusMode&&!readerNightMode&&bedtimeUntil===null&&<section className="reader-finale"/);
 });
 
