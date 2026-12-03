@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {deflateSync,inflateSync} from "node:zlib";
+import {deflateSync,inflateSync,constants} from "node:zlib";
 import {mkdtemp,writeFile,readFile,rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
@@ -39,4 +39,22 @@ test("build optimizer reports real byte savings and leaves GIFs alone",async()=>
   assert.deepEqual(decoded(await readFile(join(dir,"page.png"))),pixels);
   assert.equal(await readFile(join(dir,"reaction.gif"),"utf8"),"GIF89a");
  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+
+test("alternative compression strategies never enlarge the image or alter the filtered stream",()=>{
+ const samples=[Buffer.alloc(pixels.length,0),Buffer.from(pixels.map((_,i)=>i%251)),Buffer.from(pixels.map((_,i)=>Math.floor(i/31)%256))];
+ for(const sample of samples){
+  // Keep each row's PNG filter byte valid.
+  for(let row=0;row<32;row++)sample[row*97]=0;
+  const compressed=deflateSync(sample,{level:9});
+  const original=Buffer.concat([signature,pngChunk("IHDR",header),metadata,pngChunk("IDAT",compressed),pngChunk("IEND",Buffer.alloc(0))]);
+  const result=optimizePng(original);
+  const best=Math.min(...[constants.Z_DEFAULT_STRATEGY,constants.Z_FILTERED,constants.Z_RLE].map(strategy=>deflateSync(sample,{level:9,strategy}).length));
+  assert.equal(result.length,original.length-compressed.length+best);
+  assert.ok(result.length<=original.length);
+  assert.deepEqual(decoded(result),sample);
+  assert.ok(result.includes(metadata));
+  assert.deepEqual(optimizePng(result),result);
+ }
 });

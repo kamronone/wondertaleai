@@ -1,6 +1,6 @@
 // Lossless recompression of public, static PNGs in dist only.
 // Preserve every non-IDAT chunk and the exact inflated filtered pixel stream.
-import {deflateSync,inflateSync} from "node:zlib";
+import {deflateSync,inflateSync,constants} from "node:zlib";
 import {readdir,readFile,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -35,7 +35,13 @@ export function optimizePng(input){
   const last=chunks.findLastIndex(c=>c.type==="IDAT");
   if(first<0||chunks.slice(first,last+1).some(c=>c.type!=="IDAT"))return input;
   const pixels=inflateSync(Buffer.concat(chunks.slice(first,last+1).map(c=>c.data)),{maxOutputLength:32*1024*1024});
-  const packed=deflateSync(pixels,{level:9});
+  // Try bounded alternative DEFLATE strategies on the same filtered bytes.
+  // Do not change filters, color depth, palette, metadata or decoded pixels.
+  let packed=deflateSync(pixels,{level:9});
+  for(const strategy of [constants.Z_FILTERED,constants.Z_RLE]){
+   const candidate=deflateSync(pixels,{level:9,strategy});
+   if(candidate.length<packed.length)packed=candidate;
+  }
   if(!inflateSync(packed,{maxOutputLength:32*1024*1024}).equals(pixels))return input;
   const output=Buffer.concat([signature,...chunks.slice(0,first).map(c=>c.raw),pngChunk("IDAT",packed),...chunks.slice(last+1).map(c=>c.raw)]);
   return output.length<input.length?output:input;
