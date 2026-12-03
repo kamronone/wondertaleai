@@ -134,10 +134,17 @@ async function serveClassicPage(request, pathname) {
   return response;
 }
 
+// Account-dependent variants must never enter or leave the shared public cache.
+function publicAssetVary(headers) {
+  const vary = (headers.get("Vary") || "").split(",").map(value => value.trim().toLowerCase());
+  return !vary.some(value => value === "*" || value === "cookie" || value === "authorization" || value === "proxy-authorization");
+}
+
 // Only complete, correctly typed public assets may enter the runtime shell cache.
 function cacheablePublicAsset(response, pathname, installedBuildAsset = false) {
   if (!response.ok || response.status !== 200 || response.type !== "basic" || response.redirected || response.headers.has("Content-Range")) return false;
   const headers = response.headers;
+  if (!publicAssetVary(headers)) return false;
   const policy = headers.get("Cache-Control") || "";
   if (/(?:^|,)\s*(?:private|no-store)(?:\s|=|,|$)/i.test(policy)) return false;
   // Exact hashed build files are explicitly installed into a versioned cache.

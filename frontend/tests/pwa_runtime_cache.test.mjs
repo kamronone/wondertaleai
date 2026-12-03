@@ -159,3 +159,20 @@ test("canonical hashed resource lookup handles Vary Origin but rejects private v
   await assert.rejects(harness({canonical,offline:true}).dispatch(url),/offline/);
  }
 });
+
+
+test("account-dependent Vary responses never enter or leave public runtime cache",async()=>{
+ for(const vary of ["Cookie","Authorization","Proxy-Authorization","*","Origin, cOoKiE","Accept-Encoding, Authorization"]){
+  const value=response("application/javascript",{headers:new Headers({"Content-Type":"application/javascript","Vary":vary})});
+  const online=harness({network:value});
+  assert.equal(await online.dispatch(),value);
+  assert.equal(online.writes.length,0);
+  await assert.rejects(harness({cached:value,offline:true}).dispatch(),/offline/);
+  await assert.rejects(harness({cached:value,offline:true}).dispatch("/assets/index-abc123xyz.js"),/offline/);
+ }
+ const publicVariant=response("application/javascript",{headers:new Headers({"Content-Type":"application/javascript","Vary":"Origin, Accept-Encoding"})});
+ const allowed=harness({network:publicVariant});
+ await allowed.dispatch();
+ assert.equal(allowed.writes.length,1);
+ assert.equal(await harness({cached:publicVariant,offline:true}).dispatch(),publicVariant);
+});
