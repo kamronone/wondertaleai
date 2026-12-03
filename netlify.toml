@@ -19,14 +19,16 @@ npm install --no-audit --no-fund && npm test && WT_NETLIFY_DEDUP=1 npm run build
 '''
 
 # Public frontend: block framing, MIME sniffing and referrer leakage.
-# Camera/microphone are not used by the current frontend; photo upload is disabled.
+# Local parent narration requires microphone access on this origin only.
+# Browser permission and the explicit recording consent remain mandatory.
+# Camera, location and payment APIs remain blocked.
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
     Referrer-Policy = "no-referrer"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    Permissions-Policy = "camera=(), microphone=(self), geolocation=(), payment=()"
 
 # Keep legacy public illustration URLs compatible with the deduplicated build.
 [[redirects]]

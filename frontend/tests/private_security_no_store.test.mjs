@@ -33,3 +33,16 @@ test("billing admin requests refuse redirects",()=>{
  const dashboard=readFileSync(new URL("../src/BillingDashboard.tsx",import.meta.url),"utf8");
  assert.match(dashboard,/cache:"no-store",signal:controller.signal,redirect:"error"/);
 });
+
+
+test("Netlify permits local narration without opening other sensitive device APIs",()=>{
+ const config=readFileSync(new URL("../../netlify.toml",import.meta.url),"utf8");
+ const narration=readFileSync(new URL("../src/CartoonNarration.tsx",import.meta.url),"utf8");
+ assert.match(config,/Permissions-Policy = "camera=\(\), microphone=\(self\), geolocation=\(\), payment=\(\)"/);
+ assert.match(config,/X-Frame-Options = "DENY"/);
+ assert.match(config,/Referrer-Policy = "no-referrer"/);
+ assert.match(narration,/!consent\|\|disabled\|\|document.hidden/);
+ assert.match(narration,/getUserMedia\(\{audio:true,video:false\}\)/);
+ assert.match(narration,/stopNarrationTracks\(job.stream\)/);
+ assert.doesNotMatch(narration,/fetch\(|localStorage|sessionStorage|indexedDB/);
+});

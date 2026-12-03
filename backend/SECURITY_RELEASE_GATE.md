@@ -34,3 +34,18 @@ success. These are automated checks, not a penetration-test certification.
 - Confirm legal operator information, privacy/retention and refund policy.
 - Verify iPhone, Android and desktop. Do not equate CI success with real
   device or external security audit completion.
+
+
+## Local narration compatibility (2026-12-03)
+
+The original Netlify microphone prohibition conflicted with the studio's
+explicitly consented local voice recording. The frontend header now limits
+microphone access to self. The browser permission dialog, recording consent,
+visibility cancellation and track cleanup still apply. Camera, geolocation
+and payment APIs remain denied; framing and referrer protections remain.
+Regression checks cover the configuration and existing recording safeguards.
+Verify the actual deployed header and both allowed and denied microphone
+permissions on iPhone, Android and desktop before release. No browser/device
+verification or microphone recording was performed in this change.
+
+Reference: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy/microphone
