@@ -252,3 +252,52 @@ def test_subscription_renewal_at_period_boundary(db):
     assert reserve_generation(db,"alice","renewal_second_story",end)["remaining"]==59
     assert not reserve_generation(db,"alice","renewal_first_story",end)["may_start"]
     assert subscription_status(db,"bob",end)["plan"]=="free"
+
+
+def test_ai_quota_refund_and_renewal_end_to_end(db):
+    """Disposable PostgreSQL, simulated payments and AI outcomes only."""
+    from billing_quota_snapshot import quota_snapshot
+    from billing_refunds import request_refund, reconcile_refund
+    from billing_subscriptions import subscription_status
+    from uuid import UUID
+
+    now=datetime(2026,12,3,tzinfo=timezone.utc)
+    order=UUID(create_sandbox_order(db,"alice","plus","ai-lifecycle-order"))
+    assert confirm_sandbox_order(db,"alice",order,"ai-lifecycle-event","ai-lifecycle-tx",3900000,now)
+    first="ai_lifecycle_story_001"
+    assert reserve_generation(db,"alice",first,now)["may_start"] is True
+    assert quota_snapshot(db,"alice",now)["remaining"]==19
+    # Ambiguous provider outcome must retain the reservation and deny a retry.
+    assert settle_generation(db,"alice",first,"unknown") is False
+    assert quota_snapshot(db,"alice",now)["reserved"]==1
+    assert reserve_generation(db,"alice",first,now)["may_start"] is False
+    with pytest.raises(ValueError,match="service used or reserved"):
+        request_refund(db,"alice",order,3900000,"refund-while-reserved")
+    # Only a verified no-charge failure restores the allowance.
+    assert settle_generation(db,"alice",first,"confirmed_no_charge") is True
+    assert settle_generation(db,"alice",first,"confirmed_no_charge") is False
+    assert quota_snapshot(db,"alice",now)["remaining"]==20
+    assert reserve_generation(db,"alice",first,now)["may_start"] is False
+    with pytest.raises(ValueError,match="Conflicting terminal outcome"):
+        settle_generation(db,"alice",first,"saved")
+    pending=request_refund(db,"alice",order,3900000,"refund-first")
+    assert quota_snapshot(db,"alice",now)["refund_blocked"] is True
+    with pytest.raises(PermissionError,match="Full refund"):
+        reserve_generation(db,"alice","ai_lifecycle_story_002",now)
+    assert reconcile_refund(db,UUID(pending["id"]),succeeded=False)["state"]=="failed"
+    assert quota_snapshot(db,"alice",now)["remaining"]==20
+    second=request_refund(db,"alice",order,3900000,"refund-second")
+    result=reconcile_refund(db,UUID(second["id"]),succeeded=True)
+    assert result["order_state"]=="refunded"
+    assert subscription_status(db,"alice",now)["plan"]=="free"
+    assert quota_snapshot(db,"alice",now) is None
+    with pytest.raises(PermissionError,match="Active subscription"):
+        reserve_generation(db,"alice","ai_lifecycle_story_003",now)
+    renewed=create_sandbox_order(db,"alice","family","ai-lifecycle-renewal")
+    assert confirm_sandbox_order(db,"alice",renewed,"ai-renew-event","ai-renew-tx",7900000,now)
+    assert quota_snapshot(db,"alice",now)["remaining"]==60
+    assert reserve_generation(db,"alice",first,now)["may_start"] is False
+    assert reserve_generation(db,"alice","ai_lifecycle_story_004",now)["remaining"]==59
+    assert settle_generation(db,"alice","ai_lifecycle_story_004","saved") is True
+    assert quota_snapshot(db,"alice",now)["used"]==1
+    assert quota_snapshot(db,"bob",now) is None
