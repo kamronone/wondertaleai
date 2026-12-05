@@ -100,6 +100,7 @@ const FriendQuests=React.lazy(()=>import("./FriendQuests"));
 const MagicKingdom=React.lazy(()=>import("./MagicKingdom"));
 const WonderGift=React.lazy(()=>import("./WonderGift"));
 const WonderCollection=React.lazy(()=>import("./WonderCollection"));
+const WonderTasks=React.lazy(()=>import("./WonderTasks"));
 const CartoonStudio=React.lazy(()=>import("./CartoonStudio"));
 const CartoonReviewPanel=React.lazy(()=>import("./CartoonReviewPanel"));
 const PersonalBookStatus=React.lazy(()=>import("./PersonalBookStatus"));
@@ -1416,6 +1417,7 @@ function App(){
           <span className="continue-story-copy"><strong>{({ru:"Студия мультфильмов",uz:"Multfilm studiyasi",en:"Cartoon studio"} as const)[lang]}</strong><small>{({ru:"Мультфильмы по любимым сказкам",uz:"Sevimli ertaklaringiz asosidagi multfilmlar",en:"Films based on favorite stories"} as const)[lang]}</small></span>
           <ArrowRight size={19} aria-hidden="true"/>
         </button>
+        {import.meta.env.VITE_ENABLE_WONDERTASKS==="true"&&API&&privateToken&&(!timeLimitEnabled||libraryLoaded)&&<DeferredPanel lang={lang}><WonderTasks key={privateToken} api={API} session={privateToken} lang={lang}/></DeferredPanel>}
         {import.meta.env.VITE_ENABLE_WONDERCOLLECTION==="true"&&API&&privateToken&&(!timeLimitEnabled||libraryLoaded)&&<DeferredPanel lang={lang}><WonderCollection key={privateToken} api={API} session={privateToken} lang={lang}/></DeferredPanel>}
         {import.meta.env.VITE_ENABLE_WONDERGIFT==="true"&&API&&(!timeLimitEnabled||!privateToken||libraryLoaded)&&<DeferredPanel lang={lang}><WonderGift key={privateToken??"guest"} api={API} session={privateToken} lang={lang} onAccount={()=>setTab("account")}/></DeferredPanel>}
         {import.meta.env.VITE_ENABLE_MAGIC_KINGDOM==="true"&&API&&privateToken&&(!timeLimitEnabled||libraryLoaded)&&<DeferredPanel lang={lang}><MagicKingdom key={privateToken} api={API} session={privateToken} lang={lang}/></DeferredPanel>}

@@ -270,6 +270,10 @@ def init_schema():
             from wondergift import SCHEMA as GIFT_SCHEMA
             for statement in GIFT_SCHEMA:
                 sql(c,statement)
+        if APP_ENV in ("development","preview") and os.getenv("ENABLE_WONDERTASKS")=="true":
+            from wondertasks import SCHEMA as TASK_SCHEMA
+            for statement in TASK_SCHEMA:
+                sql(c,statement)
         c.commit()
 
 init_schema()
@@ -2288,3 +2292,8 @@ if APP_ENV in ("development","preview") and os.getenv("ENABLE_WONDERCOLLECTION")
     from wondercollection import build_collection_router
     app.include_router(build_collection_router(connection=connection,sql=sql,
         content_dependency=current_family_content))
+
+if APP_ENV in ("development","preview") and os.getenv("ENABLE_WONDERTASKS")=="true":
+    from wondertasks import build_tasks_router
+    app.include_router(build_tasks_router(connection=connection,sql=sql,is_pg=IS_PG,
+        content_dependency=current_family_content,session_id=_authenticated_session))
