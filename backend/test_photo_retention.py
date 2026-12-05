@@ -1,6 +1,6 @@
 import sqlite3
 import pytest
-from photo_retention import expire_owner_photo_data
+from photo_retention import expire_owner_photo_data, purge_owner_photo_data
 
 
 def sql(c, q, args=()):
@@ -62,4 +62,15 @@ def test_valid_data_and_rollback():
             raise RuntimeError('abort')
     assert c.execute("SELECT 1 FROM photo_mock_assets WHERE owner_id='a'").fetchone()
     assert c.execute("SELECT status FROM photo_illustration_requests WHERE id='a'").fetchone()==('pending_review',)
+    c.close()
+
+
+def test_explicit_purge_removes_all_derivatives_only_for_owner():
+    c=setup()
+    with c:
+        purge_owner_photo_data(c,sql,'a')
+        purge_owner_photo_data(c,sql,'a')
+    for table in ('photo_reference_temp','photo_mock_assets','photo_character_sheets','photo_character_pages'):
+        assert c.execute(f"SELECT owner_id FROM {table} ORDER BY owner_id").fetchall()==[('b',),('c',)]
+    assert c.execute("SELECT status FROM photo_illustration_requests WHERE id='a'").fetchone()==('cancelled',)
     c.close()

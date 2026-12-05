@@ -24,6 +24,7 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.responses import Response
 from admin_request_limiter import AdminRequestLimiter
+from telegram_admin_policy import admin_parent_ids, has_telegram_link
 from billing_domain import public_plans
 from private_illustration_media import normalize_private_illustration
 from private_photo_reference import MAX_UPLOAD_BYTES, normalize_private_reference_photo
@@ -380,11 +381,13 @@ if APP_ENV in ("development","preview") and os.getenv("ENABLE_FAMILY_CONTENT_GUA
 _admin_request_limiter = AdminRequestLimiter()
 
 def current_billing_admin(owner: str = Depends(current_parent)):
-    allowed = {value.strip() for value in os.getenv("BILLING_ADMIN_PARENT_IDS", "").split(",") if value.strip()}
+    allowed = admin_parent_ids()
     if not allowed or owner not in allowed:
         raise HTTPException(403, "Admin access required")
     with connection() as c:
         verified = sql(c, "SELECT verified_at FROM parent_email_status WHERE owner_id=?", (owner,)).fetchone()
+        if has_telegram_link(c,sql,owner,IS_PG):
+            raise HTTPException(403, "Unlink Telegram and sign in with password for admin access")
     if not verified or not verified[0]:
         raise HTTPException(403, "Admin access required")
     _admin_request_limiter.check()
@@ -401,9 +404,6 @@ if APP_ENV == "preview" and IS_PG and os.getenv("ENABLE_ADMIN_OVERVIEW", "").low
 
 
 # Preview account management is separately opt-in; it does not ban accounts.
-def admin_parent_ids():
-    return {value.strip() for value in os.getenv("BILLING_ADMIN_PARENT_IDS", "").split(",") if value.strip()}
-
 def current_account_admin(owner: str = Depends(current_parent)):
     current_billing_admin(owner)
     return owner
@@ -1518,9 +1518,7 @@ def update_external_photo_transfer_consent(body:ExternalPhotoTransferConsentRequ
                    "policy_version=excluded.policy_version,granted_at=NULL,revoked_at=excluded.revoked_at"),
                 (owner,PHOTO_EXTERNAL_TRANSFER_VERSION,now))
             # No previously consented reference may be reused after revocation.
-            sql(c,"DELETE FROM photo_reference_temp WHERE owner_id=?",(owner,))
-            sql(c,"DELETE FROM photo_mock_assets WHERE owner_id=?",(owner,))
-            sql(c,"UPDATE photo_illustration_requests SET status='cancelled' WHERE owner_id=? AND status='pending_review'",(owner,))
+            purge_owner_photo_data(c,sql,owner)
         c.commit()
     return {"agreed":body.agreed,"policy_version":PHOTO_EXTERNAL_TRANSFER_VERSION,
             "external_photo_processing_enabled":False}
@@ -1529,7 +1527,7 @@ def update_external_photo_transfer_consent(body:ExternalPhotoTransferConsentRequ
 PHOTO_REQUEST_POLICY_VERSION="photo-request-review-v1"
 
 
-from photo_retention import expire_owner_photo_data
+from photo_retention import expire_owner_photo_data, purge_owner_photo_data
 
 
 class PhotoIllustrationRequest(BaseModel):
@@ -1888,9 +1886,7 @@ def delete_photo_reference(owner:str=Depends(current_parent),authorization:str|N
     with connection() as c:
         if not lock_active_parent_session(c,sql,IS_PG,owner,sid,int(time.time())):
             raise HTTPException(401,"Invalid session")
-        sql(c,"DELETE FROM photo_reference_temp WHERE owner_id=?",(owner,))
-        sql(c,"DELETE FROM photo_mock_assets WHERE owner_id=?",(owner,))
-        sql(c,"UPDATE photo_illustration_requests SET status='cancelled' WHERE owner_id=? AND status='pending_review'",(owner,))
+        purge_owner_photo_data(c,sql,owner)
         c.commit()
     return Response(status_code=204)
 
@@ -1927,9 +1923,7 @@ def update_photo_consent(body:PhotoConsentRequest,owner:str=Depends(current_pare
                    "VALUES(?,?,NULL,?) ON CONFLICT(owner_id) DO UPDATE SET "
                    "policy_version=excluded.policy_version,granted_at=NULL,revoked_at=excluded.revoked_at"),
                 (owner,PHOTO_CONSENT_VERSION,now))
-            sql(c,"DELETE FROM photo_reference_temp WHERE owner_id=?",(owner,))
-            sql(c,"DELETE FROM photo_mock_assets WHERE owner_id=?",(owner,))
-            sql(c,"UPDATE photo_illustration_requests SET status='cancelled' WHERE owner_id=? AND status='pending_review'",(owner,))
+            purge_owner_photo_data(c,sql,owner)
             sql(c,("INSERT INTO photo_external_transfer_consent(owner_id,policy_version,granted_at,revoked_at) "
                    "VALUES(?,?,NULL,?) ON CONFLICT(owner_id) DO UPDATE SET "
                    "policy_version=excluded.policy_version,granted_at=NULL,revoked_at=excluded.revoked_at"),

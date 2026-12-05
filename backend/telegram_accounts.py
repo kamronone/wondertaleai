@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 from auth_transactions import lock_parent, lock_active_parent_session
 from telegram_security import LoginBudget
+from telegram_admin_policy import telegram_login_allowed
 from telegram_miniapp import validate_init_data, TelegramValidationError
 
 SCHEMA = (
@@ -106,12 +107,14 @@ def build_telegram_accounts_router(*, connection, sql, is_pg, secret, current_pa
         with connection() as c:
             row = sql(c, """SELECT l.credential_tag,p.password_hash FROM telegram_parent_links l
                 JOIN parents p ON p.id=l.owner_id WHERE l.owner_id=?""", (owner,)).fetchone()
-        active = bool(row and hmac.compare_digest(row[0], credential_tag(secret, owner, row[1])))
+        active = bool(telegram_login_allowed(owner) and row and hmac.compare_digest(row[0], credential_tag(secret, owner, row[1])))
         return {"linked": bool(row), "active": active}
 
     @router.post("/link")
     def link(body: LinkRequest, owner: str = Depends(current_parent),
              authorization: str | None = Header(default=None)):
+        if not telegram_login_allowed(owner):
+            raise HTTPException(403, "Administrative accounts use password sign-in only")
         proof = assertion(body.init_data)
         sid = session_id(authorization)
         expected_hash = confirm_password(owner, body.password)
@@ -146,6 +149,8 @@ def build_telegram_accounts_router(*, connection, sql, is_pg, secret, current_pa
         if not candidate:
             raise HTTPException(401, "Telegram sign-in unavailable; link account first")
         owner = candidate[0]
+        if not telegram_login_allowed(owner):
+            raise HTTPException(401, "Telegram sign-in unavailable; link account first")
         with connection() as c:
             parent = lock_parent(c, sql, is_pg, owner)
             link_row = sql(c, "SELECT credential_tag FROM telegram_parent_links WHERE owner_id=? AND telegram_key=?",

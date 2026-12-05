@@ -125,15 +125,16 @@ def claim_one(c,sql,is_pg,now):
     return row[0]
 
 def delivery(c,sql,secret,event_id,now):
-    row=sql(c,"""SELECT n.chat_id,n.language,o.score,o.owner_id,p.password_hash,n.credential_tag,l.credential_tag,q.catalog_id
+    row=sql(c,"""SELECT n.chat_id,n.language,o.score,o.owner_id,p.password_hash,n.credential_tag,l.credential_tag,q.catalog_id,l.telegram_key
        FROM quest_notification_outbox o JOIN quest_notification_prefs n ON n.owner_id=o.owner_id
        JOIN telegram_parent_links l ON l.owner_id=o.owner_id JOIN parents p ON p.id=o.owner_id
        JOIN story_friend_quests q ON q.code=o.quest_code
        WHERE o.id=? AND o.state='claimed' AND o.consent_id=n.consent_id
-       AND q.revoked=0 AND q.expires_at>? AND o.created_at>=?""",(event_id,now,now-TTL)).fetchone()
+       AND q.owner_id=o.owner_id AND q.revoked=0 AND q.expires_at>? AND o.created_at>=?""",(event_id,now,now-TTL)).fetchone()
     if not row:return None
     tag=credential_tag(secret,row[3],row[4])
     if not hmac.compare_digest(tag,row[5]) or not hmac.compare_digest(tag,row[6]) or not verified(c,sql,row[3]):
         return None
+    if not hmac.compare_digest(row[8],identity_key(secret,row[0])):return None
     if row[7] not in CATALOG_IDS:return None
     return {"chat_id":row[0],"text":format_message(row[2],row[1],row[7])}
