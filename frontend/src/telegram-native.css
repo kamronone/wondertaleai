@@ -1,0 +1,6 @@
+.wt-native-notice{margin:6px 12px;font-size:12px;line-height:1.4}
+.wt-native-fullscreen{display:flex;align-items:center;justify-content:center;min-width:40px;min-height:40px}
+html[data-telegram=true] .shell[data-adventure-hub=true] > main > .wt-adventure{box-sizing:border-box}
+@media(max-width:700px){
+ html[data-telegram=true] .shell[data-adventure-hub=true] > main > .mobile-tabbar{padding-left:max(8px,var(--wt-tg-safe-left,0px))!important;padding-right:max(8px,var(--wt-tg-safe-right,0px))!important}
+}

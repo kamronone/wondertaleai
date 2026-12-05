@@ -1,3 +1,4 @@
+import {nativeFeedback} from "./telegram_native";
 import {useEffect,useRef,useState} from "react";
 import {BookOpen,ChevronDown,Medal,CheckCircle2} from "lucide-react";
 import type {Lang} from "./i18n";
@@ -30,7 +31,7 @@ export default function WonderTasks({api,session,lang,embedded=false}:{api:strin
    const raw=await res.json();if(c.signal.aborted||active.current!==c)return;
    if(submit){
     const result=parseTaskResult(raw);if(!result)throw Error("Invalid result");
-    setData(result.task);setScore(result.score);setStarted(false);setChoice(null);setAnswers([]);attemptId.current=null;
+    setData(result.task);setScore(result.score);if(result.score>=2)nativeFeedback("success");setStarted(false);setChoice(null);setAnswers([]);attemptId.current=null;
    }else{
     const next=parseTask(raw);if(!next)throw Error("Invalid task");
     if(data&&next.day!==data.day)reset();setData(next);

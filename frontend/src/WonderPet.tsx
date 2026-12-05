@@ -1,3 +1,4 @@
+import {nativeFeedback} from "./telegram_native";
 import {useEffect,useRef,useState} from "react";
 import {Apple,Heart,Gamepad2,Star} from "lucide-react";
 import type {Lang} from "./i18n";
@@ -27,7 +28,7 @@ export default function WonderPet({api,session,lang}:{api:string;session:string;
    if(active.current===c&&!c.signal.aborted){
     setData(next);
     if(path==="/interact")window.dispatchEvent(new Event("wondertale:collection-refresh"));
-    if(path==="/interact"){retry.current=null;setReaction(v=>v+1);}
+    if(path==="/interact"){retry.current=null;setReaction(v=>v+1);nativeFeedback("light");}
    }
   }catch{if(active.current===c)setError(true);}
   finally{clearTimeout(timer);if(active.current===c){active.current=null;setBusy(false);}}
@@ -35,7 +36,7 @@ export default function WonderPet({api,session,lang}:{api:string;session:string;
  useEffect(()=>{void request();return()=>{active.current?.abort();active.current=null;};},[api,session]);
  const interact=(kind:Action)=>{
   if(!data||active.current)return;
-  if(data.counts[kind]>=5&&!retry.current){setReaction(v=>v+1);return;}
+  if(data.counts[kind]>=5&&!retry.current){setReaction(v=>v+1);nativeFeedback("light");return;}
   if(retry.current&&retry.current.kind!==kind)return;
   const action=retry.current??{kind,action_id:crypto.randomUUID()};
   retry.current=action;

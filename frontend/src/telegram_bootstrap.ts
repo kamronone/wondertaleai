@@ -4,6 +4,8 @@ type TelegramWebApp = {
   ready?: () => void;
   expand?: () => void;
   isVersionAtLeast?: (version: string) => boolean;
+  safeAreaInset?: { top: number; bottom: number; left: number; right: number };
+  viewportStableHeight?: number;
   contentSafeAreaInset?: { top: number; bottom: number; left: number; right: number };
   onEvent?: (event: string, callback: () => void) => void;
 };
@@ -15,10 +17,10 @@ function activate(): void {
   window.dispatchEvent(new Event("wondertale:telegram-ready"));
   try { app.ready?.(); app.expand?.(); } catch { /* Browser fallback remains usable. */ }
   const sync = () => {
-    const inset = app.contentSafeAreaInset;
-    if (!inset) return;
+    const content = app.contentSafeAreaInset;
+    const safe = app.safeAreaInset;
     for (const side of ["top", "bottom", "left", "right"] as const) {
-      const value = inset[side];
+      const value = Math.max(0, Number.isFinite(content?.[side])?content![side]:0, Number.isFinite(safe?.[side])?safe![side]:0);
       if (Number.isFinite(value)) document.documentElement.style.setProperty(
         "--wt-tg-safe-" + side, Math.max(0, Math.min(160, value)) + "px");
     }
@@ -26,6 +28,8 @@ function activate(): void {
   if (app.isVersionAtLeast?.("8.0")) {
     sync();
     app.onEvent?.("contentSafeAreaChanged", sync);
+    app.onEvent?.("safeAreaChanged", sync);
+    app.onEvent?.("fullscreenChanged", sync);
   }
 }
 

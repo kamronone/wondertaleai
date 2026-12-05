@@ -1,3 +1,4 @@
+import {shareInvitation,nativeFeedback} from "./telegram_native";
 import {useEffect,useRef,useState} from "react";
 import {ArrowRight,Star,Gift,Send,Trash2,ChevronDown,Trophy} from "lucide-react";
 import type {Lang} from "./i18n";
@@ -99,10 +100,7 @@ export default function FriendQuests({api,session,lang,onAccount,embedded=false}
  const share=(invite:Invitation)=>{
    const link=shareLink(invite.share_url,invite.code);
    if(!link)return;
-   const url="https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent(t.title+" ✨");
-   const app=(window as Window&{Telegram?:{WebApp?:{openTelegramLink?:(url:string)=>void}}}).Telegram?.WebApp;
-   if(app?.openTelegramLink&&telegramAssertion())app.openTelegramLink(url);
-   else window.open(url,"_blank","noopener,noreferrer");
+   shareInvitation(link,t.title+" ✨");
  };
  const viewResults=(invite:Invitation)=>run(async signal=>{
    const data=await request("/"+invite.code+"/results",signal);
@@ -125,7 +123,7 @@ export default function FriendQuests({api,session,lang,onAccount,embedded=false}
      const data=parseResult(await request("/"+code+"/attempts",signal,"POST",{
        attempt_id:attemptId.current,answers:picked,confirm_participation:true,share_answers:shareAnswers}));
      if(!data)throw Error("error");
-     if(!signal.aborted){setResult(data);setAnswers(picked);setChoice(null);window.dispatchEvent(new Event("wondertale:kingdom-refresh"));}
+     if(!signal.aborted){setResult(data);if(data.treasure_unlocked)nativeFeedback("success");setAnswers(picked);setChoice(null);window.dispatchEvent(new Event("wondertale:kingdom-refresh"));}
    });
  };
  if(!available)return embedded?<p role="status">{error?t[error]:t.loading}</p>:null;

@@ -96,6 +96,9 @@ import {voicesForStoryLanguage,preferredStoryVoice,parseStoredVoiceChoices,STORY
 import {DeferredPanel} from "./DeferredPanel";
 import {ADVENTURE_HUB_ENABLED,adventureLaunch,adventureTitle} from "./adventure_navigation";
 import "./adventure-hub.css";
+import {useTelegramNative} from "./telegram_native";
+import {Maximize,Minimize} from "lucide-react";
+import "./telegram-native.css";
 
 const StoryMiniGames=React.lazy(()=>import("./StoryMiniGames"));
 const FriendQuests=React.lazy(()=>import("./FriendQuests"));
@@ -1384,6 +1387,22 @@ function App(){
   };
 
   useEffect(()=>{if(timeGate.blocked){stopSpeech();ambiencePlayback.current?.stop();ambiencePlayback.current=null;setAmbienceOn(false);}},[timeGate.blocked]);
+  const nativeNavigationAllowed=!accountAction&&!(showOnboarding&&!privateToken)&&!timeGate.blocked;
+  const native=useTelegramNative({
+    theme:siteTheme,showBack:nativeNavigationAllowed&&tab!=="home",showSettings:nativeNavigationAllowed&&tab==="home",
+    settings:()=>setTab("account"),
+    back:()=>{
+      if(!nativeNavigationAllowed)return;
+      if(tab==="legal"){setTab(legalReturnTab);return;}
+      if(tab==="create"&&createStep>1){setCreateStep(current=>current===3?2:1);return;}
+      if(tab==="reader"){
+        if(editingPage&&!window.confirm(({ru:"Выйти без сохранения изменений?",uz:"Özgarişlarni saqlamasdan çiqilsinmi?",en:"Leave without saving changes?"} as const)[lang]))return;
+        stopSpeech();setEditingPage(false);setTab("library");return;
+      }
+      if(tab==="adventures"&&!window.confirm(({ru:"Вернуться на главную? Незавершённая игра может сброситься.",uz:"Boş sahifaga qaytilsinmi? Tugallanmagan öyin bekor bölişi mumkin.",en:"Return home? Unfinished play may be lost."} as const)[lang]))return;
+      setTab("home");
+    }
+  });
   const heading=(label:string,sub:string)=><div className="section-heading"><h2>{label}</h2><p>{sub}</p></div>;
   if(accountAction)return <AccountAction kind={accountAction.kind} token={accountAction.token} api={API} lang={lang} onDone={()=>{setAccountAction(null);setTab("home");}}/>;
   if(showOnboarding&&!privateToken)return <section className="welcome-screen" aria-label="WonderTale AI welcome" onTouchStart={onWelcomeTouchStart} onTouchMove={onWelcomeTouchMove} onTouchEnd={onWelcomeTouchEnd} onTouchCancel={onWelcomeTouchCancel} tabIndex={0} onKeyDown={event=>{const target=event.target;if(target instanceof HTMLElement&&target.closest("button, select, input, textarea, [role='button']"))return;if(event.key==="ArrowRight"){event.preventDefault();setOnboardingStep(current=>Math.min(2,current+1));}if(event.key==="ArrowLeft"){event.preventDefault();setOnboardingStep(current=>Math.max(0,current-1));}}}>
@@ -1407,8 +1426,9 @@ function App(){
     {tab==="account"?<ProfileHeader lang={lang} onLanguage={switchLang} onPrivacy={()=>openLegal("privacy")} siteTheme={siteTheme} onSiteTheme={changeSiteTheme}/>:
     <header className="topbar">
       <button type="button" className="brand" onClick={()=>setTab("home")} aria-label={t.backHome}><span className="brandmark"><img src="/icons/icon-192.png" alt="" /></span><span>Wonder<span className="brandaccent">Tale</span><small>AI STORY STUDIO</small></span></button>
-      <div className="header-actions"><button type="button" className="small-button" aria-label={({ru:"Профиль",uz:"Profil",en:"Profile"} as const)[lang]} onClick={()=>setTab("account")}><UserRound size={17} aria-hidden="true"/> <span>{({ru:"Профиль",uz:"Profil",en:"Profile"} as const)[lang]}</span></button></div>
+      <div className="header-actions">{native.available&&<button type="button" className="small-button wt-native-fullscreen" aria-label={native.fullscreen?({ru:"Выйти из полноэкранного режима",uz:"Töliq ekran rejimidan çiqiş",en:"Exit fullscreen"} as const)[lang]:({ru:"На весь экран",uz:"Töliq ekran",en:"Fullscreen"} as const)[lang]} onClick={native.toggle}>{native.fullscreen?<Minimize size={17}/>:<Maximize size={17}/>}</button>}<button type="button" className="small-button" aria-label={({ru:"Профиль",uz:"Profil",en:"Profile"} as const)[lang]} onClick={()=>setTab("account")}><UserRound size={17} aria-hidden="true"/> <span>{({ru:"Профиль",uz:"Profil",en:"Profile"} as const)[lang]}</span></button></div>
     </header>}
+    {native.fullscreenFailed&&<p className="wt-native-notice" role="status">{({ru:"Полноэкранный режим недоступен в этом клиенте.",uz:"Bu ilovada töliq ekran rejimi mavjud emas.",en:"Fullscreen is unavailable in this client."} as const)[lang]}</p>}
     {!isOnline&&<div className="offline-status-banner" role="status">
       {({ru:"Нет интернета. Сохранённые на устройстве сказки доступны, а AI и синхронизация временно не работают.",uz:"Internet yoq. Qurilmada saqlangan ertaklarni öqiş mumkin, AI va sinxronlaş vaqtinça işlamaydi.",en:"You're offline. Stories saved on this device remain available; AI and sync are paused."} as const)[lang]}
     </div>}

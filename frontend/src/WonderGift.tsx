@@ -1,3 +1,4 @@
+import {shareInvitation,nativeFeedback} from "./telegram_native";
 import {useEffect,useRef,useState} from "react";
 import {Gift,Send,ChevronDown,Trash2} from "lucide-react";
 import type {Lang} from "./i18n";
@@ -64,15 +65,13 @@ export default function WonderGift({api,session,lang,onAccount,embedded=false}:{
  });
  const share=(g:GiftData)=>{
   const link=safeGiftLink(g.share_url,g.code);if(!link)return;
-  const url="https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent(t.subtitle+" 🎁");
-  const app=(window as Window&{Telegram?:{WebApp?:{openTelegramLink?:(url:string)=>void}}}).Telegram?.WebApp;
-  if(app?.openTelegramLink&&telegramAssertion())app.openTelegramLink(url);else window.open(url,"_blank","noopener,noreferrer");
+  shareInvitation(link,t.subtitle+" 🎁");
  };
  const claim=()=>void run(async signal=>{
   if(!incoming)return;
   const d=await request("/"+incoming+"/claim",signal,"POST",{confirm_receive:true});
   if(!d||!giftKinds.includes(d.kind)||d.claimed!==true)throw Error("Invalid claim");
-  if(!signal.aborted){setPreview(d);window.dispatchEvent(new Event("wondertale:collection-refresh"));}
+  if(!signal.aborted){setPreview(d);nativeFeedback("success");window.dispatchEvent(new Event("wondertale:collection-refresh"));}
   await refresh(signal);
  });
  const remove=(g:GiftData)=>{if(!window.confirm(t.confirm))return;void run(async signal=>{await request("/"+g.code,signal,"DELETE");if(!signal.aborted)setSent(old=>old.filter(v=>v.code!==g.code));});};
