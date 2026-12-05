@@ -218,6 +218,10 @@ def init_schema():
         sql(c, "CREATE TABLE IF NOT EXISTS parent_email_status (owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, verified_at TEXT)")
         sql(c, "CREATE TABLE IF NOT EXISTS email_action_tokens (token_digest TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, purpose TEXT NOT NULL, expires_at INTEGER NOT NULL, used_at INTEGER, issued_at INTEGER NOT NULL)")
         sql(c, "CREATE INDEX IF NOT EXISTS email_action_owner_idx ON email_action_tokens(owner_id,purpose,issued_at)")
+        if APP_ENV in ("development","preview") and os.getenv("ENABLE_TELEGRAM_AUTH")=="true":
+            from telegram_accounts import SCHEMA as TELEGRAM_SCHEMA
+            for statement in TELEGRAM_SCHEMA:
+                sql(c,statement)
         sql(c, "CREATE TABLE IF NOT EXISTS children (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, nickname TEXT NOT NULL, age INTEGER NOT NULL, created_at TEXT NOT NULL)")
         sql(c, "CREATE INDEX IF NOT EXISTS children_owner_idx ON children(owner_id)")
         if APP_ENV in ("development","preview") and os.getenv("ENABLE_PARENT_PIN","false").lower()=="true":
@@ -2211,3 +2215,12 @@ def _delete_account_locked(owner,sid,expected_hash):
         sql(c,"DELETE FROM login_attempts WHERE email_key=?",(_email_key(row[0]),))
         sql(c,"DELETE FROM parents WHERE id=?",(owner,))
         c.commit()
+
+# Opt-in isolated Telegram identity linking; ordinary site auth stays unchanged.
+if APP_ENV in ("development","preview") and os.getenv("ENABLE_TELEGRAM_AUTH")=="true":
+    from telegram_accounts import build_telegram_accounts_router
+    app.include_router(build_telegram_accounts_router(
+        connection=connection, sql=sql, is_pg=IS_PG, secret=SECRET,
+        current_parent=current_parent, session_id=_authenticated_session,
+        password_matches=password_matches, reserve_login=_reserve_login,
+        make_token=make_token))
