@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from auth_transactions import lock_active_parent_session
 from telegram_accounts import identity_key, credential_tag, verified
 from telegram_miniapp import validate_init_data, TelegramValidationError
-from story_friend_quest_catalog import TITLES
+from story_friend_quest_catalog import QUEST_ID, CATALOG_IDS, title_for
 
 SCHEMA = (
     """CREATE TABLE IF NOT EXISTS quest_notification_prefs (
@@ -45,9 +45,9 @@ def enqueue_result(c,sql,owner,code,participant,attempt,score,now):
         (str(uuid.uuid4()),code,participant,attempt,pref[0],score,now,owner,pref[0]))
     return cursor.rowcount==1
 
-def format_message(score,language):
+def format_message(score,language,catalog_id=QUEST_ID):
     if type(score) is not int or not 0<=score<=10:raise ValueError("Invalid score")
-    title=TITLES.get(language,TITLES["uz"])
+    title=title_for(catalog_id,language)
     if language=="ru":return f"✨ Новый результат квеста «{title}»!\n⭐ {score}/10\nПодробности в WonderTale."
     if language=="en":return f"✨ New result for {title}!\n⭐ {score}/10\nSee details in WonderTale."
     return f"✨ {title}: yangi natija!\n⭐ {score}/10\nTafsilotlar WonderTale’da."
@@ -125,7 +125,7 @@ def claim_one(c,sql,is_pg,now):
     return row[0]
 
 def delivery(c,sql,secret,event_id,now):
-    row=sql(c,"""SELECT n.chat_id,n.language,o.score,o.owner_id,p.password_hash,n.credential_tag,l.credential_tag
+    row=sql(c,"""SELECT n.chat_id,n.language,o.score,o.owner_id,p.password_hash,n.credential_tag,l.credential_tag,q.catalog_id
        FROM quest_notification_outbox o JOIN quest_notification_prefs n ON n.owner_id=o.owner_id
        JOIN telegram_parent_links l ON l.owner_id=o.owner_id JOIN parents p ON p.id=o.owner_id
        JOIN story_friend_quests q ON q.code=o.quest_code
@@ -135,4 +135,5 @@ def delivery(c,sql,secret,event_id,now):
     tag=credential_tag(secret,row[3],row[4])
     if not hmac.compare_digest(tag,row[5]) or not hmac.compare_digest(tag,row[6]) or not verified(c,sql,row[3]):
         return None
-    return {"chat_id":row[0],"text":format_message(row[2],row[1])}
+    if row[7] not in CATALOG_IDS:return None
+    return {"chat_id":row[0],"text":format_message(row[2],row[1],row[7])}

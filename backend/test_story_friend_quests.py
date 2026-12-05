@@ -1,6 +1,6 @@
 import unittest
 import sqlite3
-from story_friend_quest_catalog import QUESTIONS, public_questions, score_answers
+from story_friend_quest_catalog import CATALOG, QUESTIONS, public_questions, score_answers
 from story_friend_quests import SCHEMA
 
 class QuestTests(unittest.TestCase):
@@ -13,6 +13,17 @@ class QuestTests(unittest.TestCase):
             q = public_questions(lang)
             self.assertEqual(len(q), 10)
             self.assertTrue(all(set(item)=={"id","text","options"} and len(item["options"])==3 for item in q))
+
+    def test_versioned_catalogs(self):
+        self.assertEqual(len(CATALOG),4)
+        for catalog_id, item in CATALOG.items():
+            answers=[row[3] for row in item["rows"]]
+            self.assertEqual(len(answers),10)
+            self.assertEqual(score_answers(answers,catalog_id),10)
+            for lang in ("uz","ru","en"):
+                questions=public_questions(lang,catalog_id)
+                self.assertEqual(len(questions),10)
+                self.assertTrue(all(len(q["options"])==3 and "answer" not in q for q in questions))
 
     def test_invalid_answers(self):
         for values in ([0]*9, [3]*10, [True]*10, ["0"]*10, [0]*11):

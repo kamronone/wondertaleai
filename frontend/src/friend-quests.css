@@ -31,3 +31,11 @@
 .wt-quest-invites article,.wt-quest-details details{display:grid;gap:8px;border:1px solid var(--profile-line,#e4d3f6);border-radius:12px;padding:10px;overflow-wrap:anywhere}
 .wt-quest-details ol{font-size:13px;padding-left:20px}
 .wt-quest-error{color:#a52b4a;font-size:13px}
+
+.wt-quest-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.wt-quest-catalog button{display:flex;align-items:center;gap:6px;min-height:58px;min-width:0;padding:6px;border:1px solid var(--profile-line,#e4d3f6);border-radius:11px;background:transparent;color:inherit;text-align:left}
+.wt-quest-catalog button[aria-pressed=true]{background:#eee1ff;color:#39225d;border-color:#9466c4}
+.wt-quest-catalog img{width:40px;height:40px;object-fit:cover;border-radius:8px;flex:none}
+.wt-quest-catalog strong{flex:1;min-width:0;font-size:12px;overflow-wrap:anywhere}
+.wt-quest-catalog small{font-size:11px}
+@media(max-width:340px){.wt-quest-catalog{grid-template-columns:1fr}}

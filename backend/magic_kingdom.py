@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from auth_transactions import lock_active_parent_session
 
 ITEMS={"garden":2,"fountain":3,"dragon":5}
-CATALOG_IDS={"three-pigs-v1"}
+from story_friend_quest_catalog import CATALOG_IDS
 SCHEMA=(
     """CREATE TABLE IF NOT EXISTS kingdom_wallets (
         owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE,

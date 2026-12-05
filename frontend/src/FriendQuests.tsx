@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from "react";
 import {ArrowRight,Star,Gift,Send,Trash2,ChevronDown,Trophy} from "lucide-react";
 import type {Lang} from "./i18n";
 import {telegramAssertion} from "./telegram_account";
-import {questCode,launchQuestCode,shareLink,parseQuest,parseResult,parseInvites,type Quest,type QuestResult,type Invitation} from "./friend_quest_contract";
+import {questCode,launchQuestCode,shareLink,parseQuest,parseResult,parseInvites,parseCatalog,type CatalogId,type CatalogItem,type Quest,type QuestResult,type Invitation} from "./friend_quest_contract";
 import "./friend-quests.css";
 import QuestNotificationSettings from "./QuestNotificationSettings";
 
@@ -26,6 +26,11 @@ export default function FriendQuests({api,session,lang,onAccount}:Props){
  const [open,setOpen]=useState(()=>Boolean(currentLaunch()));
  const [consent,setConsent]=useState(false),[joined,setJoined]=useState(false),[shareAnswers,setShareAnswers]=useState(false);
  const [invites,setInvites]=useState<Invitation[]>([]);
+ const [catalog,setCatalog]=useState<CatalogItem[]>([]);
+ const [selected,setSelected]=useState<CatalogId>("three-pigs-v1");
+ const selectedStory=catalog.find(item=>item.id===selected);
+ const titleFor=(id:CatalogId)=>catalog.find(item=>item.id===id)?.title??id;
+ const coverFor=(id:CatalogId)=>id==="kolobok-v1"?null:"/images/classics/"+id.replace(/-v1$/,"")+"/pages/page-1.png";
  const [code,setCode]=useState<string|null>(null),[quest,setQuest]=useState<Quest|null>(null);
  const [result,setResult]=useState<QuestResult|null>(null),[answers,setAnswers]=useState<number[]>([]),[choice,setChoice]=useState<number|null>(null);
  const [busy,setBusy]=useState(false),[error,setError]=useState<"error"|"unavailable"|null>(null);
@@ -73,7 +78,7 @@ export default function FriendQuests({api,session,lang,onAccount}:Props){
    const abort=new AbortController();
    const timer=setTimeout(()=>abort.abort(),8000);
    request("/catalog?language="+lang,abort.signal).then(data=>{
-     if(!abort.signal.aborted)setAvailable(Array.isArray(data)&&data.some(x=>x?.id==="three-pigs-v1"));
+     if(!abort.signal.aborted){const items=parseCatalog(data);setCatalog(items);setAvailable(items.length>0);setSelected(old=>items.some(item=>item.id===old)?old:items[0]?.id??"three-pigs-v1");}
    }).catch(()=>{}).finally(()=>clearTimeout(timer));
    return ()=>{clearTimeout(timer);abort.abort();};
  },[api,session,lang]);
@@ -85,8 +90,8 @@ export default function FriendQuests({api,session,lang,onAccount}:Props){
    });
  },[available,open,session,launch,lang]);
  const create=()=>run(async signal=>{
-   const row=await request("",signal,"POST",{catalog_id:"three-pigs-v1",confirm_share:true});
-   if(!row||!questCode(row.code)||!shareLink(row.share_url,row.code))throw Error("error");
+   const row=await request("",signal,"POST",{catalog_id:selected,confirm_share:true});
+   if(!row||row.catalog_id!==selected||!questCode(row.code)||!shareLink(row.share_url,row.code))throw Error("error");
    if(signal.aborted)return;
    setConsent(false);
    setInvites(old=>[{...row,attempt_count:0},...old.filter(i=>i.code!==row.code)].slice(0,10));
@@ -153,13 +158,13 @@ export default function FriendQuests({api,session,lang,onAccount}:Props){
          <button type="button" className="primary-button" disabled={choice===null||busy} onClick={next}>{answers.length===9?t.finish:t.next}</button>
        </>}
       </div>:<>
-       <div className="wt-quest-cover"><img src="/images/classics/three-pigs/pages/page-1.png" alt="" loading="lazy" width={64} height={64}/><div><strong>{t.story}</strong><small>{t.subtitle}</small></div></div>
+       <div className="wt-quest-catalog">{catalog.map(item=><button key={item.id} type="button" disabled={busy} aria-pressed={selected===item.id} onClick={()=>{setSelected(item.id);setConsent(false);}}>{coverFor(item.id)?<img src={coverFor(item.id)??undefined} alt="" loading="lazy" width={48} height={48}/>:<span aria-hidden="true">🍞</span>}<strong>{item.title}</strong><small>{item.question_count}</small></button>)}</div>
        <div className="wt-quest-controls"><label><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/><span>{t.consent}</span></label>
-       <button type="button" className="primary-button" disabled={!consent||busy} onClick={()=>void create()}>{t.create}</button></div>
+       <button type="button" className="primary-button" disabled={!consent||busy||!selectedStory} onClick={()=>void create()}>{t.create}</button></div>
       </>}
       {!quest&&<QuestNotificationSettings api={api} session={session} lang={lang}/>}
       {!quest&&invites.length>0&&<div className="wt-quest-invites"><h3>{t.mine}</h3>{invites.map(invite=><article key={invite.code}>
-       <strong>{t.story}</strong><small>{t.attempts}: {invite.attempt_count} · {t.expired}: {new Date(invite.expires_at*1000).toLocaleDateString(lang==="uz"?"uz-Latn":lang)}</small>
+       <strong>{titleFor(invite.catalog_id)}</strong><small>{t.attempts}: {invite.attempt_count} · {t.expired}: {new Date(invite.expires_at*1000).toLocaleDateString(lang==="uz"?"uz-Latn":lang)}</small>
        <button type="button" className="primary-button" disabled={busy} onClick={()=>share(invite)}><Send size={16}/>{t.share}</button>
        <div className="wt-quest-actions"><button type="button" className="secondary-button" disabled={busy} onClick={()=>void viewResults(invite)}>{t.answers}</button><button type="button" className="secondary-button" disabled={busy} onClick={()=>remove(invite)}><Trash2 size={16}/>{t.remove}</button></div>
       </article>)}</div>}

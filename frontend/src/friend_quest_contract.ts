@@ -1,6 +1,18 @@
+export const catalogIds=["three-pigs-v1","red-hood-v1","cinderella-v1","kolobok-v1"] as const;
+export type CatalogId=typeof catalogIds[number];
+export type CatalogItem={id:CatalogId;title:string;question_count:10};
+export function isCatalogId(id:unknown):id is CatalogId{return typeof id==="string"&&catalogIds.some(x=>x===id);}
+export function parseCatalog(value:unknown):CatalogItem[]{
+ if(!Array.isArray(value))throw Error("Invalid catalog");
+ const ids=new Set<string>();
+ return value.filter((v):v is CatalogItem=>{
+  if(!v||!isCatalogId(v.id)||typeof v.title!=="string"||v.question_count!==10||ids.has(v.id))return false;
+  ids.add(v.id);return true;
+ });
+}
 export type Question={id:number;text:string;options:string[]};
 export type Quest={title:string;questions:Question[];attempts_remaining:number};
-export type Invitation={code:string;catalog_id:string;expires_at:number;attempt_count:number;share_url:string};
+export type Invitation={code:string;catalog_id:CatalogId;expires_at:number;attempt_count:number;share_url:string};
 export type QuestResult={score:number;total:10;stars:number;treasure_unlocked:boolean;attempts_remaining:number};
 export function questCode(value:unknown):string|null{
  return typeof value==="string"&&/^[A-Za-z0-9_-]{32}$/.test(value)?value:null;
@@ -36,6 +48,6 @@ export function parseResult(value:unknown):QuestResult|null{
 }
 export function parseInvites(value:unknown):Invitation[]{
  if(!Array.isArray(value))throw Error("Invalid invites");
- return value.filter((x):x is Invitation=>Boolean(x&&questCode(x.code)&&x.catalog_id==="three-pigs-v1"&&
+ return value.filter((x):x is Invitation=>Boolean(x&&questCode(x.code)&&isCatalogId(x.catalog_id)&&
  Number.isInteger(x.expires_at)&&Number.isInteger(x.attempt_count)&&x.attempt_count>=0&&shareLink(x.share_url,x.code)));
 }

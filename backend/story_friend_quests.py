@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, StrictInt
 from typing import Literal
 from auth_transactions import lock_active_parent_session
 from telegram_miniapp import quest_deep_link
-from story_friend_quest_catalog import QUEST_ID, TITLES, public_questions, score_answers
+from story_friend_quest_catalog import CATALOG, CATALOG_IDS, title_for, public_questions, score_answers
 
 QUEST_TTL = 7 * 86400
 MAX_ACTIVE = 10
@@ -34,7 +34,7 @@ SCHEMA = (
 )
 
 class CreateQuest(BaseModel):
-    catalog_id: Literal["three-pigs-v1"]
+    catalog_id: Literal["three-pigs-v1","red-hood-v1","cinderella-v1","kolobok-v1"]
     confirm_share: Literal[True]
 
 class SubmitAttempt(BaseModel):
@@ -72,7 +72,7 @@ def build_story_quests_router(*, connection, sql, is_pg, current_parent, session
             raise HTTPException(404, "Quest unavailable")
         row = sql(c, "SELECT owner_id,catalog_id,created_at,expires_at,revoked FROM story_friend_quests WHERE code=?" +
                   (suffix if lock else ""), (code,)).fetchone()
-        if not row or row[1] != QUEST_ID or (active and (row[4] or row[3] <= int(time.time()))):
+        if not row or row[1] not in CATALOG_IDS or (active and (row[4] or row[3] <= int(time.time()))):
             raise HTTPException(404, "Quest unavailable")
         return row
 
@@ -85,7 +85,7 @@ def build_story_quests_router(*, connection, sql, is_pg, current_parent, session
         enabled()
         with connection() as c:
             verified(c, owner)
-        return [{"id": QUEST_ID, "title": TITLES[language], "question_count": 10}]
+        return [{"id": item, "title": title_for(item,language), "question_count": 10} for item in CATALOG]
 
     @router.post("", status_code=201)
     def create(body: CreateQuest, owner: str=Depends(current_parent), authorization: str|None=Header(default=None)):
@@ -106,7 +106,7 @@ def build_story_quests_router(*, connection, sql, is_pg, current_parent, session
             sql(c, "INSERT INTO story_friend_quests(code,owner_id,catalog_id,created_at,expires_at) VALUES(?,?,?,?,?)",
                 (code, owner, body.catalog_id, now, now+QUEST_TTL))
             c.commit()
-        return {"code": code, "catalog_id": QUEST_ID, "expires_at": now+QUEST_TTL,
+        return {"code": code, "catalog_id": body.catalog_id, "expires_at": now+QUEST_TTL,
                 "share_url": quest_deep_link(username, code)}
 
     @router.get("/mine")
@@ -127,20 +127,16 @@ def build_story_quests_router(*, connection, sql, is_pg, current_parent, session
         enabled()
         with connection() as c:
             verified(c, owner)
-            quest(c, code)
+            row = quest(c, code)
             used = sql(c, "SELECT count(*) FROM story_friend_attempts WHERE quest_code=? AND participant_id=?",
                        (code, owner)).fetchone()[0]
-        return {"title":TITLES[language], "questions":public_questions(language),
+        return {"title":title_for(row[1],language), "questions":public_questions(language,row[1]),
                 "attempts_remaining":max(0,MAX_ATTEMPTS-used)}
 
     @router.post("/{code}/attempts")
     def submit(code: str, body: SubmitAttempt, owner: str=Depends(current_parent),
                authorization: str|None=Header(default=None)):
         enabled()
-        try:
-            score = score_answers(body.answers)
-        except ValueError:
-            raise HTTPException(422, "Invalid answers") from None
         sid = session_id(authorization)
         attempt_id = str(body.attempt_id)
         canonical = json.dumps(body.answers, separators=(",",":"))
@@ -148,6 +144,10 @@ def build_story_quests_router(*, connection, sql, is_pg, current_parent, session
         with connection() as c:
             lock_actor(c, owner, sid)
             quest_row = quest(c, code, lock=True)
+            try:
+                score = score_answers(body.answers,quest_row[1])
+            except ValueError:
+                raise HTTPException(422, "Invalid answers") from None
             existing = sql(c, """SELECT score,answer_json,share_answers FROM story_friend_attempts
                 WHERE quest_code=? AND participant_id=? AND attempt_id=?""", (code,owner,attempt_id)).fetchone()
             used = sql(c, "SELECT count(*) FROM story_friend_attempts WHERE quest_code=? AND participant_id=?",
@@ -164,7 +164,7 @@ def build_story_quests_router(*, connection, sql, is_pg, current_parent, session
                 VALUES(?,?,?,?,?,?,?)""", (code,owner,attempt_id,score,canonical,share,int(time.time())))
             if os.getenv("ENABLE_MAGIC_KINGDOM")=="true":
                 from magic_kingdom import credit_best_score
-                credit_best_score(c,sql,owner,QUEST_ID,score)
+                credit_best_score(c,sql,owner,quest_row[1],score)
             if os.getenv("ENABLE_QUEST_NOTIFICATIONS")=="true" and quest_row[0]!=owner:
                 from quest_notifications import enqueue_result
                 enqueue_result(c,sql,quest_row[0],code,owner,attempt_id,score,int(time.time()))
