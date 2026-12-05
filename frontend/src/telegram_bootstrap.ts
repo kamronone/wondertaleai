@@ -12,6 +12,7 @@ function activate(): void {
   const app = tg();
   if (!app?.initData) return;
   document.documentElement.dataset.telegram = "true";
+  window.dispatchEvent(new Event("wondertale:telegram-ready"));
   try { app.ready?.(); app.expand?.(); } catch { /* Browser fallback remains usable. */ }
   const sync = () => {
     const inset = app.contentSafeAreaInset;

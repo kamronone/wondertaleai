@@ -93,6 +93,11 @@ def build_telegram_accounts_router(*, connection, sql, is_pg, secret, current_pa
         if not verified(c, sql, owner):
             raise HTTPException(403, "Email confirmation required")
 
+    @router.get("/config")
+    def config():
+        check_enabled()
+        return {"enabled": True}
+
     @router.get("/status")
     def status(owner: str = Depends(current_parent)):
         check_enabled()

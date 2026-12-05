@@ -4,6 +4,7 @@ import type { Lang } from "./i18n";
 import { FamilyProfiles } from "./FamilyProfiles";
 import AccountDeletionPanel from "./AccountDeletionPanel";
 import { ParentReadingGuide } from "./ParentReadingGuide";
+import { TelegramAccountPanel } from "./TelegramAccountPanel";
 
 type Mode="login"|"register"|"forgot";
 type Props={
@@ -152,6 +153,7 @@ export function ParentAccount({lang,api,session,syncedCount,syncBusy,onLogin,onL
       <button type="submit" className="parent-account-primary" disabled={working||apiReady!==true||(mode==="register"&&!registrationEnabled)||(mode==="forgot"&&!recoveryEnabled)}>{working?t.loading:mode==="forgot"?t.sendLink:mode==="register"?t.register:t.login}</button>
       {mode==="login"?<button type="button" className="parent-account-textbtn" disabled={!recoveryEnabled} onClick={()=>{setMode("forgot");setError("");setNotice("");}}>{t.forgot}</button>:mode==="forgot"?<button type="button" className="parent-account-textbtn" onClick={()=>{setMode("login");setError("");setNotice("");}}>{t.back}</button>:null}
     </form>}
+  {import.meta.env.VITE_ENABLE_TELEGRAM==="true"&&api&&apiReady===true&&<TelegramAccountPanel key={session??"guest"} lang={lang} api={api} session={session} onLogin={onLogin} onLogout={onLogout}/>}
   {session&&api&&<AccountDeletionPanel key={session} lang={lang} available={apiReady===true&&!syncBusy} onDelete={onDeleteAccount}/>}
   {session&&api&&<FamilyProfiles key={session} api={api} session={session} lang={lang}/>}
   {session&&<details className="parent-account-reading-section">

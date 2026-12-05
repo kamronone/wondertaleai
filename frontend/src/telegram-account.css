@@ -1,0 +1,7 @@
+.wt-telegram-account{min-width:0}
+.wt-telegram-heading{display:flex;gap:9px;align-items:center;font-size:14px}
+.wt-telegram-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#e1f2ff;color:#1675ac;flex:none}
+.wt-telegram-account form{display:grid;gap:9px;min-width:0}
+.wt-telegram-account label.wt-telegram-consent{display:flex;align-items:flex-start;gap:8px;line-height:1.45;min-width:0}
+.wt-telegram-account label.wt-telegram-consent input{width:19px;height:19px;min-height:0;flex:0 0 19px;margin:2px 0 0;accent-color:#2481ba}
+.wt-telegram-account .parent-account-primary,.wt-telegram-account .parent-account-secondary{width:100%;min-width:0}
