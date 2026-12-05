@@ -218,6 +218,10 @@ def init_schema():
         sql(c, "CREATE TABLE IF NOT EXISTS parent_email_status (owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, verified_at TEXT)")
         sql(c, "CREATE TABLE IF NOT EXISTS email_action_tokens (token_digest TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, purpose TEXT NOT NULL, expires_at INTEGER NOT NULL, used_at INTEGER, issued_at INTEGER NOT NULL)")
         sql(c, "CREATE INDEX IF NOT EXISTS email_action_owner_idx ON email_action_tokens(owner_id,purpose,issued_at)")
+        if APP_ENV in ("development","preview") and os.getenv("ENABLE_STORY_QUESTS")=="true":
+            from story_friend_quests import SCHEMA as QUEST_SCHEMA
+            for statement in QUEST_SCHEMA:
+                sql(c,statement)
         if APP_ENV in ("development","preview") and os.getenv("ENABLE_TELEGRAM_AUTH")=="true":
             from telegram_accounts import SCHEMA as TELEGRAM_SCHEMA
             for statement in TELEGRAM_SCHEMA:
@@ -2224,3 +2228,10 @@ if APP_ENV in ("development","preview") and os.getenv("ENABLE_TELEGRAM_AUTH")=="
         current_parent=current_parent, session_id=_authenticated_session,
         password_matches=password_matches, reserve_login=_reserve_login,
         make_token=make_token))
+
+# Isolated curated friend quests. Off until the preview schema and privacy tests pass.
+if APP_ENV in ("development","preview") and os.getenv("ENABLE_STORY_QUESTS")=="true":
+    from story_friend_quests import build_story_quests_router
+    app.include_router(build_story_quests_router(
+        connection=connection, sql=sql, is_pg=IS_PG,
+        current_parent=current_parent, session_id=_authenticated_session))
