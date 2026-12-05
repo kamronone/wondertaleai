@@ -1,0 +1,7 @@
+# Quest result notification pilot
+
+Off by default. Isolated preview only; ENABLE_QUEST_NOTIFICATIONS=true requires ENABLE_TELEGRAM_AUTH and ENABLE_STORY_QUESTS. An explicitly consenting linked parent confirms their password and signed Telegram identity. A raw private chat ID is stored only for opted-in delivery; unlink, account deletion or disabling removes the preference and queued records by cascade. A credential change invalidates delivery. New friend attempt creates at most one outbox item in its own transaction; own attempts excluded. Messages contain curated story title and score only. Selected answers remain in the app when separately shared.
+
+Operator worker: from backend run python quest_notification_worker.py --apply on a trusted isolated preview host with correct bot token and DB. It processes up to 20 records per invocation. Claims committed before delivery; ambiguous outcomes are never automatically retried. A crash can leave claimed records, and opt-out cannot recall a message already in flight. No scheduler is provisioned, no live sending, no production migration. Daily cap is a best-effort queue bound, not a strict cross-quest concurrency guarantee. Before activation: real PostgreSQL concurrency and FK tests, strict global delivery caps, bot identity verification, worker deployment/schedule, monitoring for stale claims, retention cleanup, opt-out/blocked bot and real client verification. Do not activate against production until approved.
+
+Tests: python -m unittest test_quest_notifications. No test run claimed.

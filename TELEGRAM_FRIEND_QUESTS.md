@@ -1,0 +1,7 @@
+# Curated friend quest pilot
+
+Disabled by default; ENABLE_STORY_QUESTS=true only in development/isolated Preview. Two tables initialized by secure_main; no production migrations. First immutable catalog: Three Little Pigs, 10 questions, UZ/RU/EN. Existing verified parent accounts are required for invitation creation and participation (guest/child identity not implemented). Catalog and scoring remain server-side; no answer key in question response. Opaque random link expires in seven days; creator can revoke and erase attempts. Maximum 5 attempts per participant, 500 per quest, 10 active links, 20 creations per day. Attempt UUID makes exact retries idempotent, with transactional locks. Creator sees anonymous attempt scores and selected answers only when separately opted in. No custom text, usernames, child names, photos or personal book links. No messages sent.
+
+Endpoints under /api/story-quests: GET /catalog, POST root (catalog_id, confirm_share), GET /mine, GET /{code}, POST /{code}/attempts (attempt_id, answers, confirm_participation, share_answers), GET /{code}/results (owner), DELETE /{code} (owner).
+
+Pending: frontend for create/open/submit/results/retry/revoke, explicit privacy notices, Telegram share and signed start_param routing, verified bot, real PostgreSQL concurrency and route auth tests, expired-record retention cleanup, server-side rate limit review, notification preferences and queue. Scores and selected answers never leave this API until an explicit notification delivery design is approved. Tests included, not run in this commit.

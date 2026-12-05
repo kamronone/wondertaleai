@@ -1,0 +1,54 @@
+# Netlify configuration for the frontend-only WonderTale AI application.
+# Backend/API and secrets are intentionally not deployed from this configuration.
+[build]
+  base = "frontend"
+  command = "npm install --no-audit --no-fund && npm test && WT_NETLIFY_DEDUP=1 npm run build && npm run check:images:release"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Only the approved WonderTale pull-request preview may use the isolated API.
+# This URL is public configuration, never a provider key or database secret.
+[context.deploy-preview]
+  command = '''
+if [ "${CONTEXT:-}" = "deploy-preview" ] && [ "${SITE_ID:-}" = "d0b71d93-17e0-4d26-92eb-538baa052a15" ] && [ "${HEAD:-}" = "fix/private-book-access" ] && [ "${DEPLOY_PRIME_URL:-}" = "https://deploy-preview-1--wondertal.netlify.app" ]; then
+  export VITE_API_BASE="https://wondertaleai-api-preview-git-fix-pri-9ee0f9-kamronones-projects.vercel.app"
+fi
+npm install --no-audit --no-fund && npm test && WT_NETLIFY_DEDUP=1 npm run build && npm run check:images:release
+'''
+
+# Public frontend: block framing, MIME sniffing and referrer leakage.
+# Local parent narration requires microphone access on this origin only.
+# Browser permission and the explicit recording consent remain mandatory.
+# Camera, location and payment APIs remain blocked.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(self), geolocation=(), payment=()"
+
+# The assets directory contains Vite content-addressed output only.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Entry and worker must be revalidated to discover new deployments.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Keep legacy public illustration URLs compatible with the deduplicated build.
+[[redirects]]
+  from = "/images/classics/red-hood/watercolor/:page"
+  to = "/images/classics/red-hood/pages/:page"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

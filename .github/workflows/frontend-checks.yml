@@ -1,0 +1,67 @@
+name: WonderTale frontend checks
+
+on:
+  # GitHub-hosted runners currently fail before any job step executes.
+  # Avoid repeated billed/failed runs from iterative branch commits.
+  # Use workflow_dispatch until repository Actions access is restored.
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend-checks.yml'
+  workflow_dispatch:
+
+# Keep only the newest run for this working branch while deployment limits apply.
+concurrency:
+  group: wondertale-frontend-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install frontend dependencies
+        run: npm install --no-audit --no-fund
+      - name: Test story transfer and retry
+        run: npm test
+      - name: Typecheck, orthography and production build
+        run: npm run build
+      - name: Validate bundled classic PNGs (same as Netlify)
+        run: npm run check:images:release
+      - name: Verify built PWA distribution
+        run: npm run check:dist
+      - name: Install isolated Playwright browser test tools
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright
+          npx playwright install --with-deps chromium webkit
+      - name: Browser smoke against local build (no external APIs)
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/wt-preview.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/ > /dev/null
+          node scripts/browser-ui-smoke.mjs http://127.0.0.1:4173
+          node scripts/browser-pwa-offline.mjs http://127.0.0.1:4173
+      - name: Keep isolated preview build for troubleshooting
+        uses: actions/upload-artifact@v4
+        with:
+          name: wondertale-preview-dist
+          path: frontend/dist/
+          retention-days: 7
+          if-no-files-found: error
