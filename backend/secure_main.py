@@ -218,6 +218,10 @@ def init_schema():
         sql(c, "CREATE TABLE IF NOT EXISTS parent_email_status (owner_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, verified_at TEXT)")
         sql(c, "CREATE TABLE IF NOT EXISTS email_action_tokens (token_digest TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE, purpose TEXT NOT NULL, expires_at INTEGER NOT NULL, used_at INTEGER, issued_at INTEGER NOT NULL)")
         sql(c, "CREATE INDEX IF NOT EXISTS email_action_owner_idx ON email_action_tokens(owner_id,purpose,issued_at)")
+        if APP_ENV in ("development","preview") and os.getenv("ENABLE_QUEST_NOTIFICATIONS")=="true":
+            if os.getenv("ENABLE_TELEGRAM_AUTH")!="true" or os.getenv("ENABLE_STORY_QUESTS")!="true":
+                raise RuntimeError("Quest notifications require Telegram auth and story quests")
+            # FK dependencies are created below, so initialize notification schema after them.
         if APP_ENV in ("development","preview") and os.getenv("ENABLE_STORY_QUESTS")=="true":
             from story_friend_quests import SCHEMA as QUEST_SCHEMA
             for statement in QUEST_SCHEMA:
@@ -246,6 +250,10 @@ def init_schema():
             ensure_reading_owner_integrity(c,sql,IS_PG)
         if APP_ENV in ("development","preview") and os.getenv("ENABLE_API_QUERY_INDEXES","false").lower()=="true":
             ensure_query_indexes(c,sql)
+        if APP_ENV in ("development","preview") and os.getenv("ENABLE_QUEST_NOTIFICATIONS")=="true":
+            from quest_notifications import SCHEMA as NOTIFICATION_SCHEMA
+            for statement in NOTIFICATION_SCHEMA:
+                sql(c,statement)
         c.commit()
 
 init_schema()
@@ -2235,3 +2243,9 @@ if APP_ENV in ("development","preview") and os.getenv("ENABLE_STORY_QUESTS")=="t
     app.include_router(build_story_quests_router(
         connection=connection, sql=sql, is_pg=IS_PG,
         current_parent=current_parent, session_id=_authenticated_session))
+
+if APP_ENV in ("development","preview") and os.getenv("ENABLE_QUEST_NOTIFICATIONS")=="true":
+    from quest_notifications import build_notification_router
+    app.include_router(build_notification_router(connection=connection,sql=sql,is_pg=IS_PG,
+        secret=SECRET,current_parent=current_parent,session_id=_authenticated_session,
+        password_matches=password_matches,reserve_login=_reserve_login))

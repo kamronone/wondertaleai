@@ -147,7 +147,7 @@ def build_story_quests_router(*, connection, sql, is_pg, current_parent, session
         share = int(body.share_answers)
         with connection() as c:
             lock_actor(c, owner, sid)
-            quest(c, code, lock=True)
+            quest_row = quest(c, code, lock=True)
             existing = sql(c, """SELECT score,answer_json,share_answers FROM story_friend_attempts
                 WHERE quest_code=? AND participant_id=? AND attempt_id=?""", (code,owner,attempt_id)).fetchone()
             used = sql(c, "SELECT count(*) FROM story_friend_attempts WHERE quest_code=? AND participant_id=?",
@@ -162,6 +162,9 @@ def build_story_quests_router(*, connection, sql, is_pg, current_parent, session
             sql(c, """INSERT INTO story_friend_attempts
                 (quest_code,participant_id,attempt_id,score,answer_json,share_answers,created_at)
                 VALUES(?,?,?,?,?,?,?)""", (code,owner,attempt_id,score,canonical,share,int(time.time())))
+            if os.getenv("ENABLE_QUEST_NOTIFICATIONS")=="true" and quest_row[0]!=owner:
+                from quest_notifications import enqueue_result
+                enqueue_result(c,sql,quest_row[0],code,owner,attempt_id,score,int(time.time()))
             c.commit()
         return result(score, used+1)
 

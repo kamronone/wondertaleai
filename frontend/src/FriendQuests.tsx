@@ -4,6 +4,7 @@ import type {Lang} from "./i18n";
 import {telegramAssertion} from "./telegram_account";
 import {questCode,launchQuestCode,shareLink,parseQuest,parseResult,parseInvites,type Quest,type QuestResult,type Invitation} from "./friend_quest_contract";
 import "./friend-quests.css";
+import QuestNotificationSettings from "./QuestNotificationSettings";
 
 const copy={
  ru:{title:"Сказочные квесты",subtitle:"10 вопросов и волшебный сундук",story:"Три поросёнка",login:"Войти для участия",create:"Создать квест",share:"Отправить другу",mine:"Мои квесты",answers:"Результаты",remove:"Удалить квест",removeConfirm:"Удалить приглашение и все его результаты?",consent:"Я родитель или законный представитель. Приглашение содержит только общедоступные вопросы.",join:"Я согласен участвовать и передать создателю квеста мой результат без имени.",shareAnswers:"Также показать выбранные мной ответы",start:"Начать квест",next:"Далее",finish:"Завершить",retry:"Играть снова",perfect:"Сундук открыт!",done:"Квест завершён!",remaining:"Осталось попыток",attempts:"Попыток",loading:"Загрузка…",error:"Не удалось выполнить запрос. Попробуйте снова.",unavailable:"Квест недоступен или истёк.",close:"Закрыть",expired:"Действует до",noResults:"Пока никто не прошёл квест.",hidden:"Ответы не раскрыты",question:"Вопрос",newQuest:"Создать свой квест"},
@@ -156,6 +157,7 @@ export default function FriendQuests({api,session,lang,onAccount}:Props){
        <div className="wt-quest-controls"><label><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/><span>{t.consent}</span></label>
        <button type="button" className="primary-button" disabled={!consent||busy} onClick={()=>void create()}>{t.create}</button></div>
       </>}
+      {!quest&&<QuestNotificationSettings api={api} session={session} lang={lang}/>}
       {!quest&&invites.length>0&&<div className="wt-quest-invites"><h3>{t.mine}</h3>{invites.map(invite=><article key={invite.code}>
        <strong>{t.story}</strong><small>{t.attempts}: {invite.attempt_count} · {t.expired}: {new Date(invite.expires_at*1000).toLocaleDateString(lang==="uz"?"uz-Latn":lang)}</small>
        <button type="button" className="primary-button" disabled={busy} onClick={()=>share(invite)}><Send size={16}/>{t.share}</button>
