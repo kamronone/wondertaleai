@@ -260,6 +260,12 @@ def init_schema():
             from magic_kingdom import SCHEMA as KINGDOM_SCHEMA
             for statement in KINGDOM_SCHEMA:
                 sql(c,statement)
+        if APP_ENV in ("development","preview") and os.getenv("ENABLE_WONDERPET")=="true":
+            if os.getenv("ENABLE_MAGIC_KINGDOM")!="true":
+                raise RuntimeError("WonderPet requires magic kingdom")
+            from wonderpet import SCHEMA as PET_SCHEMA
+            for statement in PET_SCHEMA:
+                sql(c,statement)
         c.commit()
 
 init_schema()
@@ -2259,4 +2265,9 @@ if APP_ENV in ("development","preview") and os.getenv("ENABLE_QUEST_NOTIFICATION
 if APP_ENV in ("development","preview") and os.getenv("ENABLE_MAGIC_KINGDOM")=="true":
     from magic_kingdom import build_kingdom_router
     app.include_router(build_kingdom_router(connection=connection,sql=sql,is_pg=IS_PG,
+        content_dependency=current_family_content,session_id=_authenticated_session))
+
+if APP_ENV in ("development","preview") and os.getenv("ENABLE_WONDERPET")=="true":
+    from wonderpet import build_pet_router
+    app.include_router(build_pet_router(connection=connection,sql=sql,is_pg=IS_PG,
         content_dependency=current_family_content,session_id=_authenticated_session))

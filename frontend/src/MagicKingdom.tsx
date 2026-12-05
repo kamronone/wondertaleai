@@ -3,6 +3,7 @@ import {Castle,Star,Lock,CheckCircle2,ChevronDown} from "lucide-react";
 import type {Lang} from "./i18n";
 import {parseKingdom,type Kingdom,type ItemId} from "./kingdom_contract";
 import "./magic-kingdom.css";
+import WonderPet from "./WonderPet";
 
 const copy={
  ru:{title:"Моё королевство",subtitle:"Зарабатывай звёзды и украшай замок",stars:"Звёзды",garden:"Волшебный сад",fountain:"Фонтан желаний",dragon:"Маленький дракон",owned:"Открыто",unlock:"Открыть",hint:"Звёзды начисляются за улучшение лучшего результата каждой сказки.",error:"Не удалось обновить королевство. Проверьте подключение.",loading:"Загрузка…"},
@@ -48,6 +49,7 @@ export default function MagicKingdom({api,session,lang}:{api:string;session:stri
     {data.items.some(i=>i.id==="fountain"&&i.unlocked)&&<span className="wt-kingdom-fountain" aria-label={t.fountain}>⛲</span>}
     {data.items.some(i=>i.id==="dragon"&&i.unlocked)&&<img className="wt-kingdom-dragon" src="/images/create-dragon.png" alt={t.dragon} loading="lazy"/>}
    </div>
+   {import.meta.env.VITE_ENABLE_WONDERPET==="true"&&data.items.some(i=>i.id==="dragon"&&i.unlocked)&&<WonderPet api={api} session={session} lang={lang}/>}
    <p>{t.hint}</p>
    <div className="wt-kingdom-items">{data.items.map(i=><article key={i.id}>
     <span className="wt-kingdom-item-art" aria-hidden="true">{art[i.id]}</span><strong>{t[i.id]}</strong>
