@@ -11,9 +11,9 @@ const copy={
  en:{title:"My kingdom",subtitle:"Earn stars and decorate your castle",stars:"Stars",garden:"Magic garden",fountain:"Wishing fountain",dragon:"Little dragon",owned:"Unlocked",unlock:"Unlock",hint:"Earn stars by improving your best score for each story.",error:"Unable to update the kingdom. Check your connection.",loading:"Loading…"}
 } as const;
 const art={garden:"🌷",fountain:"⛲",dragon:"🐉"} as const;
-export default function MagicKingdom({api,session,lang}:{api:string;session:string;lang:Lang}){
+export default function MagicKingdom({api,session,lang,embedded=false}:{api:string;session:string;lang:Lang;embedded?:boolean}){
  const t=copy[lang];
- const [data,setData]=useState<Kingdom|null>(null),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(false);
+ const [data,setData]=useState<Kingdom|null>(null),[open,setOpen]=useState(embedded),[busy,setBusy]=useState(false),[error,setError]=useState(false);
  const active=useRef<AbortController|null>(null);
  const generation=useRef(0);
  async function request(item?:ItemId){
@@ -37,9 +37,9 @@ export default function MagicKingdom({api,session,lang}:{api:string;session:stri
   window.addEventListener("focus",refresh);
   return ()=>{generation.current++;active.current?.abort();active.current=null;window.removeEventListener("wondertale:kingdom-refresh",refresh);window.removeEventListener("focus",refresh);};
  },[api,session]);
- if(!data)return null;
+ if(!data)return embedded?<p role="status">{error?t.error:(t.loading)}</p>:null;
  return <section className="wt-kingdom" aria-label={t.title}>
-  <button type="button" className="wt-kingdom-heading" aria-expanded={open} onClick={()=>{setOpen(v=>!v);void request();}}>
+  <button type="button" className="wt-kingdom-heading" aria-expanded={open} disabled={embedded} onClick={()=>{setOpen(v=>!v);void request();}}>
    <span className="wt-kingdom-icon"><Castle size={21}/></span><span><strong>{t.title}</strong><small>{t.subtitle}</small></span><span className="wt-kingdom-balance"><Star size={16} fill="currentColor"/>{data.balance}</span><ChevronDown size={16}/>
   </button>
   {open&&<div className="wt-kingdom-body">

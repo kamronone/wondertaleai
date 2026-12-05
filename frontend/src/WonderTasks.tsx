@@ -8,9 +8,9 @@ const copy={
  uz:{title:"Kunning ertak vazifasi",subtitle:"Uç savol va esdalik nişoni",start:"Boşlaş",next:"Keyingi",finish:"Yakunlaş",again:"Qayta uriniş",done:"Vazifa bajarildi!",result:"Natija",remaining:"Qolgan urinişlar",badges:"Ertak nişonlari",note:"Istagan payt öynang. Bir kunni ötkazib yuboriş mukofotlarni yöq qilmaydi.",error:"Natijani saqlab bölmadi. Internetni tekşiring.",refresh:"Vazifa yangilandi. Yangi vazifani oçing.",question:"Savol",pass:"Uçta savoldan ikkita toğri javob nişonni oçadi."},
  en:{title:"Story task of the day",subtitle:"Three questions and a keepsake badge",start:"Start",next:"Next",finish:"Finish",again:"Try again",done:"Task complete!",result:"Result",remaining:"Attempts left",badges:"Story badges",note:"Play whenever you like. Missing a day never removes rewards.",error:"Unable to save the result. Check your connection.",refresh:"The task changed. Open the new one.",question:"Question",pass:"Two correct answers out of three unlock a badge."}
 } as const;
-export default function WonderTasks({api,session,lang}:{api:string;session:string;lang:Lang}){
+export default function WonderTasks({api,session,lang,embedded=false}:{api:string;session:string;lang:Lang;embedded?:boolean}){
  const t=copy[lang];
- const [data,setData]=useState<Task|null>(null),[open,setOpen]=useState(false),[started,setStarted]=useState(false);
+ const [data,setData]=useState<Task|null>(null),[open,setOpen]=useState(embedded),[started,setStarted]=useState(false);
  const [answers,setAnswers]=useState<number[]>([]),[choice,setChoice]=useState<number|null>(null),[score,setScore]=useState<number|null>(null);
  const [busy,setBusy]=useState(false),[error,setError]=useState<"error"|"refresh"|null>(null);
  const active=useRef<AbortController|null>(null),attemptId=useRef<string|null>(null);
@@ -45,11 +45,11 @@ export default function WonderTasks({api,session,lang}:{api:string;session:strin
   if(picks.length<3){setAnswers(picks);setChoice(null);return;}
   void request(true,picks);
  };
- if(!data)return null;
+ if(!data)return embedded?<p role="status">{error?t[error]:(({ru:"Загрузка…",uz:"Yuklanmoqda…",en:"Loading…"} as const)[lang])}</p>:null;
  const q=data.questions[answers.length];
  const count=data.badges.filter(b=>b.earned).length;
  return <section className="wt-tasks" aria-label={t.title}>
-  <button type="button" className="wt-tasks-heading" aria-expanded={open} onClick={()=>{setOpen(v=>!v);if(!open&&!started)void request();}}>
+  <button type="button" className="wt-tasks-heading" aria-expanded={open} disabled={embedded} onClick={()=>{setOpen(v=>!v);if(!open&&!started)void request();}}>
     <span className="wt-tasks-icon"><BookOpen size={21}/></span><span><strong>{t.title}</strong><small>{t.subtitle}</small></span>{data.completed&&<CheckCircle2 size={18}/>}<ChevronDown size={17}/>
   </button>
   {open&&<div className="wt-tasks-body">

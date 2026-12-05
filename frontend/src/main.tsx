@@ -94,6 +94,8 @@ import {readerParagraphs} from "./reader_paragraphs";
 import {voicesForStoryLanguage,preferredStoryVoice,parseStoredVoiceChoices,STORY_VOICE_STORAGE_KEY,STORY_SPEECH_LOCALE} from "./reader_voice_choices";
 
 import {DeferredPanel} from "./DeferredPanel";
+import {ADVENTURE_HUB_ENABLED,adventureLaunch,adventureTitle} from "./adventure_navigation";
+import "./adventure-hub.css";
 
 const StoryMiniGames=React.lazy(()=>import("./StoryMiniGames"));
 const FriendQuests=React.lazy(()=>import("./FriendQuests"));
@@ -101,6 +103,7 @@ const MagicKingdom=React.lazy(()=>import("./MagicKingdom"));
 const WonderGift=React.lazy(()=>import("./WonderGift"));
 const WonderCollection=React.lazy(()=>import("./WonderCollection"));
 const WonderTasks=React.lazy(()=>import("./WonderTasks"));
+const AdventureHub=React.lazy(()=>import("./AdventureHub"));
 const CartoonStudio=React.lazy(()=>import("./CartoonStudio"));
 const CartoonReviewPanel=React.lazy(()=>import("./CartoonReviewPanel"));
 const PersonalBookStatus=React.lazy(()=>import("./PersonalBookStatus"));
@@ -136,9 +139,20 @@ function App(){
     const match=window.location.hash.match(/^#legal\/(terms|privacy|copyright|parents)$/);
     return match?match[1] as LegalDocument:null;
   };
-  const [tab,setTab]=useState<"home"|"create"|"library"|"reader"|"account"|"cartoons"|"legal">(()=>readLegalHash()?"legal":"home");
+  const [tab,setTab]=useState<"home"|"create"|"library"|"reader"|"account"|"cartoons"|"adventures"|"legal">(()=>readLegalHash()?"legal":adventureLaunch()?"adventures":"home");
+  const launchHandled=useRef(false);
+  useEffect(()=>{
+    const route=()=>{
+      if(!launchHandled.current&&adventureLaunch()&&!readLegalHash()&&!accountAction){
+        launchHandled.current=true;
+        setTab(current=>current==="home"?"adventures":current);
+      }
+    };
+    route();window.addEventListener("wondertale:telegram-ready",route);
+    return ()=>window.removeEventListener("wondertale:telegram-ready",route);
+  },[]);
   const [legalDocument,setLegalDocument]=useState<LegalDocument>(()=>readLegalHash()||"terms");
-  const [legalReturnTab,setLegalReturnTab]=useState<"home"|"create"|"library"|"reader"|"account"|"cartoons">("home");
+  const [legalReturnTab,setLegalReturnTab]=useState<"home"|"create"|"library"|"reader"|"account"|"cartoons"|"adventures">("home");
   const [plansOpen,setPlansOpen]=useState(false);
   useEffect(()=>{if(tab!=="account")setPlansOpen(false);},[tab]);
   const openLegal=(document:LegalDocument)=>{
@@ -194,7 +208,7 @@ function App(){
   const [showOnboarding,setShowOnboarding]=useState(()=>{try{return localStorage.getItem("wondertale-onboarding-v1")!=="seen"}catch{return true}});
   const finishOnboarding=(destination:"home"|"account")=>{
     try{localStorage.setItem("wondertale-onboarding-v1","seen")}catch{/* Continue even when private browsing blocks storage. */}
-    setShowOnboarding(false);setTab(destination);
+    setShowOnboarding(false);setTab(destination==="home"&&adventureLaunch()?"adventures":destination);
   };
   const [lang,setLang]=useState<Lang>(getSavedLanguage);
   const [storyLang,setStoryLang]=useState<Lang>(getSavedLanguage);
@@ -609,7 +623,7 @@ function App(){
       setLibraryShelf("all");setLibraryAge("all");
     setLibraryQuery("");setLibrarySort("newest");setFavoritesOnly(false);
       libraryLoadedRef.current=!timeLimitEnabled;setLibraryLoaded(!timeLimitEnabled);setLibraryRefreshError(false);
-      setPrivateToken(token);setRemoteBooks(merged);setBooks(merged);setActive(null);setPage(0);setEditingPage(false);setPageDraft("");setError("");setSyncMessage("");setTab(timeLimitEnabled?"account":"home");
+      setPrivateToken(token);setRemoteBooks(merged);setBooks(merged);setActive(null);setPage(0);setEditingPage(false);setPageDraft("");setError("");setSyncMessage("");setTab(timeLimitEnabled?"account":adventureLaunch()?"adventures":"home");
       return true;
     }catch{return false;}
   };
@@ -1389,7 +1403,7 @@ function App(){
     </div>
   </section>;
   if(timeGate.blocked)return <div className="shell" data-site-theme={siteTheme}><FamilyTimeBlocked lang={lang} reason={timeGate.reason} onParent={()=>setTab("account")}/></div>;
-  return <div className="shell" data-site-theme={siteTheme}>
+  return <div className="shell" data-site-theme={siteTheme} data-adventure-hub={ADVENTURE_HUB_ENABLED?"true":undefined}>
     {tab==="account"?<ProfileHeader lang={lang} onLanguage={switchLang} onPrivacy={()=>openLegal("privacy")} siteTheme={siteTheme} onSiteTheme={changeSiteTheme}/>:
     <header className="topbar">
       <button type="button" className="brand" onClick={()=>setTab("home")} aria-label={t.backHome}><span className="brandmark"><img src="/icons/icon-192.png" alt="" /></span><span>Wonder<span className="brandaccent">Tale</span><small>AI STORY STUDIO</small></span></button>
@@ -1417,11 +1431,15 @@ function App(){
           <span className="continue-story-copy"><strong>{({ru:"Студия мультфильмов",uz:"Multfilm studiyasi",en:"Cartoon studio"} as const)[lang]}</strong><small>{({ru:"Мультфильмы по любимым сказкам",uz:"Sevimli ertaklaringiz asosidagi multfilmlar",en:"Films based on favorite stories"} as const)[lang]}</small></span>
           <ArrowRight size={19} aria-hidden="true"/>
         </button>
-        {import.meta.env.VITE_ENABLE_WONDERTASKS==="true"&&API&&privateToken&&(!timeLimitEnabled||libraryLoaded)&&<DeferredPanel lang={lang}><WonderTasks key={privateToken} api={API} session={privateToken} lang={lang}/></DeferredPanel>}
-        {import.meta.env.VITE_ENABLE_WONDERCOLLECTION==="true"&&API&&privateToken&&(!timeLimitEnabled||libraryLoaded)&&<DeferredPanel lang={lang}><WonderCollection key={privateToken} api={API} session={privateToken} lang={lang}/></DeferredPanel>}
-        {import.meta.env.VITE_ENABLE_WONDERGIFT==="true"&&API&&(!timeLimitEnabled||!privateToken||libraryLoaded)&&<DeferredPanel lang={lang}><WonderGift key={privateToken??"guest"} api={API} session={privateToken} lang={lang} onAccount={()=>setTab("account")}/></DeferredPanel>}
-        {import.meta.env.VITE_ENABLE_MAGIC_KINGDOM==="true"&&API&&privateToken&&(!timeLimitEnabled||libraryLoaded)&&<DeferredPanel lang={lang}><MagicKingdom key={privateToken} api={API} session={privateToken} lang={lang}/></DeferredPanel>}
-        {import.meta.env.VITE_ENABLE_STORY_QUESTS==="true"&&API&&<DeferredPanel lang={lang}><FriendQuests key={privateToken??"guest"} api={API} session={privateToken} lang={lang} onAccount={()=>setTab("account")}/></DeferredPanel>}
+        {ADVENTURE_HUB_ENABLED&&API&&<button type="button" className="continue-story-card wt-adventure-entry" onClick={()=>setTab("adventures")}>
+          <img src="/images/library-magic-castle.png" alt="" width={60} height={62} loading="lazy"/>
+          <span className="continue-story-copy"><strong>{adventureTitle[lang]}</strong><small>{({ru:"Квесты, королевство и подарки",uz:"Kvestlar, qirollik va sovğalar",en:"Quests, kingdom and gifts"} as const)[lang]}</small></span><ArrowRight size={19}/>
+        </button>}
+        {!ADVENTURE_HUB_ENABLED&&import.meta.env.VITE_ENABLE_WONDERTASKS==="true"&&API&&privateToken&&(!timeLimitEnabled||libraryLoaded)&&<DeferredPanel lang={lang}><WonderTasks key={privateToken} api={API} session={privateToken} lang={lang}/></DeferredPanel>}
+        {!ADVENTURE_HUB_ENABLED&&import.meta.env.VITE_ENABLE_WONDERCOLLECTION==="true"&&API&&privateToken&&(!timeLimitEnabled||libraryLoaded)&&<DeferredPanel lang={lang}><WonderCollection key={privateToken} api={API} session={privateToken} lang={lang}/></DeferredPanel>}
+        {!ADVENTURE_HUB_ENABLED&&import.meta.env.VITE_ENABLE_WONDERGIFT==="true"&&API&&(!timeLimitEnabled||!privateToken||libraryLoaded)&&<DeferredPanel lang={lang}><WonderGift key={privateToken??"guest"} api={API} session={privateToken} lang={lang} onAccount={()=>setTab("account")}/></DeferredPanel>}
+        {!ADVENTURE_HUB_ENABLED&&import.meta.env.VITE_ENABLE_MAGIC_KINGDOM==="true"&&API&&privateToken&&(!timeLimitEnabled||libraryLoaded)&&<DeferredPanel lang={lang}><MagicKingdom key={privateToken} api={API} session={privateToken} lang={lang}/></DeferredPanel>}
+        {!ADVENTURE_HUB_ENABLED&&import.meta.env.VITE_ENABLE_STORY_QUESTS==="true"&&API&&<DeferredPanel lang={lang}><FriendQuests key={privateToken??"guest"} api={API} session={privateToken} lang={lang} onAccount={()=>setTab("account")}/></DeferredPanel>}
         {continueBook&&<button type="button" className="continue-story-card" onClick={()=>openBook(continueBook)}>
           <StoryIllustration url={continueBook.pages[0]?.image_url||""} alt={continueBook.title} lazy/>
           <span className="continue-story-copy">
@@ -1454,6 +1472,9 @@ function App(){
         </section>
         <div className="features"><article><img className="feature-art" src="/images/features/recognizable-hero.png" alt="" loading="lazy" decoding="async"/><div className="feature-copy"><h3>{t.recognizable}</h3><p>{t.recognizableDesc}</p></div></article><article><img className="feature-art" src="/images/features/any-story.png" alt="" loading="lazy" decoding="async"/><div className="feature-copy"><h3>{t.anyStory}</h3><p>{t.anyStoryDesc}</p></div></article><article><img className="feature-art" src="/images/features/real-book.png" alt="" loading="lazy" decoding="async"/><div className="feature-copy"><h3>{t.realBook}</h3><p>{t.realBookDesc}</p></div></article></div>
       </>}
+      {tab==="adventures"&&ADVENTURE_HUB_ENABLED&&API&&(!timeLimitEnabled||!privateToken||libraryLoaded)&&<DeferredPanel lang={lang}>
+        <AdventureHub key={privateToken??"guest"} api={API} session={privateToken} lang={lang} onAccount={()=>setTab("account")}/>
+      </DeferredPanel>}
       {tab==="create"&&<section className="create-page create-reference-page">
         <div className="create-reference-hero"><div className="create-reference-hero-copy"><div className="section-heading"><h2>{({ru:"Создать сказку",uz:"Ertak yarating",en:"Create a story"} as const)[lang]}</h2><p>{({ru:"Превратим вашу идею в волшебную историю!",uz:"Öz ğoyangizdan sehrli ertak yarating!",en:"Turn your idea into a magical story!"} as const)[lang]}</p></div></div><img src="/images/create-hero-story.png" alt="" loading="eager" decoding="async" width={328} height={186}/></div>
         <div className="wizard-progress" role="group" aria-label={({ru:"Этапы создания сказки",uz:"Ertak yaratiş bosqiçlari",en:"Story creation steps"} as const)[lang]}>{([1,2,3] as const).map((step,index)=><React.Fragment key={step}>{index>0&&<span className="progress-line"/>}<span className={"progress-step"+(createStep===step?" active":"")+(createStep>step?" completed":"")} aria-current={createStep===step?"step":undefined}><span>{step}</span>{step===1?t.heroStep:step===2?t.storyStep:t.createBook}</span></React.Fragment>)}</div><form onSubmit={generate} className="form-card" noValidate>
@@ -1810,7 +1831,7 @@ function App(){
         </article>}
         <div className="pager"><button disabled={page===0} onClick={()=>setPage(p=>Math.max(0,p-1))}><ArrowLeft size={18}/> {t.back}</button><span className="pager-indicators" aria-label={t.page+" "+(page+1)+" "+t.of+" "+active.pages.length}><span className="pager-mobile-current" aria-live="polite">{page+1} / {active.pages.length}</span>{active.pages.length<=7?active.pages.map((_,i)=><button type="button" key={i} className={"dot "+(i===page?"active":"")} onClick={()=>setPage(i)} aria-label={t.page+" "+(i+1)} aria-current={i===page?"page":undefined}/>):<><button type="button" className="pager-jump" disabled={page===0} onClick={()=>setPage(0)} aria-label={t.page+" 1"}>1</button><span className="pager-current" aria-live="polite">{page+1} / {active.pages.length}</span><button type="button" className="pager-jump" disabled={page===active.pages.length-1} onClick={()=>setPage(active.pages.length-1)} aria-label={t.page+" "+active.pages.length}>{active.pages.length}</button></>}</span><button disabled={page===active.pages.length-1} onClick={()=>setPage(p=>Math.min(active.pages.length-1,p+1))}>{t.next} <ArrowRight size={18}/></button></div>
       </section>}
-      {tab==="home"&&(navigator as Navigator & {standalone?:boolean}).standalone!==true&&<section className="install-panel compact-install">
+      {tab==="home"&&document.documentElement.dataset.telegram!=="true"&&(navigator as Navigator & {standalone?:boolean}).standalone!==true&&<section className="install-panel compact-install">
         <div className="install-icon"><img src="/icons/icon-192.png" alt="WonderTale AI"/></div>
         <div className="compact-install-body"><h3>{t.installTitle}</h3><p>{t.installDesc}</p>
           <button className="install-guide-trigger" type="button" aria-expanded={showInstallGuide} onClick={()=>setShowInstallGuide(v=>!v)}>
@@ -1821,7 +1842,7 @@ function App(){
       </section>}
       {tab==="cartoons"&&import.meta.env.DEV&&import.meta.env.VITE_ENABLE_DEV_CARTOON_REVIEW==="true"&&privateToken&&API&&["localhost","127.0.0.1","[::1]"].includes(window.location.hostname)&&<DeferredPanel key={privateToken} lang={lang}><CartoonReviewPanel api={API} session={privateToken} lang={lang} books={remoteBooks}/></DeferredPanel>}
       {tab==="cartoons"&&<React.Suspense fallback={<p role="status">{({ru:"Загрузка студии…",uz:"Studiya yuklanmoqda…",en:"Loading studio…"} as const)[lang]}</p>}><CartoonStudio lang={lang} localBooks={privateToken?[]:books.filter(book=>isDemoBook(book as DemoBook))}/></React.Suspense>}
-      <nav className="mobile-tabbar" aria-label="WonderTale"><button type="button" aria-current={tab==="home"?"page":undefined} className={tab==="home"||tab==="cartoons"?"active":""} onClick={()=>setTab("home")}><Home size={20}/><span>{t.backHome}</span></button><button type="button" aria-current={tab==="library"||tab==="reader"?"page":undefined} className={tab==="library"||tab==="reader"?"active":""} onClick={()=>setTab("library")}><Library size={20}/><span>{t.library}</span></button><button type="button" aria-current={tab==="create"?"page":undefined} className={tab==="create"?"active":""} onClick={()=>openCreate()}><Plus size={21}/><span>{t.create}</span></button><button type="button" aria-current={tab==="account"?"page":undefined} className={tab==="account"?"active":""} onClick={()=>setTab("account")}><UserRound size={20}/><span>{({ru:"Профиль",uz:"Profil",en:"Profile"} as const)[lang]}</span></button></nav>
+      <nav className="mobile-tabbar" aria-label="WonderTale"><button type="button" aria-current={tab==="home"?"page":undefined} className={tab==="home"||tab==="cartoons"?"active":""} onClick={()=>setTab("home")}><Home size={20}/><span>{t.backHome}</span></button><button type="button" aria-current={tab==="library"||tab==="reader"?"page":undefined} className={tab==="library"||tab==="reader"?"active":""} onClick={()=>setTab("library")}><Library size={20}/><span>{t.library}</span></button><button type="button" aria-current={tab==="create"?"page":undefined} className={tab==="create"?"active":""} onClick={()=>openCreate()}><Plus size={21}/><span>{t.create}</span></button>{ADVENTURE_HUB_ENABLED&&API&&<button type="button" aria-current={tab==="adventures"?"page":undefined} className={tab==="adventures"?"active":""} onClick={()=>setTab("adventures")}><Castle size={20}/><span>{adventureTitle[lang]}</span></button>}<button type="button" aria-current={tab==="account"?"page":undefined} className={tab==="account"?"active":""} onClick={()=>setTab("account")}><UserRound size={20}/><span>{({ru:"Профиль",uz:"Profil",en:"Profile"} as const)[lang]}</span></button></nav>
     </main>
     <footer className="site-legal-footer">
       <span>© {new Date().getFullYear()} WonderTale AI · Komron Giyosov</span>

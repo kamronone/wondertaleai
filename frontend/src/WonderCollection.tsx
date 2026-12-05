@@ -9,8 +9,8 @@ const copy={
  en:{title:"My characters",subtitle:"A collection of fairy tale friends",fox:"Little fox",knight:"Knight",princess:"Princess",dragon:"Little dragon",fairy:"Fairy",unicorn:"Unicorn",foxHint:"Complete your first quest",knightHint:"Score 5 points in a story",princessHint:"Score 10 points in a story",dragonHint:"Unlock your kingdom dragon",fairyHint:"Receive a magic gift",unicornHint:"Raise your dragon to 15 XP",owned:"Unlocked",note:"No random rewards or purchases. Your collection reflects current achievements.",error:"Collection is temporarily unavailable."}
 } as const;
 const art:Record<CardId,string>={fox:"/images/create-fox.png",dragon:"/images/create-dragon.png",knight:"🛡️",princess:"👸",fairy:"🧚",unicorn:"🦄"};
-export default function WonderCollection({api,session,lang}:{api:string;session:string;lang:Lang}){
- const t=copy[lang], [open,setOpen]=useState(false),[data,setData]=useState<Collection|null>(null),[error,setError]=useState(false);
+export default function WonderCollection({api,session,lang,embedded=false}:{api:string;session:string;lang:Lang;embedded?:boolean}){
+ const t=copy[lang], [open,setOpen]=useState(embedded),[data,setData]=useState<Collection|null>(null),[error,setError]=useState(false);
  const active=useRef<AbortController|null>(null);
  async function refresh(){
   active.current?.abort();
@@ -32,9 +32,9 @@ export default function WonderCollection({api,session,lang}:{api:string;session:
   for(const event of ["focus","wondertale:collection-refresh","wondertale:kingdom-refresh"])window.addEventListener(event,update);
   return ()=>{active.current?.abort();active.current=null;for(const event of ["focus","wondertale:collection-refresh","wondertale:kingdom-refresh"])window.removeEventListener(event,update);};
  },[api,session]);
- if(!data)return null;
+ if(!data)return embedded?<p role="status">{error?t.error:(({ru:"Загрузка…",uz:"Yuklanmoqda…",en:"Loading…"} as const)[lang])}</p>:null;
  return <section className="wt-collection" aria-label={t.title}>
-  <button type="button" className="wt-collection-heading" aria-expanded={open} onClick={()=>{setOpen(v=>!v);if(!open)void refresh();}}>
+  <button type="button" className="wt-collection-heading" aria-expanded={open} disabled={embedded} onClick={()=>{setOpen(v=>!v);if(!open)void refresh();}}>
    <span className="wt-collection-icon"><Sparkles size={21}/></span><span><strong>{t.title}</strong><small>{t.subtitle}</small></span><strong>{data.unlocked}/{data.total}</strong><ChevronDown size={17}/>
   </button>
   {open&&<div className="wt-collection-body">

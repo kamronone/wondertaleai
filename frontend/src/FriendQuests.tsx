@@ -12,7 +12,7 @@ const copy={
  en:{title:"Fairy tale quests",subtitle:"10 questions and a magical treasure chest",story:"The Three Little Pigs",login:"Sign in to participate",create:"Create quest",share:"Send to a friend",mine:"My quests",answers:"Results",remove:"Delete quest",removeConfirm:"Delete the invitation and all its results?",consent:"I am a parent or legal guardian. The invitation contains only public questions.",join:"I agree to participate and share my score anonymously with the quest creator.",shareAnswers:"Also share my selected answers",start:"Start quest",next:"Next",finish:"Finish",retry:"Play again",perfect:"Treasure unlocked!",done:"Quest complete!",remaining:"Attempts left",attempts:"Attempts",loading:"Loading…",error:"Unable to complete the request. Try again.",unavailable:"Quest is unavailable or expired.",close:"Close",expired:"Expires",noResults:"No completed attempts yet.",hidden:"Answers not shared",question:"Question",newQuest:"Create your own quest"}
 } as const;
 type Attempt={score:number;total:number;selected_options:number[]|null};
-type Props={api:string;session:string|null;lang:Lang;onAccount:()=>void};
+type Props={api:string;session:string|null;lang:Lang;onAccount:()=>void;embedded?:boolean};
 function currentLaunch(){
  const signed=telegramAssertion();
  if(signed)return launchQuestCode(signed);
@@ -20,10 +20,10 @@ function currentLaunch(){
  const raw=new URLSearchParams(location.hash.slice(1)).get("tgWebAppData");
  return raw?launchQuestCode(raw):null;
 }
-export default function FriendQuests({api,session,lang,onAccount}:Props){
+export default function FriendQuests({api,session,lang,onAccount,embedded=false}:Props){
  const t=copy[lang];
  const [launch,setLaunch]=useState(currentLaunch);
- const [open,setOpen]=useState(()=>Boolean(currentLaunch()));
+ const [open,setOpen]=useState(()=>embedded||Boolean(currentLaunch()));
  const [consent,setConsent]=useState(false),[joined,setJoined]=useState(false),[shareAnswers,setShareAnswers]=useState(false);
  const [invites,setInvites]=useState<Invitation[]>([]);
  const [catalog,setCatalog]=useState<CatalogItem[]>([]);
@@ -128,10 +128,10 @@ export default function FriendQuests({api,session,lang,onAccount}:Props){
      if(!signal.aborted){setResult(data);setAnswers(picked);setChoice(null);window.dispatchEvent(new Event("wondertale:kingdom-refresh"));}
    });
  };
- if(!available)return null;
+ if(!available)return embedded?<p role="status">{error?t[error]:t.loading}</p>:null;
  const q=quest?.questions[answers.length];
  return <section className="wt-friend-quests" aria-label={t.title}>
-   <button type="button" className="wt-quest-heading" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>
+   <button type="button" className="wt-quest-heading" aria-expanded={open} disabled={embedded} onClick={()=>setOpen(v=>!v)}>
     <span className="wt-quest-icon"><Gift size={22}/></span><span><strong>{t.title}</strong><small>{t.subtitle}</small></span><ChevronDown size={18}/>
    </button>
    {open&&<div className="wt-quest-body">

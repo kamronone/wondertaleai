@@ -11,9 +11,9 @@ const copy={
 } as const;
 function launch(){const raw=telegramAssertion()??new URLSearchParams(location.hash.slice(1)).get("tgWebAppData");return raw?giftCode(raw):null;}
 function Art({kind}:{kind:GiftKind}){return kind==="star"?<span className="wt-gift-star" aria-hidden="true">⭐</span>:<img src={kind==="dragon"?"/images/create-dragon.png":"/images/library-magic-castle.png"} alt="" loading="lazy"/>;}
-export default function WonderGift({api,session,lang,onAccount}:{api:string;session:string|null;lang:Lang;onAccount:()=>void}){
+export default function WonderGift({api,session,lang,onAccount,embedded=false}:{api:string;session:string|null;lang:Lang;onAccount:()=>void;embedded?:boolean}){
  const t=copy[lang];
- const [incoming,setIncoming]=useState(launch),[open,setOpen]=useState(()=>!!launch()),[available,setAvailable]=useState(!session);
+ const [incoming,setIncoming]=useState(launch),[open,setOpen]=useState(()=>embedded||!!launch()),[available,setAvailable]=useState(!session);
  const [kind,setKind]=useState<GiftKind>("dragon"),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(false);
  const [sent,setSent]=useState<GiftData[]>([]),[inbox,setInbox]=useState<{kind:GiftKind;received_at:number}[]>([]);
  const [preview,setPreview]=useState<{kind:GiftKind;claimed:boolean}|null>(null);
@@ -76,9 +76,9 @@ export default function WonderGift({api,session,lang,onAccount}:{api:string;sess
   await refresh(signal);
  });
  const remove=(g:GiftData)=>{if(!window.confirm(t.confirm))return;void run(async signal=>{await request("/"+g.code,signal,"DELETE");if(!signal.aborted)setSent(old=>old.filter(v=>v.code!==g.code));});};
- if(!available&&!incoming)return null;
+ if(!available&&!incoming)return embedded?<p role="status">{error?t.error:t.loading}</p>:null;
  return <section className="wt-gifts" aria-label={t.title}>
-  <button className="wt-gift-heading" type="button" aria-expanded={open} onClick={()=>{setOpen(v=>!v);if(!open&&session)void run(refresh);}}><span className="wt-gift-icon"><Gift size={21}/></span><span><strong>{t.title}</strong><small>{t.subtitle}</small></span><ChevronDown size={17}/></button>
+  <button className="wt-gift-heading" type="button" aria-expanded={open} disabled={embedded} onClick={()=>{setOpen(v=>!v);if(!open&&session)void run(refresh);}}><span className="wt-gift-icon"><Gift size={21}/></span><span><strong>{t.title}</strong><small>{t.subtitle}</small></span><ChevronDown size={17}/></button>
   {open&&<div className="wt-gift-body">
    {!session?<button type="button" className="secondary-button" onClick={onAccount}>{t.login}</button>:<>
     {incoming&&<div className="wt-gift-reveal">
