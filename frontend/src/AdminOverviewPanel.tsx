@@ -1,4 +1,6 @@
 import AdminOperationsPanel from "./AdminOperationsPanel";
+import {lazy,Suspense} from "react";
+const TelegramAdminPanel=lazy(()=>import("./TelegramAdminPanel"));
 import AdminUsagePanel from "./AdminUsagePanel";
 import AdminReviewPanel from "./AdminReviewPanel";
 import AdminAccountsPanel from "./AdminAccountsPanel";
@@ -20,9 +22,9 @@ export default function AdminOverviewPanel({api,session,lang}:{api:string;sessio
  const [data,setData]=useState<AdminOverview|null>(null);
  const [status,setStatus]=useState<"loading"|"ready"|"denied"|"unavailable"|"limited">("loading");
  const [finance,setFinance]=useState(false);
- const [section,setSection]=useState<"summary"|"operations"|"usage"|"review"|"accounts">("summary");
- const names={ru:{summary:"Обзор",operations:"Система",usage:"AI и расходы",review:"Модерация",accounts:"Аккаунты"},uz:{summary:"Umumiy",operations:"Tizim",usage:"AI va xarajatlar",review:"Tekşiruv",accounts:"Akkauntlar"},en:{summary:"Overview",operations:"System",usage:"AI and costs",review:"Review",accounts:"Accounts"}}[lang];
- const sections=(["summary","operations","usage","review","accounts"] as const).filter(key=>key==="summary"||(key==="operations"&&import.meta.env.VITE_ENABLE_ADMIN_OPERATIONS==="true")||(key==="usage"&&import.meta.env.VITE_ENABLE_ADMIN_AI_USAGE==="true")||(key==="review"&&import.meta.env.VITE_ENABLE_ADMIN_REVIEW==="true")||(key==="accounts"&&import.meta.env.VITE_ENABLE_ADMIN_ACCOUNTS==="true"));
+ const [section,setSection]=useState<"summary"|"operations"|"usage"|"review"|"accounts"|"telegram">("summary");
+ const names={ru:{summary:"Обзор",operations:"Система",usage:"AI и расходы",review:"Модерация",accounts:"Аккаунты",telegram:"Telegram"},uz:{summary:"Umumiy",operations:"Tizim",usage:"AI va xarajatlar",review:"Tekşiruv",accounts:"Akkauntlar",telegram:"Telegram"},en:{summary:"Overview",operations:"System",usage:"AI and costs",review:"Review",accounts:"Accounts",telegram:"Telegram"}}[lang];
+ const sections=(["summary","operations","usage","review","accounts","telegram"] as const).filter(key=>key==="summary"||(key==="operations"&&import.meta.env.VITE_ENABLE_ADMIN_OPERATIONS==="true")||(key==="usage"&&import.meta.env.VITE_ENABLE_ADMIN_AI_USAGE==="true")||(key==="review"&&import.meta.env.VITE_ENABLE_ADMIN_REVIEW==="true")||(key==="accounts"&&import.meta.env.VITE_ENABLE_ADMIN_ACCOUNTS==="true")||(key==="telegram"&&import.meta.env.VITE_ENABLE_TELEGRAM_ADMIN==="true"));
  useEffect(()=>{
   if(!open)return;
   const controller=new AbortController();
@@ -58,6 +60,7 @@ export default function AdminOverviewPanel({api,session,lang}:{api:string;sessio
     {section==="operations"&&import.meta.env.VITE_ENABLE_ADMIN_OPERATIONS==="true"&&<AdminOperationsPanel api={api} session={session} lang={lang}/>}
     {section==="usage"&&import.meta.env.VITE_ENABLE_ADMIN_AI_USAGE==="true"&&<AdminUsagePanel api={api} session={session} lang={lang}/>}
     {section==="review"&&import.meta.env.VITE_ENABLE_ADMIN_REVIEW==="true"&&<AdminReviewPanel api={api} session={session} lang={lang}/>}
+    {section==="telegram"&&import.meta.env.VITE_ENABLE_TELEGRAM_ADMIN==="true"&&<Suspense fallback={<p role="status">{t.loading}</p>}><TelegramAdminPanel key={session} api={api} session={session} lang={lang}/></Suspense>}
     {section==="accounts"&&import.meta.env.VITE_ENABLE_ADMIN_ACCOUNTS==="true"&&<AdminAccountsPanel api={api} session={session} lang={lang}/>}
     {section==="summary"&&import.meta.env.VITE_ENABLE_BILLING_ADMIN_ANALYTICS==="true"&&<><button type="button" className="secondary-button" aria-expanded={finance} onClick={()=>setFinance(v=>!v)}>{t.finance}</button>{finance&&<BillingDashboard api={api} token={session} demo={false}/>}</>}
    </>}

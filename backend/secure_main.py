@@ -2297,3 +2297,8 @@ if APP_ENV in ("development","preview") and os.getenv("ENABLE_WONDERTASKS")=="tr
     from wondertasks import build_tasks_router
     app.include_router(build_tasks_router(connection=connection,sql=sql,is_pg=IS_PG,
         content_dependency=current_family_content,session_id=_authenticated_session))
+
+# Telegram metrics share the existing verified-admin allowlist and request limiter.
+if APP_ENV == "preview" and IS_PG and os.getenv("ENABLE_TELEGRAM_ADMIN")=="true":
+    from telegram_admin_api import build_telegram_admin_router
+    app.include_router(build_telegram_admin_router(current_billing_admin,connection))
