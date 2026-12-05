@@ -32,6 +32,10 @@ SCHEMA=(
     "CREATE INDEX IF NOT EXISTS telegram_news_queue_idx ON telegram_news_deliveries(state,campaign_id)",
 )
 
+def cancel_queued_deliveries(c,sql,owner):
+    """Cancel only unsent work; a claimed event may already be in flight."""
+    return sql(c,"UPDATE telegram_news_deliveries SET state='cancelled' WHERE owner_id=? AND state='queued'",(owner,)).rowcount
+
 class EnableRequest(BaseModel):
     init_data:str=Field(min_length=1,max_length=16384)
     password:str=Field(min_length=12,max_length=128)
@@ -77,6 +81,7 @@ def build_news_consent_router(*,connection,sql,is_pg,secret,current_parent,sessi
                 or not hmac.compare_digest(link[1],tag) or proof.auth_date<int(time.time())-300):
                 raise HTTPException(403,"Active Telegram link required")
             # Separate explicit announcement consent; old queued recipients fail the consent check.
+            cancel_queued_deliveries(c,sql,owner)
             sql(c,"DELETE FROM telegram_news_prefs WHERE owner_id=?",(owner,))
             sql(c,"INSERT INTO telegram_news_prefs(owner_id,chat_id,language,consent_id,credential_tag) VALUES(?,?,?,?,?)",
                 (owner,proof.user_id,body.language,str(uuid.uuid4()),tag))
@@ -90,6 +95,7 @@ def build_news_consent_router(*,connection,sql,is_pg,secret,current_parent,sessi
         with connection() as c:
             if not lock_active_parent_session(c,sql,is_pg,owner,sid,int(time.time())):
                 raise HTTPException(401,"Invalid session")
+            cancel_queued_deliveries(c,sql,owner)
             sql(c,"DELETE FROM telegram_news_prefs WHERE owner_id=?",(owner,))
             c.commit()
         return {"enabled":False}
