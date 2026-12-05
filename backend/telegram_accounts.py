@@ -6,6 +6,7 @@ import time
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 from auth_transactions import lock_parent, lock_active_parent_session
+from telegram_security import LoginBudget
 from telegram_miniapp import validate_init_data, TelegramValidationError
 
 SCHEMA = (
@@ -57,6 +58,7 @@ class UnlinkRequest(BaseModel):
 def build_telegram_accounts_router(*, connection, sql, is_pg, secret, current_parent,
                                    session_id, password_matches, reserve_login, make_token):
     router = APIRouter(prefix="/api/auth/telegram")
+    login_budget = LoginBudget()
 
     def check_enabled():
         if os.getenv("ENABLE_TELEGRAM_AUTH") != "true" or os.getenv("APP_ENV") not in ("development", "preview"):
@@ -136,6 +138,7 @@ def build_telegram_accounts_router(*, connection, sql, is_pg, secret, current_pa
 
     @router.post("/login")
     def login(body: Assertion):
+        login_budget.check()
         proof = assertion(body.init_data)
         tg_key = identity_key(secret, proof.user_id)
         with connection() as c:

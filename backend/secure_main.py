@@ -65,6 +65,8 @@ async def redact_validation_error(request, exc):
                                            "X-Content-Type-Options": "nosniff"})
 
 origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if x.strip()]
+from telegram_security import TelegramBodyLimit
+app.add_middleware(TelegramBodyLimit)
 app.add_middleware(CORSMiddleware,allow_origins=origins,allow_credentials=False,allow_methods=["GET","POST","PUT","DELETE"],allow_headers=["Authorization","Content-Type","Idempotency-Key"])
 
 @app.middleware("http")
@@ -2268,7 +2270,7 @@ if APP_ENV in ("development","preview") and os.getenv("ENABLE_STORY_QUESTS")=="t
     from story_friend_quests import build_story_quests_router
     app.include_router(build_story_quests_router(
         connection=connection, sql=sql, is_pg=IS_PG,
-        current_parent=current_parent, session_id=_authenticated_session))
+        current_parent=current_parent, content_dependency=current_family_content, session_id=_authenticated_session))
 
 if APP_ENV in ("development","preview") and os.getenv("ENABLE_QUEST_NOTIFICATIONS")=="true":
     from quest_notifications import build_notification_router

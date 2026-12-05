@@ -35,6 +35,11 @@ class TelegramBoundaryTest(unittest.TestCase):
         with self.assertRaises(TelegramValidationError):
             validate_init_data(signed(), "wrong", now=NOW)
 
+    def test_ambiguous_canonical_fields(self):
+        for raw in (signed(extra="x\nauth_date=1"), signed(extra="x\ry"), signed(**{"bad-key":"x"})):
+            with self.assertRaises(TelegramValidationError):
+                validate_init_data(raw,TOKEN,now=NOW)
+
     def test_signature_field(self):
         self.assertEqual(validate_init_data(signed(signature="example"), TOKEN, now=NOW).user_id, 123456789)
 

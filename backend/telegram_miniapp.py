@@ -26,7 +26,7 @@ def validate_init_data(raw: str, bot_token: str, *, now: int | None = None,
         pairs = parse_qsl(raw, keep_blank_values=True, strict_parsing=True,
                           max_num_fields=32, encoding="utf-8", errors="strict")
         fields = dict(pairs)
-        if len(fields) != len(pairs) or any(not key or "\n" in key or "=" in key for key in fields):
+        if len(fields) != len(pairs) or any(not re.fullmatch(r"[A-Za-z0-9_]{1,64}", key) or "\n" in value or "\r" in value for key, value in fields.items()):
             raise ValueError
         supplied = fields.pop("hash")
         if not re.fullmatch(r"[0-9a-f]{64}", supplied):

@@ -43,7 +43,8 @@ class SubmitAttempt(BaseModel):
     share_answers: bool = False
     confirm_participation: Literal[True]
 
-def build_story_quests_router(*, connection, sql, is_pg, current_parent, session_id):
+def build_story_quests_router(*, connection, sql, is_pg, current_parent, session_id, content_dependency=None):
+    require_content = content_dependency or current_parent
     router = APIRouter(prefix="/api/story-quests")
     suffix = " FOR UPDATE" if is_pg else ""
 
@@ -88,7 +89,7 @@ def build_story_quests_router(*, connection, sql, is_pg, current_parent, session
         return [{"id": item, "title": title_for(item,language), "question_count": 10} for item in CATALOG]
 
     @router.post("", status_code=201)
-    def create(body: CreateQuest, owner: str=Depends(current_parent), authorization: str|None=Header(default=None)):
+    def create(body: CreateQuest, owner: str=Depends(require_content), authorization: str|None=Header(default=None)):
         enabled()
         username = bot_name()
         sid = session_id(authorization)
@@ -123,7 +124,7 @@ def build_story_quests_router(*, connection, sql, is_pg, current_parent, session
                  "share_url":quest_deep_link(username,r[0])} for r in rows]
 
     @router.get("/{code}")
-    def get_quest(code: str, language: Literal["ru","uz","en"]="uz", owner: str=Depends(current_parent)):
+    def get_quest(code: str, language: Literal["ru","uz","en"]="uz", owner: str=Depends(require_content)):
         enabled()
         with connection() as c:
             verified(c, owner)
@@ -134,7 +135,7 @@ def build_story_quests_router(*, connection, sql, is_pg, current_parent, session
                 "attempts_remaining":max(0,MAX_ATTEMPTS-used)}
 
     @router.post("/{code}/attempts")
-    def submit(code: str, body: SubmitAttempt, owner: str=Depends(current_parent),
+    def submit(code: str, body: SubmitAttempt, owner: str=Depends(require_content),
                authorization: str|None=Header(default=None)):
         enabled()
         sid = session_id(authorization)

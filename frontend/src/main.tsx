@@ -1459,7 +1459,7 @@ function App(){
         {!ADVENTURE_HUB_ENABLED&&import.meta.env.VITE_ENABLE_WONDERCOLLECTION==="true"&&API&&privateToken&&(!timeLimitEnabled||libraryLoaded)&&<DeferredPanel lang={lang}><WonderCollection key={privateToken} api={API} session={privateToken} lang={lang}/></DeferredPanel>}
         {!ADVENTURE_HUB_ENABLED&&import.meta.env.VITE_ENABLE_WONDERGIFT==="true"&&API&&(!timeLimitEnabled||!privateToken||libraryLoaded)&&<DeferredPanel lang={lang}><WonderGift key={privateToken??"guest"} api={API} session={privateToken} lang={lang} onAccount={()=>setTab("account")}/></DeferredPanel>}
         {!ADVENTURE_HUB_ENABLED&&import.meta.env.VITE_ENABLE_MAGIC_KINGDOM==="true"&&API&&privateToken&&(!timeLimitEnabled||libraryLoaded)&&<DeferredPanel lang={lang}><MagicKingdom key={privateToken} api={API} session={privateToken} lang={lang}/></DeferredPanel>}
-        {!ADVENTURE_HUB_ENABLED&&import.meta.env.VITE_ENABLE_STORY_QUESTS==="true"&&API&&<DeferredPanel lang={lang}><FriendQuests key={privateToken??"guest"} api={API} session={privateToken} lang={lang} onAccount={()=>setTab("account")}/></DeferredPanel>}
+        {!ADVENTURE_HUB_ENABLED&&import.meta.env.VITE_ENABLE_STORY_QUESTS==="true"&&API&&(!timeLimitEnabled||!privateToken||libraryLoaded)&&<DeferredPanel lang={lang}><FriendQuests key={privateToken??"guest"} api={API} session={privateToken} lang={lang} onAccount={()=>setTab("account")}/></DeferredPanel>}
         {continueBook&&<button type="button" className="continue-story-card" onClick={()=>openBook(continueBook)}>
           <StoryIllustration url={continueBook.pages[0]?.image_url||""} alt={continueBook.title} lazy/>
           <span className="continue-story-copy">
