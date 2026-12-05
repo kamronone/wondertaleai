@@ -274,6 +274,12 @@ def init_schema():
             from wondertasks import SCHEMA as TASK_SCHEMA
             for statement in TASK_SCHEMA:
                 sql(c,statement)
+        if APP_ENV == "preview" and IS_PG and os.getenv("ENABLE_TELEGRAM_BROADCASTS")=="true":
+            if os.getenv("ENABLE_TELEGRAM_AUTH")!="true" or os.getenv("ENABLE_TELEGRAM_ADMIN")!="true":
+                raise RuntimeError("Broadcasts require Telegram auth and admin")
+            from telegram_broadcasts import SCHEMA as NEWS_SCHEMA
+            for statement in NEWS_SCHEMA:
+                sql(c,statement)
         c.commit()
 
 init_schema()
@@ -2302,3 +2308,10 @@ if APP_ENV in ("development","preview") and os.getenv("ENABLE_WONDERTASKS")=="tr
 if APP_ENV == "preview" and IS_PG and os.getenv("ENABLE_TELEGRAM_ADMIN")=="true":
     from telegram_admin_api import build_telegram_admin_router
     app.include_router(build_telegram_admin_router(current_billing_admin,connection))
+
+if APP_ENV == "preview" and IS_PG and os.getenv("ENABLE_TELEGRAM_BROADCASTS")=="true":
+    from telegram_broadcasts import build_news_consent_router,build_news_admin_router
+    app.include_router(build_news_consent_router(connection=connection,sql=sql,is_pg=IS_PG,secret=SECRET,
+        current_parent=current_parent,session_id=_authenticated_session,password_matches=password_matches,reserve_login=_reserve_login))
+    app.include_router(build_news_admin_router(connection=connection,sql=sql,secret=SECRET,
+        current_parent=current_parent,admin_dependency=current_billing_admin,session_id=_authenticated_session))

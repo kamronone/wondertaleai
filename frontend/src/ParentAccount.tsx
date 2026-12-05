@@ -1,3 +1,4 @@
+import TelegramNewsSettings from "./TelegramNewsSettings";
 import { useEffect, useState, type FormEvent } from "react";
 import { BookOpen, CheckCircle2, CloudUpload, KeyRound, LogOut, Mail, ShieldCheck, UserRound } from "lucide-react";
 import type { Lang } from "./i18n";
@@ -154,6 +155,7 @@ export function ParentAccount({lang,api,session,syncedCount,syncBusy,onLogin,onL
       {mode==="login"?<button type="button" className="parent-account-textbtn" disabled={!recoveryEnabled} onClick={()=>{setMode("forgot");setError("");setNotice("");}}>{t.forgot}</button>:mode==="forgot"?<button type="button" className="parent-account-textbtn" onClick={()=>{setMode("login");setError("");setNotice("");}}>{t.back}</button>:null}
     </form>}
   {import.meta.env.VITE_ENABLE_TELEGRAM==="true"&&api&&apiReady===true&&<TelegramAccountPanel key={session??"guest"} lang={lang} api={api} session={session} onLogin={onLogin} onLogout={onLogout}/>}
+  {import.meta.env.VITE_ENABLE_TELEGRAM_BROADCASTS==="true"&&session&&api&&apiReady===true&&<TelegramNewsSettings key={session} api={api} session={session} lang={lang}/>}
   {session&&api&&<AccountDeletionPanel key={session} lang={lang} available={apiReady===true&&!syncBusy} onDelete={onDeleteAccount}/>}
   {session&&api&&<FamilyProfiles key={session} api={api} session={session} lang={lang}/>}
   {session&&<details className="parent-account-reading-section">

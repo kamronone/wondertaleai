@@ -1,3 +1,4 @@
+import TelegramBroadcastPanel from "./TelegramBroadcastPanel";
 import {useEffect,useState} from "react";
 import {metricGroups,parseTelegramOverview,type GroupId,type Overview} from "./telegram_admin_contract";
 import type {Lang} from "./i18n";
@@ -37,7 +38,7 @@ export default function TelegramAdminPanel({api,session,lang}:{api:string;sessio
     const g=data.groups[key as GroupId];
     return <section key={key}><h3>{t[key as GroupId]}</h3>{!g.enabled?<p>{t.disabled}</p>:<dl className="admin-overview-grid">{fields.map(field=><div key={field}><dt>{t[field as keyof typeof t]}</dt><dd>{format(g.counts![field])}</dd></div>)}</dl>}</section>;
    })}
-   <section><h3>{t.broadcast}</h3><p>{t.broadcastNote}</p><label style={{display:"grid",gap:6}}>{t.draft}<textarea maxLength={1000} rows={4} value={draft} onChange={e=>setDraft(e.target.value)} style={{width:"100%",boxSizing:"border-box",fontSize:"16px"}}/></label><small>{t.characters}: {draft.length}/1000</small>{draft&&<p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{draft}</p>}</section>
+   {import.meta.env.VITE_ENABLE_TELEGRAM_BROADCASTS==="true"?<TelegramBroadcastPanel api={api} session={session} lang={lang}/>:<section><h3>{t.broadcast}</h3><p>{t.broadcastNote}</p><label style={{display:"grid",gap:6}}>{t.draft}<textarea maxLength={1000} rows={4} value={draft} onChange={e=>setDraft(e.target.value)} style={{width:"100%",boxSizing:"border-box",fontSize:"16px"}}/></label><small>{t.characters}: {draft.length}/1000</small>{draft&&<p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{draft}</p>}</section>}
   </>}
  </section>;
 }
