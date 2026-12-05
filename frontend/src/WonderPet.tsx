@@ -26,6 +26,7 @@ export default function WonderPet({api,session,lang}:{api:string;session:string;
    const next=parsePet(await res.json());if(!next)throw Error("Invalid response");
    if(active.current===c&&!c.signal.aborted){
     setData(next);
+    if(path==="/interact")window.dispatchEvent(new Event("wondertale:collection-refresh"));
     if(path==="/interact"){retry.current=null;setReaction(v=>v+1);}
    }
   }catch{if(active.current===c)setError(true);}

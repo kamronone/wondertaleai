@@ -2280,3 +2280,11 @@ if APP_ENV in ("development","preview") and os.getenv("ENABLE_WONDERGIFT")=="tru
     from wondergift import build_gift_router
     app.include_router(build_gift_router(connection=connection,sql=sql,is_pg=IS_PG,
         content_dependency=current_family_content,session_id=_authenticated_session))
+
+# Read-only collection derived from existing private milestones; no extra tables.
+if APP_ENV in ("development","preview") and os.getenv("ENABLE_WONDERCOLLECTION")=="true":
+    if any(os.getenv(flag)!="true" for flag in ("ENABLE_MAGIC_KINGDOM","ENABLE_WONDERPET","ENABLE_WONDERGIFT")):
+        raise RuntimeError("WonderCollection requires kingdom, pet and gift modules")
+    from wondercollection import build_collection_router
+    app.include_router(build_collection_router(connection=connection,sql=sql,
+        content_dependency=current_family_content))

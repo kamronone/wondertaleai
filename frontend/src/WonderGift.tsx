@@ -72,7 +72,7 @@ export default function WonderGift({api,session,lang,onAccount}:{api:string;sess
   if(!incoming)return;
   const d=await request("/"+incoming+"/claim",signal,"POST",{confirm_receive:true});
   if(!d||!giftKinds.includes(d.kind)||d.claimed!==true)throw Error("Invalid claim");
-  if(!signal.aborted)setPreview(d);
+  if(!signal.aborted){setPreview(d);window.dispatchEvent(new Event("wondertale:collection-refresh"));}
   await refresh(signal);
  });
  const remove=(g:GiftData)=>{if(!window.confirm(t.confirm))return;void run(async signal=>{await request("/"+g.code,signal,"DELETE");if(!signal.aborted)setSent(old=>old.filter(v=>v.code!==g.code));});};
