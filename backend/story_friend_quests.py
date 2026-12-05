@@ -162,6 +162,9 @@ def build_story_quests_router(*, connection, sql, is_pg, current_parent, session
             sql(c, """INSERT INTO story_friend_attempts
                 (quest_code,participant_id,attempt_id,score,answer_json,share_answers,created_at)
                 VALUES(?,?,?,?,?,?,?)""", (code,owner,attempt_id,score,canonical,share,int(time.time())))
+            if os.getenv("ENABLE_MAGIC_KINGDOM")=="true":
+                from magic_kingdom import credit_best_score
+                credit_best_score(c,sql,owner,QUEST_ID,score)
             if os.getenv("ENABLE_QUEST_NOTIFICATIONS")=="true" and quest_row[0]!=owner:
                 from quest_notifications import enqueue_result
                 enqueue_result(c,sql,quest_row[0],code,owner,attempt_id,score,int(time.time()))

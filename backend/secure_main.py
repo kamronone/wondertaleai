@@ -254,6 +254,12 @@ def init_schema():
             from quest_notifications import SCHEMA as NOTIFICATION_SCHEMA
             for statement in NOTIFICATION_SCHEMA:
                 sql(c,statement)
+        if APP_ENV in ("development","preview") and os.getenv("ENABLE_MAGIC_KINGDOM")=="true":
+            if os.getenv("ENABLE_STORY_QUESTS")!="true":
+                raise RuntimeError("Magic kingdom requires story quests")
+            from magic_kingdom import SCHEMA as KINGDOM_SCHEMA
+            for statement in KINGDOM_SCHEMA:
+                sql(c,statement)
         c.commit()
 
 init_schema()
@@ -2249,3 +2255,8 @@ if APP_ENV in ("development","preview") and os.getenv("ENABLE_QUEST_NOTIFICATION
     app.include_router(build_notification_router(connection=connection,sql=sql,is_pg=IS_PG,
         secret=SECRET,current_parent=current_parent,session_id=_authenticated_session,
         password_matches=password_matches,reserve_login=_reserve_login))
+
+if APP_ENV in ("development","preview") and os.getenv("ENABLE_MAGIC_KINGDOM")=="true":
+    from magic_kingdom import build_kingdom_router
+    app.include_router(build_kingdom_router(connection=connection,sql=sql,is_pg=IS_PG,
+        content_dependency=current_family_content,session_id=_authenticated_session))

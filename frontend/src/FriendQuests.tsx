@@ -120,7 +120,7 @@ export default function FriendQuests({api,session,lang,onAccount}:Props){
      const data=parseResult(await request("/"+code+"/attempts",signal,"POST",{
        attempt_id:attemptId.current,answers:picked,confirm_participation:true,share_answers:shareAnswers}));
      if(!data)throw Error("error");
-     if(!signal.aborted){setResult(data);setAnswers(picked);setChoice(null);}
+     if(!signal.aborted){setResult(data);setAnswers(picked);setChoice(null);window.dispatchEvent(new Event("wondertale:kingdom-refresh"));}
    });
  };
  if(!available)return null;
