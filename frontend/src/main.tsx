@@ -96,6 +96,7 @@ import {voicesForStoryLanguage,preferredStoryVoice,parseStoredVoiceChoices,STORY
 import {DeferredPanel} from "./DeferredPanel";
 
 const StoryMiniGames=React.lazy(()=>import("./StoryMiniGames"));
+const FriendQuests=React.lazy(()=>import("./FriendQuests"));
 const CartoonStudio=React.lazy(()=>import("./CartoonStudio"));
 const CartoonReviewPanel=React.lazy(()=>import("./CartoonReviewPanel"));
 const PersonalBookStatus=React.lazy(()=>import("./PersonalBookStatus"));
@@ -1412,6 +1413,7 @@ function App(){
           <span className="continue-story-copy"><strong>{({ru:"Студия мультфильмов",uz:"Multfilm studiyasi",en:"Cartoon studio"} as const)[lang]}</strong><small>{({ru:"Мультфильмы по любимым сказкам",uz:"Sevimli ertaklaringiz asosidagi multfilmlar",en:"Films based on favorite stories"} as const)[lang]}</small></span>
           <ArrowRight size={19} aria-hidden="true"/>
         </button>
+        {import.meta.env.VITE_ENABLE_STORY_QUESTS==="true"&&API&&<DeferredPanel lang={lang}><FriendQuests key={privateToken??"guest"} api={API} session={privateToken} lang={lang} onAccount={()=>setTab("account")}/></DeferredPanel>}
         {continueBook&&<button type="button" className="continue-story-card" onClick={()=>openBook(continueBook)}>
           <StoryIllustration url={continueBook.pages[0]?.image_url||""} alt={continueBook.title} lazy/>
           <span className="continue-story-copy">
