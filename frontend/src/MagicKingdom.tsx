@@ -1,3 +1,4 @@
+import {useVisibleRefresh} from "./visible_refresh";
 import {useEffect,useRef,useState} from "react";
 import {Castle,Star,Lock,CheckCircle2,ChevronDown} from "lucide-react";
 import type {Lang} from "./i18n";
@@ -11,7 +12,7 @@ const copy={
  en:{title:"My kingdom",subtitle:"Earn stars and decorate your castle",stars:"Stars",garden:"Magic garden",fountain:"Wishing fountain",dragon:"Little dragon",owned:"Unlocked",unlock:"Unlock",hint:"Earn stars by improving your best score for each story.",error:"Unable to update the kingdom. Check your connection.",loading:"Loading…"}
 } as const;
 const art={garden:"🌷",fountain:"⛲",dragon:"🐉"} as const;
-export default function MagicKingdom({api,session,lang,embedded=false}:{api:string;session:string;lang:Lang;embedded?:boolean}){
+export default function MagicKingdom({api,session,lang,embedded=false,visible=true}:{api:string;session:string;lang:Lang;embedded?:boolean;visible?:boolean}){
  const t=copy[lang];
  const [data,setData]=useState<Kingdom|null>(null),[open,setOpen]=useState(embedded),[busy,setBusy]=useState(false),[error,setError]=useState(false);
  const active=useRef<AbortController|null>(null);
@@ -26,17 +27,12 @@ export default function MagicKingdom({api,session,lang,embedded=false}:{api:stri
    const res=await fetch(api+"/api/kingdom"+(item?"/items/"+item:""),{method:item?"POST":"GET",headers:{Authorization:"Bearer "+session},signal:c.signal,cache:"no-store"});
    if(!res.ok)throw Error("Request failed");
    const next=parseKingdom(await res.json());if(!next)throw Error("Invalid kingdom");
-   if(id===generation.current&&!c.signal.aborted)setData(next);
+   if(id===generation.current&&!c.signal.aborted){setData(next);if(item)window.dispatchEvent(new Event("wondertale:collection-refresh"));}
   }catch{if(id===generation.current)setError(true);}
   finally{clearTimeout(timer);if(active.current===c){active.current=null;setBusy(false);}}
  }
- useEffect(()=>{
-  const refresh=()=>{void request();};
-  refresh();
-  window.addEventListener("wondertale:kingdom-refresh",refresh);
-  window.addEventListener("focus",refresh);
-  return ()=>{generation.current++;active.current?.abort();active.current=null;window.removeEventListener("wondertale:kingdom-refresh",refresh);window.removeEventListener("focus",refresh);};
- },[api,session]);
+ useEffect(()=>()=>{generation.current++;active.current?.abort();active.current=null;},[api,session]);
+ useVisibleRefresh(visible,()=>void request(),["wondertale:kingdom-refresh"]);
  if(!data)return embedded?<p role="status">{error?t.error:(t.loading)}</p>:null;
  return <section className="wt-kingdom" aria-label={t.title}>
   <button type="button" className="wt-kingdom-heading" aria-expanded={open} disabled={embedded} onClick={()=>{setOpen(v=>!v);void request();}}>

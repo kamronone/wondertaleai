@@ -31,7 +31,7 @@ export default function AdventureHub({api,session,lang,onAccount}:{api:string;se
   <nav className="wt-adventure-nav" aria-label={adventureTitle[lang]}>{ids.map(id=>{const Icon=icons[id];return <button key={id} type="button" aria-pressed={selected===id} onClick={()=>select(id)}><Icon size={20}/><span>{t[id]}</span></button>;})}</nav>
   {ids.filter(id=>visited.includes(id)).map(id=><div key={id} hidden={selected!==id} className="wt-adventure-panel">
    <DeferredPanel lang={lang}>
-    {id==="quests"?<Quests {...props} session={session} onAccount={onAccount}/>:id==="gifts"?<Gifts {...props} session={session} onAccount={onAccount}/>:session?id==="kingdom"?<Kingdom {...props} session={session}/>:id==="collection"?<Collection {...props} session={session}/>:<Tasks {...props} session={session}/>:<div className="wt-adventure-login"><UserRound size={24}/><p>{t.loginHint}</p><button type="button" className="primary-button" onClick={onAccount}>{t.login}</button></div>}
+    {id==="quests"?<Quests {...props} visible={selected===id} session={session} onAccount={onAccount}/>:id==="gifts"?<Gifts {...props} visible={selected===id} session={session} onAccount={onAccount}/>:session?id==="kingdom"?<Kingdom {...props} visible={selected===id} session={session}/>:id==="collection"?<Collection {...props} visible={selected===id} session={session}/>:<Tasks {...props} visible={selected===id} session={session}/>:<div className="wt-adventure-login"><UserRound size={24}/><p>{t.loginHint}</p><button type="button" className="primary-button" onClick={onAccount}>{t.login}</button></div>}
    </DeferredPanel>
   </div>)}
  </section>;

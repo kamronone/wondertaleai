@@ -12,6 +12,7 @@
     "verify:pwa": "npm test && npm run build && npm run check:dist && npm run check:images:release",
     "preview": "vite preview",
     "check:images": "node scripts/check-classic-page-assets.mjs",
+    "audit:startup": "node scripts/audit-startup.mjs",
     "audit:images": "node scripts/audit-image-sizes.mjs",
     "check:images:release": "node scripts/check-classic-page-assets.mjs --strict",
     "install:rapunzel:art": "node scripts/install-rapunzel-pngs.mjs",

@@ -1,3 +1,4 @@
+import {useVisibleRefresh} from "./visible_refresh";
 import {shareInvitation,nativeFeedback} from "./telegram_native";
 import {useEffect,useRef,useState} from "react";
 import {ArrowRight,Star,Gift,Send,Trash2,ChevronDown,Trophy} from "lucide-react";
@@ -13,7 +14,7 @@ const copy={
  en:{title:"Fairy tale quests",subtitle:"10 questions and a magical treasure chest",story:"The Three Little Pigs",login:"Sign in to participate",create:"Create quest",share:"Send to a friend",mine:"My quests",answers:"Results",remove:"Delete quest",removeConfirm:"Delete the invitation and all its results?",consent:"I am a parent or legal guardian. The invitation contains only public questions.",join:"I agree to participate and share my score anonymously with the quest creator.",shareAnswers:"Also share my selected answers",start:"Start quest",next:"Next",finish:"Finish",retry:"Play again",perfect:"Treasure unlocked!",done:"Quest complete!",remaining:"Attempts left",attempts:"Attempts",loading:"Loading…",error:"Unable to complete the request. Try again.",unavailable:"Quest is unavailable or expired.",close:"Close",expired:"Expires",noResults:"No completed attempts yet.",hidden:"Answers not shared",question:"Question",newQuest:"Create your own quest"}
 } as const;
 type Attempt={score:number;total:number;selected_options:number[]|null};
-type Props={api:string;session:string|null;lang:Lang;onAccount:()=>void;embedded?:boolean};
+type Props={api:string;session:string|null;lang:Lang;onAccount:()=>void;embedded?:boolean;visible?:boolean};
 function currentLaunch(){
  const signed=telegramAssertion();
  if(signed)return launchQuestCode(signed);
@@ -21,7 +22,7 @@ function currentLaunch(){
  const raw=new URLSearchParams(location.hash.slice(1)).get("tgWebAppData");
  return raw?launchQuestCode(raw):null;
 }
-export default function FriendQuests({api,session,lang,onAccount,embedded=false}:Props){
+export default function FriendQuests({api,session,lang,onAccount,embedded=false,visible=true}:Props){
  const t=copy[lang];
  const [launch,setLaunch]=useState(currentLaunch);
  const [open,setOpen]=useState(()=>embedded||Boolean(currentLaunch()));
@@ -75,21 +76,22 @@ export default function FriendQuests({api,session,lang,onAccount,embedded=false}
    setCode(target);setQuest(data);setAnswers([]);setChoice(null);setJoined(false);setShareAnswers(false);setResult(null);setDetail(null);attemptId.current=null;
  }
  useEffect(()=>{
-   if(!session)return;
+   if(!session||!visible)return;
    const abort=new AbortController();
    const timer=setTimeout(()=>abort.abort(),8000);
    request("/catalog?language="+lang,abort.signal).then(data=>{
      if(!abort.signal.aborted){const items=parseCatalog(data);setCatalog(items);setAvailable(items.length>0);setSelected(old=>items.some(item=>item.id===old)?old:items[0]?.id??"three-pigs-v1");}
-   }).catch(()=>{}).finally(()=>clearTimeout(timer));
+   }).catch(()=>{if(!abort.signal.aborted)setError("error");}).finally(()=>clearTimeout(timer));
    return ()=>{clearTimeout(timer);abort.abort();};
- },[api,session,lang]);
+ },[api,session,lang,visible]);
+ useVisibleRefresh(visible&&available&&Boolean(session)&&open,()=>void run(async signal=>{
+   await loadInvites(signal);
+   if(launch&&autoOpened.current!==launch){await openQuest(launch,signal);if(!signal.aborted)autoOpened.current=launch;}
+ }));
  useEffect(()=>{
-   if(!available||!session||!open)return;
-   void run(async signal=>{
-     await loadInvites(signal);
-     if(launch&&autoOpened.current!==launch){await openQuest(launch,signal);if(!signal.aborted)autoOpened.current=launch;}
-   });
- },[available,open,session,launch,lang]);
+   if(!visible||!available||!session||!open||!launch||autoOpened.current===launch)return;
+   void run(async signal=>{await openQuest(launch,signal);if(!signal.aborted)autoOpened.current=launch;});
+ },[visible,available,session,open,launch]);
  const create=()=>run(async signal=>{
    const row=await request("",signal,"POST",{catalog_id:selected,confirm_share:true});
    if(!row||row.catalog_id!==selected||!questCode(row.code)||!shareLink(row.share_url,row.code))throw Error("error");
@@ -103,8 +105,8 @@ export default function FriendQuests({api,session,lang,onAccount,embedded=false}
    shareInvitation(link,t.title+" ✨");
  };
  const viewResults=(invite:Invitation)=>run(async signal=>{
-   const data=await request("/"+invite.code+"/results",signal);
-   const quiz=parseQuest(await request("/"+invite.code+"?language="+lang,signal));
+   const [data,rawQuiz]=await Promise.all([request("/"+invite.code+"/results",signal),request("/"+invite.code+"?language="+lang,signal)]);
+   const quiz=parseQuest(rawQuiz);
    if(!quiz||!Array.isArray(data?.attempts))throw Error("error");
    const rows:Attempt[]=data.attempts.filter((a:Attempt)=>Number.isInteger(a?.score)&&a.score>=0&&a.score<=10&&a.total===10&&
       (a.selected_options===null||(Array.isArray(a.selected_options)&&a.selected_options.length===10&&a.selected_options.every(v=>Number.isInteger(v)&&v>=0&&v<=2))));

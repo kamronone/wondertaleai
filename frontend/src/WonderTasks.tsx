@@ -1,3 +1,4 @@
+import {useVisibleRefresh} from "./visible_refresh";
 import {nativeFeedback} from "./telegram_native";
 import {useEffect,useRef,useState} from "react";
 import {BookOpen,ChevronDown,Medal,CheckCircle2} from "lucide-react";
@@ -9,7 +10,7 @@ const copy={
  uz:{title:"Kunning ertak vazifasi",subtitle:"Uç savol va esdalik nişoni",start:"Boşlaş",next:"Keyingi",finish:"Yakunlaş",again:"Qayta uriniş",done:"Vazifa bajarildi!",result:"Natija",remaining:"Qolgan urinişlar",badges:"Ertak nişonlari",note:"Istagan payt öynang. Bir kunni ötkazib yuboriş mukofotlarni yöq qilmaydi.",error:"Natijani saqlab bölmadi. Internetni tekşiring.",refresh:"Vazifa yangilandi. Yangi vazifani oçing.",question:"Savol",pass:"Uçta savoldan ikkita toğri javob nişonni oçadi."},
  en:{title:"Story task of the day",subtitle:"Three questions and a keepsake badge",start:"Start",next:"Next",finish:"Finish",again:"Try again",done:"Task complete!",result:"Result",remaining:"Attempts left",badges:"Story badges",note:"Play whenever you like. Missing a day never removes rewards.",error:"Unable to save the result. Check your connection.",refresh:"The task changed. Open the new one.",question:"Question",pass:"Two correct answers out of three unlock a badge."}
 } as const;
-export default function WonderTasks({api,session,lang,embedded=false}:{api:string;session:string;lang:Lang;embedded?:boolean}){
+export default function WonderTasks({api,session,lang,embedded=false,visible=true}:{api:string;session:string;lang:Lang;embedded?:boolean;visible?:boolean}){
  const t=copy[lang];
  const [data,setData]=useState<Task|null>(null),[open,setOpen]=useState(embedded),[started,setStarted]=useState(false);
  const [answers,setAnswers]=useState<number[]>([]),[choice,setChoice]=useState<number|null>(null),[score,setScore]=useState<number|null>(null);
@@ -39,7 +40,8 @@ export default function WonderTasks({api,session,lang,embedded=false}:{api:strin
   }catch{if(active.current===c)setError("error");}
   finally{clearTimeout(timer);if(active.current===c){active.current=null;setBusy(false);}}
  }
- useEffect(()=>{void request();return()=>{active.current?.abort();active.current=null;};},[api,session,lang]);
+ useEffect(()=>()=>{active.current?.abort();active.current=null;},[api,session,lang]);
+ useVisibleRefresh(visible&&!started,()=>void request(),[],lang);
  const next=()=>{
   if(choice===null||busy||!data||!started)return;
   const picks=[...answers,choice];
@@ -50,7 +52,7 @@ export default function WonderTasks({api,session,lang,embedded=false}:{api:strin
  const q=data.questions[answers.length];
  const count=data.badges.filter(b=>b.earned).length;
  return <section className="wt-tasks" aria-label={t.title}>
-  <button type="button" className="wt-tasks-heading" aria-expanded={open} disabled={embedded} onClick={()=>{setOpen(v=>!v);if(!open&&!started)void request();}}>
+  <button type="button" className="wt-tasks-heading" aria-expanded={open} disabled={embedded} onClick={()=>{setOpen(v=>!v);if(!open&&!started&&visible)void request();}}>
     <span className="wt-tasks-icon"><BookOpen size={21}/></span><span><strong>{t.title}</strong><small>{t.subtitle}</small></span>{data.completed&&<CheckCircle2 size={18}/>}<ChevronDown size={17}/>
   </button>
   {open&&<div className="wt-tasks-body">

@@ -1,3 +1,4 @@
+import {useVisibleRefresh} from "./visible_refresh";
 import {shareInvitation,nativeFeedback} from "./telegram_native";
 import {useEffect,useRef,useState} from "react";
 import {Gift,Send,ChevronDown,Trash2} from "lucide-react";
@@ -12,7 +13,7 @@ const copy={
 } as const;
 function launch(){const raw=telegramAssertion()??new URLSearchParams(location.hash.slice(1)).get("tgWebAppData");return raw?giftCode(raw):null;}
 function Art({kind}:{kind:GiftKind}){return kind==="star"?<span className="wt-gift-star" aria-hidden="true">⭐</span>:<img src={kind==="dragon"?"/images/create-dragon.png":"/images/library-magic-castle.png"} alt="" loading="lazy"/>;}
-export default function WonderGift({api,session,lang,onAccount,embedded=false}:{api:string;session:string|null;lang:Lang;onAccount:()=>void;embedded?:boolean}){
+export default function WonderGift({api,session,lang,onAccount,embedded=false,visible=true}:{api:string;session:string|null;lang:Lang;onAccount:()=>void;embedded?:boolean;visible?:boolean}){
  const t=copy[lang];
  const [incoming,setIncoming]=useState(launch),[open,setOpen]=useState(()=>embedded||!!launch()),[available,setAvailable]=useState(!session);
  const [kind,setKind]=useState<GiftKind>("dragon"),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(false);
@@ -47,16 +48,14 @@ export default function WonderGift({api,session,lang,onAccount,embedded=false}:{
   if(!d||!giftKinds.includes(d.kind)||typeof d.claimed!=="boolean")throw Error("Invalid gift");
   if(!signal.aborted)setPreview(d);
  }
+ useVisibleRefresh(visible&&Boolean(session)&&(open||!available),()=>void run(async signal=>{
+  await refresh(signal);
+  if(incoming&&!preview)await getIncoming(incoming,signal);
+ }));
  useEffect(()=>{
-  if(!session)return;
-  void run(async signal=>{await refresh(signal);if(incoming)await getIncoming(incoming,signal);});
- },[api,session,incoming]);
- useEffect(()=>{
-  if(!open||!session||!available)return;
-  const refreshOnFocus=()=>void run(refresh);
-  window.addEventListener("focus",refreshOnFocus);
-  return()=>window.removeEventListener("focus",refreshOnFocus);
- },[open,session,available]);
+  if(!visible||!session||!incoming||preview)return;
+  void run(signal=>getIncoming(incoming,signal));
+ },[api,session,incoming,visible]);
  const create=()=>void run(async signal=>{
   const payload=retry.current??{kind,request_id:crypto.randomUUID()};retry.current=payload;
   const g=parseGift(await request("",signal,"POST",{...payload,confirm_share:true}));
@@ -77,7 +76,7 @@ export default function WonderGift({api,session,lang,onAccount,embedded=false}:{
  const remove=(g:GiftData)=>{if(!window.confirm(t.confirm))return;void run(async signal=>{await request("/"+g.code,signal,"DELETE");if(!signal.aborted)setSent(old=>old.filter(v=>v.code!==g.code));});};
  if(!available&&!incoming)return embedded?<p role="status">{error?t.error:t.loading}</p>:null;
  return <section className="wt-gifts" aria-label={t.title}>
-  <button className="wt-gift-heading" type="button" aria-expanded={open} disabled={embedded} onClick={()=>{setOpen(v=>!v);if(!open&&session)void run(refresh);}}><span className="wt-gift-icon"><Gift size={21}/></span><span><strong>{t.title}</strong><small>{t.subtitle}</small></span><ChevronDown size={17}/></button>
+  <button className="wt-gift-heading" type="button" aria-expanded={open} disabled={embedded} onClick={()=>{setOpen(v=>!v);}}><span className="wt-gift-icon"><Gift size={21}/></span><span><strong>{t.title}</strong><small>{t.subtitle}</small></span><ChevronDown size={17}/></button>
   {open&&<div className="wt-gift-body">
    {!session?<button type="button" className="secondary-button" onClick={onAccount}>{t.login}</button>:<>
     {incoming&&<div className="wt-gift-reveal">
